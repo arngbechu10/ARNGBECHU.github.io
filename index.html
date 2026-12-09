@@ -5171,7 +5171,7 @@ const M3D={
   chal:{paint:/^Carosserie$/,col:0x8e939a,rim:/^RIMS BLACK$/,win:/^Material\.001$|^Glace$/,pl:[.6,-2.52]},        /* 실버 그레이 */
   f40:{paint:/^F40$/,col:0xc40f1f,rim:/^F40_Rrims$/,win:/^F40_Glass$|^F40_Window$/,pl:[.45,-2.2]},                /* 로쏘 코르사 */
   mcl:{paint:/mm_ext_Mat/,paintMap:true,col:0x16171a,rim:/mm_wheel_Mat/,rimMap:true,win:/mm_windows_Mat/,pl:[.45,-2.28]},   /* 차체 색이 그림 안에 있어서 바꿀 때만 그림을 뺌 */                                /* 원래 검정 그대로 */
-  supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
+  supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
 };
@@ -5203,6 +5203,7 @@ function m3dPrep(id,scene){
       ['map','emissiveMap'].forEach(k=>{if(m[k])m[k].encoding=THREE.LinearEncoding});   /* 게임은 선형 출력이라 맞춰 줌 */
       if(cfg.paint&&cfg.paint.test(m.name)){m.color.setHex(cfg.col);m.map=null;m.metalness=.6;m.roughness=.3}
       if(cfg.glass&&cfg.glass.test(m.name)){m.color.setHex(0x161c24);m.map=null;m.metalness=.2;m.roughness=.08;m.transparent=true;m.opacity=.82}
+      if(cfg.dark&&cfg.dark.test(m.name)){m.color.setHex(0x05070a);m.map=null;m.metalness=.5;m.roughness=.1;m.emissive&&m.emissive.setHex(0);m.emissiveMap=null}   /* 창문 유리가 없는 모델(Supra): 실내를 진한 틴팅 유리처럼 어둡게 */
       m.envMapIntensity=1.1;
       if(/^(tire|tyre|rubber)$/i.test(m.name)&&!m.map&&m.color.r>.5){m.color.setHex(0x151515);m.roughness=Math.max(m.roughness,.8)}   /* 색 없는 타이어(Challenger)는 하얗게 나와서 검은 고무로 */
       if(cfg.fix){const c=m.color,lum=.3*c.r+.59*c.g+.11*c.b;
@@ -5522,7 +5523,7 @@ function custSync(root,id,cu,key){if(root.userData.ck===key)return;root.userData
 function custSelf(root,id){custSync(root,id,custGet(id),'s'+id+':'+CUSTV)}
 
 /* ================= 튜닝샵 화면 ================= */
-const TU_R=20,TUN={R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
+const TU_R=20,TU_UP=4.2,TUN={R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
 const TU_TABS=[['body','🎨','차체 색'],['wheel','🛞','휠'],['neon','🌈','네온'],['nitro','🔥','니트로'],['plate','🏷️','번호판'],['tint','🪟','틴팅'],['smoke','💨','연기']];
 const TU_BODY=[['미드나잇 블랙',0x0b0c10],['펄 화이트',0xf2f2f0],['실버',0xb8bcc2],['건메탈',0x4a4f57],['레이싱 레드',0xc8101e],['캔디 오렌지',0xff6a00],['선플라워 옐로',0xf5c400],['라임 그린',0x6fd11c],['브리티시 그린',0x0f4d2c],['베이사이드 블루',0x1e46be],['스카이 블루',0x3fa8f0],['미드나잇 퍼플',0x4b1d8f],['핫 핑크',0xff3d9a]];
 const TU_WHEEL=[['블랙',0x141414],['실버',0xc9ccd1],['건메탈',0x50555c],['골드',0xd4a017],['브론즈',0x8c5a2b],['레드',0xd0101c],['블루',0x1d5fd6],['화이트',0xf4f4f4],['네온 그린',0x5cff2e]];
@@ -5558,7 +5559,7 @@ function tuInit(){
   const PR=TU_R,PH=2*Math.PI*PR*600/3756,ldr=new THREE.TextureLoader();
   TU_PANO.forEach((u,i)=>{const t=ldr.load(u);t.anisotropy=4;
     const g=new THREE.CylinderGeometry(PR,PR,PH,48,1,true,Math.PI-.39*2*Math.PI+i*2*Math.PI/3,2*Math.PI/3+.002);
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,fog:false,depthWrite:false}));m.material.color.setScalar(1.35);m.scale.x=-1;m.position.y=PH/2-PH*.8;m.renderOrder=-2;S2.add(m)});
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,fog:false,depthWrite:false}));m.material.color.setScalar(1.35);m.scale.x=-1;m.position.y=PH/2-PH*.8+TU_UP;m.renderOrder=-2;S2.add(m)});
   const fa=tuTex(256,256,(x)=>{const q=x.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,'#fff');q.addColorStop(.35,'#fff');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,256,256)});
   const fl=new THREE.Mesh(new THREE.CircleGeometry(8.5,64),new THREE.MeshStandardMaterial({color:0x14161b,roughness:.14,metalness:.5,envMapIntensity:1.2,alphaMap:fa,transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.renderOrder=-1;S2.add(fl);
   /* 턴테이블 + 네온 링 */
