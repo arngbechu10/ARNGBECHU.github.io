@@ -4946,10 +4946,10 @@ function tpCam(dt){
   const bk=VEH==='bike',v=Math.hypot(c.vx,c.vz);
   let hd=c.h;if(v>3&&!AIR)hd=c.h+wrapA(Math.atan2(c.vz,c.vx)-c.h)*.6;   /* 드리프트하면 진행 방향 쪽으로 */
   if(TPV.snap)TPV.h=hd;TPV.h+=wrapA(hd-TPV.h)*Math.min(1,dt*4.5);
-  const Dd=(bk?4.4:6.0)+Math.min(v,70)*.02,H=bk?1.85:2.3,gy=AIR?cy:groundAt(c.x,c.z,ci);
+  const Dd=(bk?3.2:4.6)+Math.min(v,70)*.012,H=bk?1.6:1.8,gy=AIR?cy:groundAt(c.x,c.z,ci);
   const x=c.x-Math.cos(TPV.h)*Dd,z=c.z-Math.sin(TPV.h)*Dd,ty=Math.max(gy,AIR?gy:groundAt(x,z,ci))+H;
   if(TPV.snap){TPV.y=ty;TPV.snap=false}TPV.y+=(ty-TPV.y)*Math.min(1,dt*6);
-  cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*3,gy+(bk?1.05:1.15),c.z+Math.sin(TPV.h)*3);
+  cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*4,gy+(bk?1.1:.85),c.z+Math.sin(TPV.h)*4);
 }
 
 /* --- 로비 화면 --- */
