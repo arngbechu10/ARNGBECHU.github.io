@@ -5114,6 +5114,8 @@ function m3dLoad(id){
     L.load('assets/models/'+id+'.glb',g=>ok(m3dPrep(id,g.scene)),undefined,no);
   })).then(v=>{st.val=v}).catch(()=>{st.failed=true;setTimeout(()=>{if(M3S[id]===st)delete M3S[id]},15000)});
 }
+/* 바퀴 돌리기: 모델에 원래 있던 회전(q0, 예: F40은 x축 90°)을 지키고 그 위에 굴림(x)·조향(y)을 더함 */
+const WE=new THREE.Euler();function wheelRot(w,st){w.o.quaternion.setFromEuler(WE.set(w.spin,st,0,'YXZ'));if(w.q0)w.o.quaternion.multiply(w.q0)}
 function m3dPrep(id,scene){
   const cfg=M3D[id],holder=new THREE.Group(),body=new THREE.Group(),wheels=[];
   holder.rotation.y=cfg.rotY!=null?cfg.rotY:Math.PI/2;holder.add(body);   /* 모델 앞(+z)을 게임의 앞(+x)으로 */
@@ -5125,14 +5127,15 @@ function m3dPrep(id,scene){
       if(cfg.paint&&cfg.paint.test(m.name)){m.color.setHex(cfg.col);m.map=null;m.metalness=.6;m.roughness=.3}
       if(cfg.glass&&cfg.glass.test(m.name)){m.color.setHex(0x161c24);m.map=null;m.metalness=.2;m.roughness=.08;m.transparent=true;m.opacity=.82}
       m.envMapIntensity=1.1;
+      if(/^(tire|tyre|rubber)$/i.test(m.name)&&!m.map&&m.color.r>.5){m.color.setHex(0x151515);m.roughness=Math.max(m.roughness,.8)}   /* 색 없는 타이어(Challenger)는 하얗게 나와서 검은 고무로 */
       if(cfg.fix){const c=m.color,lum=.3*c.r+.59*c.g+.11*c.b;
         if(c.g>.5&&c.r<.2){m.metalness=.2;m.roughness=.3;m.color.setRGB(.05,.62,.02);m.envMapIntensity=.6}
         else if(lum<.16){m.metalness=.1;m.roughness=.16;m.color.setRGB(.012,.012,.014);m.envMapIntensity=.35}
         else if(m.metalness>.3){m.roughness=Math.max(m.roughness,.3);m.metalness=Math.min(m.metalness,.85);m.envMapIntensity=.7}}
       m.needsUpdate=true;
     });
-    if(/^WHEEL_/.test(o.name)){const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3());
-      wheels.push({o,front:o.position.z>0,r:clamp(sz.y/2,.2,.36),spin:0})   /* 바퀴 반지름(굴러가는 속도용): 브레이크 부품 때문에 크게 잡히는 걸 막음 */}
+    if(/^WHEEL_[FR][LR]$/.test(o.name)){const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3());
+      wheels.push({o,front:o.position.z>0,r:clamp(sz.y/2,.2,.36),spin:0,q0:o.quaternion.clone()})   /* 바퀴 반지름(굴러가는 속도용): 브레이크 부품 때문에 크게 잡히는 걸 막음 */}
   });
   const b=new THREE.Box3().setFromObject(holder),len=b.max.x-b.min.x||4.5;
   if(cfg.bike){const rd=buildRider(id);if(rd){rd.rotation.y=-(cfg.rotY||0);body.add(rd)}}   /* 라이더: 게임 앞(+x) 기준으로 만들어서 모델 방향만큼 되돌림 */
@@ -5168,7 +5171,7 @@ function opp3D(dt,v,braking,nitro){
   /* 바퀴: 속도만큼 굴러가고, 앞바퀴는 코너에서 꺾임 */
   V.st=(V.st||0)+(clamp(Math.atan(2.6*V.yawR/Math.max(v,3)),-.5,.5)-(V.st||0))*Math.min(1,dt*8);
   const fwd=(O.vx*Math.cos(O.h)+O.vz*Math.sin(O.h))>=0?1:-1;
-  M.wheels.forEach(w=>{w.spin+=fwd*v/w.r*dt;w.o.rotation.order='YXZ';w.o.rotation.set(w.spin,w.front?V.st:0,0)});
+  M.wheels.forEach(w=>{w.spin+=fwd*v/w.r*dt;wheelRot(w,w.front?V.st:0)});
   /* 브레이크 등·니트로 불꽃 (차 뒤쪽, OPPM 기준 x가 앞) */
   V.bl+=((braking?1:0)-V.bl)*Math.min(1,dt*14);const rearX=-M.len/2-.05;
   m3dTail.forEach((s,i)=>{s.visible=!M.bike||i===0;s.position.set(rearX,M.bike?.95:.78,M.bike?0:(i?1:-1)*.66);const k=(MAPID==='mountain'?.12:.35)+V.bl*.9;s.material.opacity=Math.min(1,k);const sc=.35+V.bl*.45;s.scale.set(sc*1.6,sc,1)});
@@ -5254,7 +5257,7 @@ function selfModel(id){
   h.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
     [].concat(o.material).forEach(m=>{const u=m.userData;if(u.gh0){m.transparent=u.gh0[0];m.opacity=u.gh0[1];m.depthWrite=u.gh0[2];delete u.gh0;delete u.ghOn;m.needsUpdate=true}})});
   const body=h.children[0],wheels=[];
-  M.wheels.forEach(w=>{const o=h.getObjectByName(w.o.name);if(o)wheels.push({o,front:w.front,r:w.r,spin:0})});
+  M.wheels.forEach(w=>{const o=h.getObjectByName(w.o.name);if(o)wheels.push({o,front:w.front,r:w.r,spin:0,q0:w.q0})});
   h.visible=true;body.rotation.set(0,0,0);
   /* 오토바이 브레이크 등 자리: 차체(body)에 붙여서 기울면 같이 기울어요 (holder가 rotY만큼 돌아 있어서 x 방향을 맞춤) */
   const ry=M3D[id].rotY!=null?M3D[id].rotY:Math.PI/2,rear=new THREE.Object3D();rear.position.set((-M.len/2-.05)*Math.cos(ry),.95,(-M.len/2-.05)*Math.sin(ry));body.add(rear);
@@ -5435,7 +5438,7 @@ function selfFrame(dt){
   /* 바퀴: 굴러가고 앞바퀴는 핸들만큼 꺾임 */
   TPV.st+=(clamp(Math.atan(2.6*TPV.yawR/Math.max(v,3)),-.5,.5)-TPV.st)*Math.min(1,dt*8);
   const fwd=(c.vx*Math.cos(c.h)+c.vz*Math.sin(c.h))>=0?1:-1;
-  M.wheels.forEach(w=>{w.spin+=fwd*v/w.r*dt;w.o.rotation.order='YXZ';w.o.rotation.set(w.spin,w.front?TPV.st:0,0)});
+  M.wheels.forEach(w=>{w.spin+=fwd*v/w.r*dt;wheelRot(w,w.front?TPV.st:0)});
   /* 브레이크 등·니트로 불꽃 */
   TPV.bl+=((br?1:0)-TPV.bl)*Math.min(1,dt*14);const rearX=-M.len/2-.05;
   const rp=M.bike?SELF.worldToLocal(M.rear.getWorldPosition(new THREE.Vector3())):null;
