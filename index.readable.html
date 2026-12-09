@@ -89,6 +89,9 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc:hover .vimg{transform:scale(1.05) translateX(4px)}
 #modes .vc i{font-style:italic;font-weight:900;font-size:34px;line-height:1;letter-spacing:.02em;color:#f2c230;transform:skewX(-6deg)}
 #modes .vc.bike i{color:#ff5a4a}
+#modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}
+body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas]{max-width:46%}
+body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:69%!important}}
 #modes .vc b{font-size:16px;margin-top:2px}#modes .vc span{font-size:12px;color:#8d96a3}
 #modes .vc.lock .vimg{filter:grayscale(.85) brightness(.55) drop-shadow(0 8px 10px #000a)}#modes .vc.lock span{color:#ff9a8a}
 #modes .vbadge{position:absolute;top:10px;right:10px;background:#ff5a4a;color:#111;font:900 9.5px/1 inherit;font-style:normal;letter-spacing:.08em;padding:4px 7px;border-radius:99px}
@@ -761,6 +764,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-car="f40"><img alt=""><span>F40</span></button>
       <button role="radio" aria-checked="false" data-car="mcl"><img alt=""><span>720S</span></button>
       <button role="radio" aria-checked="false" data-car="supra"><img alt=""><span>Supra MK4</span></button>
+      <button role="radio" aria-checked="false" data-car="f1"><img alt=""><span>Ferrari F1</span></button>
       <button role="radio" aria-checked="false" aria-disabled="true" class="locked" data-car="tesla"><img alt="" src="DATAURI"><span>Tesla Roadster</span></button>
     </div>
     <div class="cars bikes" role="radiogroup" aria-label="오토바이 선택"><button role="radio" aria-checked="true" data-bike="h2r"><img alt="" src="DATAURI"><span>Ninja H2R</span></button><button role="radio" aria-checked="false" data-bike="cbr"><img alt="" src="DATAURI"><span>CBR600RR</span></button></div>
@@ -774,6 +778,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-map="pyongyang"><img src="DATAURI" alt=""><b>North Korea</b><em>보통 · 동상 광장</em></button>
       <button role="radio" aria-checked="false" data-map="touge"><img src="DATAURI" alt=""><b>Midnight Touge</b><em>매우 어려움 · 산길 내리막</em></button>
       <button role="radio" aria-checked="false" data-map="kwar"><img src="DATAURI" alt=""><b>Korean War</b><em>매우 어려움 · 전쟁터</em></button>
+      <button role="radio" aria-checked="false" data-map="vegas"><img src="DATAURI" alt=""><b>Las Vegas</b><em>F1 · 밤 스트립 서킷 6.2km</em></button>
     </div>
     <div class="stages"><div class="stl" id="stList"></div><p>스테이지를 하나씩 클리어해요. 벽에 부딪혀도 되는 횟수가 10번부터 스테이지마다 1번씩 줄어요!</p></div>
     <div class="duelinfo" id="duelInfo"><div><span>나</span><b id="diMe"></b></div><div><span id="diOppN">상대</span><b id="diOpp"></b></div></div>
@@ -861,7 +866,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
   </div></div>
   <div class="mname" id="mStepV" hidden>
     <span class="mchip" id="mvMode"></span>
-    <p class="vq">무엇으로 달릴까요? 🏁</p><div class="vcards"><button type="button" class="vc car" data-veh="car"><img class="vimg" alt=""><i>CAR</i><b>🏎️ 자동차</b><span>슈퍼카 6대 · 맵 7개 · 드리프트</span></button><button type="button" class="vc bike lock" data-veh="bike"><img class="vimg" alt=""><em class="vbadge" id="vbBadge">COMING SOON</em><i>BIKE</i><b>🏍️ 오토바이</b><span id="vbSub">관리자만 🔒</span></button></div>
+    <p class="vq">무엇으로 달릴까요? 🏁</p><div class="vcards"><button type="button" class="vc car" data-veh="car"><img class="vimg" alt=""><i>CAR</i><b>🏎️ 자동차</b><span>슈퍼카 6대 · 맵 7개 · 드리프트</span></button><button type="button" class="vc bike lock" data-veh="bike"><img class="vimg" alt=""><em class="vbadge" id="vbBadge">COMING SOON</em><i>BIKE</i><b>🏍️ 오토바이</b><span id="vbSub">관리자만 🔒</span></button><button type="button" class="vc f1" data-veh="f1" hidden><img class="vimg" alt=""><em class="vbadge f1b">NEW</em><i>F1</i><b>🏁 F1 머신</b><span>Ferrari F1 · Las Vegas 밤 서킷</span></button></div>
     <form id="mvPw" hidden autocomplete="off"><label for="mvPwIn">준비 중이에요. 관리자 비밀번호</label><input id="mvPwIn" type="password" maxlength="40" autocomplete="off"><p class="hint" id="mvHint"></p><div class="mrow"><button type="button" class="mbtn ghost" id="mvPwX">취소</button><button type="submit" class="mbtn play">열기</button></div></form>
     <div class="mrow" id="mvRow"><button type="button" class="mbtn ghost" id="mvBack">뒤로</button></div>
   </div>
@@ -1054,6 +1059,7 @@ const TORII_F=[.482,.494,.506,.518,.530,.542];  /* 도리이 위치 (기둥이 �
 const TORII_LAT=6.1;
 MAPS.tokyo={half:7.5,wall:1.6,rail:'jersey',bg:0x0b0a18,fog:[0x150f28,55,480],gnd:0x0a0a14,gy:-.03,asph:0x5d6274,kerb:['#e0203c','#f2f2f2'],
   pts:()=>closedSpline(TOKYO_CTRL),lamps:{gap:38,col:'190,215,255',size:13},shoulder:0x22242c,tokyo:true};
+const F1S={spin:0,dir:1,warn:0};   /* F1 스핀 상태 (reset이 일찍 불려서 위에 둠) */
 let TOBS=[],TK={blink:[],rain:null,t:0,haz:[]};
 const tkIdx=f=>Math.round(f*N)%N;
 function tkAt(i,lat,along){const n=TN[i],q=TP[i],h=TH[i];return[q[0]+n[0]*lat+Math.cos(h)*(along||0),q[1]+n[1]*lat+Math.sin(h)*(along||0)]}
@@ -1517,6 +1523,187 @@ function nyFrame(dt){
 }
 function mmNY(){const W=NY_WATER,y0=Math.max(0,W.z0*msc+moz),y1=W.z1*msc+moz;mbg.fillStyle='#1d3a7a';if(y1>y0)mbg.fillRect(W.x0*msc+mox,y0,(W.x1-W.x0)*msc,y1-y0)}
 /* === New York 끝 === */
+/* ================= Las Vegas Strip Circuit 맵 (F1 전용, 맵 id vegas) =================
+   실제 라스베이거스 스트립 서킷(약 6.2km, 코너 17개)을 공식 서킷 지도에서 따라 그린 밤 코스.
+   출발선(T17~T1 사이 대각선) → T1~T4 → 긴 직선(섹터 1) → T5 → 스피어 옆 T6~T9 → 긴 곡선(섹터 2) → T10~T12
+   → 스트립 대로 약 1.2km 직선(섹터 3) → T14~T16 → 피트 직선 → 결승.
+   점 LV_PX = 지도 그림(1000×562 px) 좌표, LV_S = 1px당 m (전체 길이가 6.2km 되게). */
+const LV_PX=[[905,112],[872,70],[857,50],[848,42],[838,36],[826,42],[821,58],[826,80],[842,104],[856,124],[855,142],[838,156],[812,164],[770,168],[600,171],[420,173],[375,174],[364,166],[362,140],[362,100],[357,74],[343,52],[318,33],[290,25],[272,24],[264,30],[260,42],[250,46],[238,43],[222,32],[210,28],[203,36],[202,70],[202,150],[199,192],[190,222],[176,240],[150,258],[110,277],[80,290],[58,312],[49,345],[43,383],[58,392],[100,412],[150,445],[200,475],[250,500],[304,520],[360,531],[500,534],[700,535],[858,535],[888,532],[902,520],[906,506],[918,494],[934,482],[940,462],[940,400],[940,330],[940,250],[938,195],[935,162]];
+const LV_S=2.236,lvXZ=(px,py)=>[(px-640)*LV_S,(py-290)*LV_S],LV_CTRL=LV_PX.map(p=>lvXZ(p[0],p[1]));
+MAPS.vegas={half:8.5,wall:2.4,rail:'jersey',bg:0x0b0c1c,fog:[0x1d1834,380,2700],gnd:0x1c1d24,gy:-.05,asph:0x9298a6,kerb:['#e3262e','#f5f5f5'],
+  pts:()=>closedSpline(LV_CTRL),shoulder:0x2b2d35,lv:true,f1:true};
+const LVS={t:0,sph:null,sx:null,stex:null,sMode:0,sT:0,wheel:null,wheelM:null,jets:null,jetP:null,beam:null,bands:[],glow:null};
+/* 스피어 화면 (가로 2:1 그림을 공에 감쌈). 9초마다 바뀌어요: 이모지 얼굴 → LAS VEGAS → 레이싱 → 불꽃놀이 */
+function lvSphereDraw(x,w,h,mode,t){
+  x.save();
+  if(mode===0){ /* 노란 이모지 얼굴: 앞·뒤 두 군데 (어디서 봐도 보이게), 눈동자가 두리번 */
+    const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffe36a');g.addColorStop(.6,'#ffc92e');g.addColorStop(1,'#e29a10');x.fillStyle=g;x.fillRect(0,0,w,h);
+    const lx=Math.sin(t*.9)*.6,ly=Math.sin(t*.53)*.35,bl=(t%4)<.15;
+    for(const cx of [w*.25,w*.75]){
+      for(const e of[-1,1]){const ex=cx+e*w*.055,ey=h*.42;
+        x.fillStyle='#fff';x.beginPath();x.ellipse(ex,ey,w*.038,bl?h*.01:h*.13,0,0,7);x.fill();
+        if(!bl){x.fillStyle='#1a1208';x.beginPath();x.ellipse(ex+lx*w*.018,ey+ly*h*.06,w*.018,h*.06,0,0,7);x.fill()}}
+      x.strokeStyle='#5a3a06';x.lineWidth=h*.025;x.lineCap='round';x.beginPath();x.arc(cx,h*.6,w*.05,.25*Math.PI,.75*Math.PI);x.stroke()}
+  }else if(mode===1){ /* 웰컴 투 라스베이거스: 어두운 바탕 + 다이아몬드 무늬 + 큰 글씨 */
+    x.fillStyle='#0b0620';x.fillRect(0,0,w,h);
+    const pal=['#ff2d95','#00e5ff','#ffd400','#8c5cff','#ff6a2a','#4dff88'];
+    for(let k=0;k<70;k++){const px=(k*97.3+t*20)%w,py=(k*53.7)%h,s=8+(k%5)*5;x.fillStyle=pal[k%pal.length];x.globalAlpha=.55+.45*Math.sin(t*3+k);x.beginPath();x.moveTo(px,py-s);x.lineTo(px+s*.6,py);x.lineTo(px,py+s);x.lineTo(px-s*.6,py);x.fill()}
+    x.globalAlpha=1;x.font='900 '+(h*.16)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    for(const cx of [w*.25,w*.75]){x.fillStyle='#fff';x.shadowColor='#ff2d95';x.shadowBlur=24;x.font='700 '+(h*.07)+'px system-ui,sans-serif';x.fillText('WELCOME TO',cx,h*.3);
+      x.font='900 '+(h*.15)+'px system-ui,sans-serif';x.fillStyle='#ff3b6b';x.fillText('LAS VEGAS',cx,h*.47);x.font='700 '+(h*.06)+'px system-ui,sans-serif';x.fillStyle='#ffd400';x.fillText('★ NEVADA ★',cx,h*.62)}
+    x.shadowBlur=0;
+  }else if(mode===2){ /* 레이싱: 체크무늬 띠 + 글씨 */
+    x.fillStyle='#d01020';x.fillRect(0,0,w,h);
+    const s=h/16,off=(t*60)%(s*2);
+    for(let r=0;r<3;r++)for(let c2=-2;c2<w/s+2;c2++){x.fillStyle=(c2+r)%2?'#fff':'#111';x.fillRect(c2*s+off,h*.72+r*s,s,s)}
+    x.font='900 '+(h*.13)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+    for(const cx of [w*.25,w*.75]){x.fillText('GRAND PRIX',cx,h*.38);x.font='700 '+(h*.06)+'px system-ui,sans-serif';x.fillText('ARNGBECHU RACING',cx,h*.55);x.font='900 '+(h*.13)+'px system-ui,sans-serif'}
+  }else{ /* 불꽃놀이 */
+    x.fillStyle='#030414';x.fillRect(0,0,w,h);
+    const pal=['#ff3b6b','#ffd400','#00e5ff','#9b6bff','#4dff88','#ff8a2a'];
+    for(let k=0;k<9;k++){const ph=(t*.55+k*.37)%1,cx=((k*.137+.05)%1)*w,cy=h*(.25+.3*((k*.61)%1)),r=ph*h*.22;
+      x.strokeStyle=pal[k%pal.length];x.globalAlpha=1-ph;x.lineWidth=3;
+      for(let a=0;a<14;a++){const an=a/14*Math.PI*2;x.beginPath();x.moveTo(cx+Math.cos(an)*r*.55,cy+Math.sin(an)*r*.55);x.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r);x.stroke()}}
+    x.globalAlpha=1;
+  }
+  /* LED 점 느낌 */
+  x.fillStyle='rgba(0,0,0,.22)';for(let yy=0;yy<h;yy+=4)x.fillRect(0,yy,w,1);
+  x.restore();
+}
+function lvQuad(a,b,c2,d,mat,ur,vr){ /* 네 점(월드 좌표)으로 사각형 하나 */
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c2,...d],3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,ur||1,0,ur||1,vr||1,0,vr||1],2));g.setIndex([0,1,2,0,2,3]);tkAdd(g,mat,0,0,0,0)}
+function buildVegas(){
+  TOBS=[];TKB=new Map();LVS.t=0;LVS.bands=[];
+  let seed=41;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const far=(x,z,r)=>{for(let j=0;j<N;j+=2){const dx=x-TP[j][0],dz=z-TP[j][1];if(dx*dx+dz*dz<r*r)return false}return true};
+  const glowP=(pts,cols,size,tex,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:tex||glowTex(255,255,255),vertexColors:!!cols,transparent:true,opacity:op==null?1:op,blending:THREE.AdditiveBlending,depthWrite:false}));MG.add(p);return p};
+  const P3=(i,lat,y)=>{const q=tkAt(i,lat);return[q[0],(TY[i]||0)+y,q[1]]};
+  /* --- 흰 가장자리 선 + 출발 그리드 --- */
+  const wM=new THREE.MeshBasicMaterial({color:0xf4f4f4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  strip(HALF-.6,HALF-.32,.025,()=>[0,0],wM);strip(-HALF+.32,-HALF+.6,.025,()=>[0,0],wM);
+  for(let k=1;k<=10;k++){const i=(N-k*2)%N,sd=k%2?-1:1,q=P3(i,sd*3.6,.03),g=new THREE.PlaneGeometry(.35,3.2);g.rotateX(-Math.PI/2);tkAdd(g,wM,q[0],q[1],q[2],-TH[i])}
+  /* --- 철망 펜스 + 광고 벽 --- */
+  const fenceT=tkTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(200,206,216,.32)';x.lineWidth=1.4;for(let k=-64;k<128;k+=16){x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();x.beginPath();x.moveTo(k+64,0);x.lineTo(k,64);x.stroke()}
+    x.fillStyle='rgba(150,155,165,.95)';x.fillRect(0,0,4,h);x.fillRect(0,0,w,3)});fenceT.wrapS=fenceT.wrapT=THREE.RepeatWrapping;
+  const fM=new THREE.MeshBasicMaterial({map:fenceT,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  [-1,1].forEach(sd=>wallStrip(sd*(WALL+.42),3.3,fM,2.6,0,N,.95));
+  const ADS=[['LAS VEGAS','#0b0b0f','#ffd400'],['GRAND PRIX','#d01020','#ffffff'],['ARNGBECHU','#0a2a5a','#4de1ff'],['NIGHT RACE','#14051c','#ff3dbb'],['VIVA SPEED','#ffd400','#111111'],['STRIP 6.2 KM','#101820','#ffffff']];
+  const adT=tkTex(2048,64,(x,w,h)=>{const pw=w/ADS.length;ADS.forEach(([t,bg,fg],k)=>{x.fillStyle=bg;x.fillRect(k*pw,0,pw,h);x.fillStyle=fg;x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,k*pw+pw/2,h/2+2);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(k*pw,0,3,h)})});
+  adT.wrapS=THREE.RepeatWrapping;
+  const adM=new THREE.MeshBasicMaterial({map:adT,side:THREE.FrontSide});
+  wallStrip(WALL+.1,.88,adM,-96,0,N,.04);wallStrip(-WALL-.1,.88,adM,96,0,N,.04);
+  /* 왼쪽/오른쪽 면이 앞을 보게: 오른쪽 벽은 뒤집힌 면이라 한 번 더 */
+  wallStrip(-WALL-.1,.88,new THREE.MeshBasicMaterial({map:adT,side:THREE.BackSide}),96,0,N,.04);wallStrip(WALL+.1,.88,new THREE.MeshBasicMaterial({map:adT,side:THREE.BackSide}),-96,0,N,.04);
+  /* --- 투광 조명탑: 40m마다 양쪽 번갈아, 도로를 밝게 비춤 --- */
+  {const poleM=tkM(0x3a3e4a),headM=tkM(0xe8ecf4),poolM=new THREE.MeshBasicMaterial({map:glowTex(255,250,236),transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+    const heads=[],nl=Math.floor(TLEN/40);
+    for(let k=0;k<nl;k++){const i=Math.floor(k/nl*N),sd=k%2?1:-1,o=(WALL+3.2)*sd,b=P3(i,o,0);
+      tkAdd(new THREE.CylinderGeometry(.22,.32,16,6),poleM,b[0],b[1]+8,b[2],0);
+      const h=P3(i,o-sd*.8,16);tkAdd(new THREE.BoxGeometry(2.8,.5,.9),headM,h[0],h[1],h[2],-TH[i]);heads.push(h[0],h[1]-.3,h[2]);
+      const p=P3(i,sd*(HALF*.25),.035),g=new THREE.PlaneGeometry(30,34);g.rotateX(-Math.PI/2);tkAdd(g,poolM,p[0],p[1],p[2],-TH[i])}
+    glowP(heads,null,9)}
+  /* --- 도시: 카지노 호텔·빌딩 (스트립 남쪽은 아주 높게) --- */
+  const wins=[winTex(19),winTex(277),winTex(941)].map(t=>tkM(0xffffff,{map:t}));
+  const crownC=[0xff2d95,0x00e5ff,0xffc400,0x9b5cff,0xff5a2a,0xffffff,0x4dff88];
+  const crowns=crownC.map(c2=>{const m=tkM(c2,{fog:false});LVS.bands.push(m);return m});
+  const stripZ=lvXZ(0,535)[1];
+  let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;TP.forEach(p=>{bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);bz0=Math.min(bz0,p[1]);bz1=Math.max(bz1,p[1])});
+  for(let gx=bx0-420;gx<bx1+420;gx+=58)for(let gz=bz0-420;gz<bz1+420;gz+=58){
+    const x=gx+(rnd()-.5)*30,z=gz+(rnd()-.5)*30,south=z>stripZ+30&&z<stripZ+380,inside=x>bx0&&x<bx1&&z>bz0&&z<stripZ-20;
+    if(inside&&rnd()<.45)continue;
+    const w=south?40+rnd()*45:18+rnd()*30,d=south?28+rnd()*30:16+rnd()*24;
+    if(!far(x,z,WALL+14+Math.hypot(w,d)/2))continue;
+    let h=south?90+rnd()*120:inside?8+rnd()*26:18+Math.pow(rnd(),1.6)*90;
+    const ry=rnd()*Math.PI,wm=wins[(rnd()*3)|0];
+    tkAdd(boxWinGeo(w,h,d),wm,x,h/2,z,ry);
+    if(h>45&&rnd()<.75){const cm=crowns[(rnd()*crowns.length)|0];tkAdd(new THREE.BoxGeometry(w+.6,2.2,d+.6),cm,x,h-3,z,ry);
+      if(rnd()<.5)for(const e of[-1,1])tkAdd(new THREE.BoxGeometry(.8,h*.8,.8),cm,x+Math.cos(ry)*e*(w/2+.3)+Math.sin(ry)*(d/2+.3),h*.42,z-Math.sin(ry)*e*(w/2+.3)+Math.cos(ry)*(d/2+.3),ry)}
+    if(south&&rnd()<.5){const h2=20+rnd()*40;tkAdd(boxWinGeo(w*.55,h2,d*.55),wm,x,h+h2/2,z,ry)}
+  }
+  /* 도시 가로등 불빛 (주황 점) */
+  {const pts=[],cols=[];for(let k=0;k<2600;k++){const x=bx0-500+rnd()*(bx1-bx0+1000),z=bz0-500+rnd()*(bz1-bz0+1000);if(!far(x,z,26))continue;pts.push(x,4+rnd()*4,z);const w2=rnd()<.8;cols.push(1,w2?.72:.95,w2?.4:.9)}glowP(pts,cols,5,null,.85)}
+  /* --- 피트 건물 + 관중석 (출발 직선) --- */
+  const pitI=[];for(let i=0;i<N;i++){const p=TP[i];if(p[0]>lvXZ(925,0)[0]&&p[1]>lvXZ(0,185)[1]&&p[1]<lvXZ(0,470)[1])pitI.push(i)}
+  const garT=tkTex(512,128,(x,w,h)=>{x.fillStyle='#1c1f28';x.fillRect(0,0,w,h);for(let k=0;k<4;k++){const g=x.createLinearGradient(0,40,0,h);g.addColorStop(0,'#f4f7ff');g.addColorStop(1,'#9fb4d6');x.fillStyle=g;x.fillRect(10+k*128,40,108,h-40);
+    x.fillStyle=['#d01020','#0a6cff','#ff8a00','#14b37d'][k];x.fillRect(10+k*128,40,108,8)}x.fillStyle='#e8ecf4';x.font='700 22px system-ui,sans-serif';x.fillText('PIT LANE · LAS VEGAS',14,26)});
+  garT.wrapS=THREE.RepeatWrapping;
+  const garM=new THREE.MeshBasicMaterial({map:garT,side:THREE.DoubleSide}),roofM=tkM(0x2a2e38,{side:THREE.DoubleSide});
+  const crowdT=tkTex(256,256,(x,w,h)=>{x.fillStyle='#1a1c26';x.fillRect(0,0,w,h);const pal=['#d01020','#ffd400','#ffffff','#2a6cff','#ff6a2a','#e8c8a8','#3a3a3a'];for(let r=0;r<16;r++)for(let k=0;k<32;k++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(k*8+1,r*16+3,6,9);x.fillStyle='#e9c9a9';x.fillRect(k*8+2,r*16+1,4,3)}});
+  crowdT.wrapS=crowdT.wrapT=THREE.RepeatWrapping;
+  const crowdM=new THREE.MeshBasicMaterial({map:crowdT,side:THREE.DoubleSide}),standW=tkM(0x30343f,{side:THREE.DoubleSide}),lights=[];
+  const stand=(i0,i1,sd,o0,depth,hgt,roof)=>{for(let i=i0;i<i1;i+=5){const j=Math.min(i+5,i1),A=P3(i,sd*o0,2.2),B=P3(j,sd*o0,2.2),C=P3(j,sd*(o0+depth),hgt),D=P3(i,sd*(o0+depth),hgt),len=TS[j]-TS[i];
+      lvQuad(A,B,C,D,crowdM,len/14,Math.hypot(depth,hgt)/8);lvQuad(P3(i,sd*o0,0),P3(j,sd*o0,0),B,A,standW,1,1);lvQuad(D,C,P3(j,sd*(o0+depth),0),P3(i,sd*(o0+depth),0),standW,1,1);
+      if(roof){const r=hgt+8;lvQuad(P3(i,sd*(o0-3),r),P3(j,sd*(o0-3),r),P3(j,sd*(o0+depth+1),r+3),P3(i,sd*(o0+depth+1),r+3),roofM,1,1);if((i/5|0)%2===0){const l=P3(i,sd*(o0+2),r-.6);lights.push(...l)}}}};
+  if(pitI.length){const a=pitI[0],b=pitI[pitI.length-1];
+    for(let i=a;i<b;i+=6){const j=Math.min(i+6,b),o=-(WALL+13),A=P3(i,o,0),B=P3(j,o,0);lvQuad(A,B,P3(j,o,11),P3(i,o,11),garM,(TS[j]-TS[i])/26,1);
+      lvQuad(P3(i,o,11),P3(j,o,11),P3(j,o-22,11),P3(i,o-22,11),roofM,1,1);lvQuad(P3(i,o-22,0),P3(j,o-22,0),P3(j,o-22,11),P3(i,o-22,11),roofM,1,1)}
+    stand(a,b,-1,WALL+40,26,26,true);stand(a,b,1,WALL+9,32,24,true)}
+  /* 다른 관중석: T1 바깥, T12 바깥, 스트립 끝(T14 앞) */
+  const nearI=(px,py)=>{const [x,z]=lvXZ(px,py);let bi=0,bd=1e18;TP.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-z)**2;if(d<bd){bd=d;bi=i}});return bi};
+  const sideOf=(i,px,py)=>{const [x,z]=lvXZ(px,py);return Math.sign((x-TP[i][0])*TN[i][0]+(z-TP[i][1])*TN[i][1])||1};
+  [[[848,42],[880,10]],[[46,365],[10,360]],[[780,535],[780,570]],[[560,171],[560,140]]].forEach(([[px,py],[ox,oy]])=>{const i=nearI(px,py),sd=sideOf(i,ox,oy);stand(Math.max(0,i-18),Math.min(N-1,i+18),sd,WALL+9,22,17,true)});
+  glowP(lights,null,6);
+  /* --- 스피어 (T5~T9 안쪽) --- */
+  {const [x,z]=lvXZ(282,108),cv=document.createElement('canvas');cv.width=768;cv.height=384;LVS.sx=cv.getContext('2d');lvSphereDraw(LVS.sx,768,384,0,0);
+    LVS.stex=new THREE.CanvasTexture(cv);LVS.sMode=0;LVS.sT=0;
+    const s=new THREE.Mesh(new THREE.SphereGeometry(72,64,32),new THREE.MeshBasicMaterial({map:LVS.stex,fog:false}));s.position.set(x,44,z);s.rotation.y=-Math.PI/2;MG.add(s);LVS.sph=s;
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(255,210,90),transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gl.position.set(x,44,z);gl.scale.set(300,300,1);MG.add(gl);LVS.glow=gl;
+    const gp=new THREE.PlaneGeometry(320,320);gp.rotateX(-Math.PI/2);const gm=new THREE.Mesh(gp,new THREE.MeshBasicMaterial({map:glowTex(255,200,90),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));gm.position.set(x,.08,z);MG.add(gm);LVS.gnd=gm}
+  /* --- 대관람차 (T1 바깥) --- */
+  {const [x,z]=lvXZ(1000,70),g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=.5;MG.add(g);
+    const leg=tkM(0xc9ced8);[-1,1].forEach(e=>{const l=new THREE.Mesh(new THREE.BoxGeometry(3,90,3),leg);l.position.set(e*16,44,0);l.rotation.z=e*.18;g.add(l)});
+    const w=new THREE.Group();w.position.y=88;g.add(w);LVS.wheel=w;
+    const rimM=new THREE.MeshBasicMaterial({color:0xff3dbb,fog:false});LVS.wheelM=rimM;
+    w.add(new THREE.Mesh(new THREE.TorusGeometry(75,1,6,96),rimM));w.add(new THREE.Mesh(new THREE.TorusGeometry(70,.5,6,96),rimM));
+    const sp=[],cab=[];for(let k=0;k<28;k++){const a=k/28*Math.PI*2;sp.push(0,0,0,Math.cos(a)*75,Math.sin(a)*75,0);cab.push(Math.cos(a)*78,Math.sin(a)*78,0)}
+    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));w.add(new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0xdfe6f2,fog:false})));
+    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cab,3));w.add(new THREE.Points(cg,new THREE.PointsMaterial({size:9,map:glowTex(255,255,255),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})));
+    w.add(new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,16).rotateX(Math.PI/2),leg))}
+  /* --- 에펠탑 (스트립 남쪽) --- */
+  {const [x,z]=lvXZ(600,615),H=150,seg=[],L=[];const wAt=y=>23*Math.pow(1-y/H,1.9)+1.2;
+    for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4,b=(k+1)/4*Math.PI*2+Math.PI/4;
+      for(let y=0;y<H;y+=6){const r0=wAt(y)*1.41,r1=wAt(y+6)*1.41;seg.push(Math.cos(a)*r0,y,Math.sin(a)*r0,Math.cos(a)*r1,y+6,Math.sin(a)*r1);
+        seg.push(Math.cos(a)*r0,y,Math.sin(a)*r0,Math.cos(b)*r1,y+6,Math.sin(b)*r1);seg.push(Math.cos(b)*r0,y,Math.sin(b)*r0,Math.cos(a)*r1,y+6,Math.sin(a)*r1);
+        if(y%12===0)L.push(x+Math.cos(a)*r0,y,z+Math.sin(a)*r0)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));const t=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffc46b,fog:false}));t.position.set(x,0,z);MG.add(t);
+    [[46,30],[100,16]].forEach(([y,s])=>tkAdd(new THREE.BoxGeometry(s,2,s),tkM(0xffb24a,{fog:false}),x,y,z,Math.PI/4));
+    glowP(L,null,5);LVS.beacon=glowP([x,H+4,z],null,26)}
+  /* --- 분수 호수 (스트립 남쪽, 에펠탑 옆) --- */
+  {const [x,z]=lvXZ(430,615),lw=260,ld=110,g=new THREE.PlaneGeometry(lw,ld);g.rotateX(-Math.PI/2);
+    const wt=tkTex(256,128,(c2,w,h)=>{c2.fillStyle='#071634';c2.fillRect(0,0,w,h);for(let k=0;k<200;k++){c2.fillStyle='rgba(120,170,255,'+(Math.random()*.3)+')';c2.fillRect(Math.random()*w,Math.random()*h,6+Math.random()*24,1.2)}});
+    wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(4,2);LVS.water=wt;const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:wt}));m.position.set(x,.06,z);MG.add(m);
+    const jp=new Float32Array(40*14*3);const jg=new THREE.BufferGeometry();jg.setAttribute('position',new THREE.BufferAttribute(jp,3));
+    LVS.jets=new THREE.Points(jg,new THREE.PointsMaterial({size:4.5,map:glowTex(220,235,255),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));MG.add(LVS.jets);LVS.jetC=[x,z,lw]}
+  /* --- 웰컴 간판 (스트립 끝 바깥) --- */
+  {const [x,z]=lvXZ(985,575),t=tkTex(512,512,(c2,w,h)=>{c2.clearRect(0,0,w,h);c2.fillStyle='#f5f3e8';c2.beginPath();c2.moveTo(w/2,8);c2.lineTo(w-8,h*.42);c2.lineTo(w/2,h*.86);c2.lineTo(8,h*.42);c2.closePath();c2.fill();
+      c2.strokeStyle='#ffd400';c2.lineWidth=10;c2.stroke();c2.textAlign='center';c2.fillStyle='#d01030';c2.font='700 40px system-ui,sans-serif';c2.fillText('WELCOME',w/2,h*.28);c2.fillStyle='#1050c0';c2.font='700 30px system-ui,sans-serif';c2.fillText('TO FABULOUS',w/2,h*.36);
+      c2.fillStyle='#d01030';c2.font='900 72px system-ui,sans-serif';c2.fillText('LAS VEGAS',w/2,h*.5);c2.fillStyle='#1050c0';c2.font='700 34px system-ui,sans-serif';c2.fillText('NEVADA',w/2,h*.62);
+      c2.fillStyle='#d01030';for(let k=0;k<7;k++){c2.beginPath();c2.arc(w*.3+k*w*.067,h*.2,9,0,7);c2.fill()}});
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,fog:false}));s.position.set(x,15,z);s.rotation.y=-.9;MG.add(s);
+    [-1,1].forEach(e=>tkAdd(new THREE.BoxGeometry(.8,8,.8),tkM(0xcfd4dc),x+Math.cos(-.9)*e*3,4,z-Math.sin(-.9)*e*3,0))}
+  /* --- 하늘로 쏘는 빛기둥 (멀리 피라미드 호텔) --- */
+  {const [x,z]=lvXZ(-260,820),b=new THREE.Mesh(new THREE.CylinderGeometry(5,9,2600,12,1,true),new THREE.MeshBasicMaterial({color:0xbfd8ff,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));
+    b.position.set(x,1300,z);MG.add(b);LVS.beam=b;const py=new THREE.Mesh(new THREE.ConeGeometry(95,105,4),tkM(0x1a1c2a));py.position.set(x,52,z);py.rotation.y=Math.PI/4;MG.add(py)}
+  tkFlush();
+}
+/* 매 프레임: 스피어 화면, 관람차 회전, 분수 쇼, 빛기둥, 빌딩 띠 색 */
+function vegasFrame(dt){
+  LVS.t+=dt;const t=LVS.t;
+  if(LVS.sx){LVS.sT+=dt;if(LVS.sT>=1/12){LVS.sT=0;const m=Math.floor(t/9)%4;LVS.sMode=m;lvSphereDraw(LVS.sx,768,384,m,t);LVS.stex.needsUpdate=true;
+    const gc=[[255,210,90],[255,60,150],[255,60,60],[120,140,255]][m];LVS.glow.material.color.setRGB(gc[0]/255,gc[1]/255,gc[2]/255);LVS.gnd.material.color.copy(LVS.glow.material.color)}}
+  if(LVS.wheel){LVS.wheel.rotation.z+=dt*.05;LVS.wheelM.color.setHSL((t*.05)%1,1,.6)}
+  if(LVS.beacon)LVS.beacon.material.opacity=(t%1.4)<.7?1:.15;
+  if(LVS.water)LVS.water.offset.x+=dt*.01;
+  if(LVS.jets){const a=LVS.jets.geometry.attributes.position,[cx,cz,lw]=LVS.jetC,show=(t%22)<12,k0=show?Math.min(1,(t%22)/1.2,(12-(t%22))/1.2):0;
+    for(let j=0;j<40;j++){const x=cx-lw*.45+j/39*lw*.9,h=k0*(28+22*Math.sin(t*2.2+j*.45)+(j%5===0?25:0));
+      for(let s=0;s<14;s++){const f=s/13,i=(j*14+s)*3;a.array[i]=x+Math.sin(j+s)*f*3;a.array[i+1]=h>.5?h*(1-(1-f)*(1-f))*.98+.3:-50;a.array[i+2]=cz+Math.cos(j*1.7+s)*f*2}}a.needsUpdate=true}
+  if(LVS.bands.length&&Math.floor(t*2)!==LVS.bt){LVS.bt=Math.floor(t*2);LVS.bands.forEach((m,k)=>{if(k%3===LVS.bt%3)m.color.offsetHSL(.04,0,0)})}
+}
+/* === Las Vegas 끝 === */
+SKIES.vegas='DATAURI';
+
 
 /* ================= Pyongyang 맵 =================
    흐린 날 평양 시내 1.5km. 넓고 구불구불한 대로 → 동상 광장을 한 바퀴 빙 도는 고리(30~52%) → 개선문 아래 통과 → S자 골목 → 출발.
@@ -3626,7 +3813,7 @@ function setMap(id){
   strip(HALF,HALF+1.4,.02,(i,s)=>[TS[i]/4,s],kerbM);
   strip(-HALF-1.4,-HALF,.02,(i,s)=>[TS[i]/4,s],kerbM);}
   const dashT=mkTex(8,64,(x)=>{x.fillStyle='#fff';x.fillRect(0,0,8,26)});
-  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
+  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw&&!D.lv){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
   /* 바리케이드 */
   if(BR)buildBridge();
   if(D.rail){
@@ -3645,6 +3832,7 @@ function setMap(id){
   if(D.lamps)buildLamps(D.lamps);
   if(D.tokyo)buildTokyo();
   if(D.ny)buildNY();
+  if(D.lv)buildVegas();
   if(D.py)buildPyongyang();
   if(D.kw)buildKW();
   if(D.touge)buildTouge();
@@ -3665,7 +3853,7 @@ function setMap(id){
   $('msg').textContent='한 바퀴를 완주하면 올릴 수 있어요.';
   if(SKM)skidClear();reset();mmSetup();
   document.querySelectorAll('.maps button').forEach(b=>b.setAttribute('aria-checked',b.dataset.map===id));
-  if(MODE==='lap'){try{localStorage.setItem('drift-map',id)}catch(e){}}
+  if(MODE==='lap'&&id!=='vegas'){try{localStorage.setItem('drift-map',id)}catch(e){}}
 }
 
 /* 헤드라이트 빛 번짐 */
@@ -3719,7 +3907,7 @@ function nearest(x,z,from,win){
   for(let k=-win;k<=win;k++){const i=(from+k+N)%N,dx=x-TP[i][0],dz=z-TP[i][1],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}
   const n=TN[bi];dist=Math.sqrt(bd);side=(x-TP[bi][0])*n[0]+(z-TP[bi][1])*n[1];return bi;
 }
-function reset(){driftReset();
+function reset(){driftReset();F1S.spin=0;F1S.warn=0;
   c={x:sx,z:sz,h:sh,vx:0,vz:0};steer=0;AIR=false;cvy=0;cy=TY[0]||0;camY=TY[0]||0;camP=0;hitK=0;ci=0;prog=0;lapStart=null;NIT.ready=true;NIT.on=false;NIT.t=0;
   FALL=false;REV=0;LEAN=0;DOFF=0;DK=0;DDIR=0;CROLL=0;BRK=0;DHOLD=0;NITG=0;if(VEH==='bike')NIT.ready=false
   if(MAPID==='practice')pracReset();
@@ -3787,25 +3975,45 @@ function bikeMotion(dt){
   if(drift&&DRIFTA>7&&v>11)NITG=Math.min(1,NITG+dt*clamp(DRIFTA/16,.3,1.4)*.26*clamp(v/25,.5,1.2));
   if(!NIT.on)NIT.ready=NITG>=1;
 }
-function step(dt){
+/* ===== F1 드리프트: 꺾이는 힘이 아주 세서 그냥 두면 엉덩이가 계속 돌아가 스핀! 드리프트 중 브레이크를 같이 누르면 각도가 잡혀요 ===== */
+function f1Drift(dt,st){
+  const sp=Math.hypot(c.vx,c.vz),va=Math.atan2(c.vz,c.vx);let d=c.h-va;d=Math.atan2(Math.sin(d),Math.cos(d));
+  const sg=Math.abs(d)>.03?Math.sign(d):Math.sign(st)||1,ad=Math.abs(d);
+  if(keys.brake){   /* 브레이크로 잡기: 진행 방향이 차 머리를 빠르게 따라오고, 각도는 약 35°에서 멈춤 */
+    const r=sg*Math.min(ad*.6,2.1*dt),a=va+r;c.vx=Math.cos(a)*sp;c.vz=Math.sin(a)*sp;
+    if(ad>.6)c.h-=sg*Math.min(ad-.6,2.4*dt);
+  }else{   /* 안 잡으면: 머리가 더 안쪽으로 계속 돌아감 (가속 밟으면 더) */
+    c.h+=sg*(.45+(keys.gas?.3:0))*Math.min(1,.35+ad/.35)*Math.min(1,sp/20)*dt;
+    const r=sg*Math.min(ad*.35,.8*dt),a=va+r;c.vx=Math.cos(a)*sp;c.vz=Math.sin(a)*sp;
+    F1S.over=ad>1.2?(F1S.over||0)+dt:0;
+    if(ad>.7&&F1S.warn<=0){F1S.warn=2.5;toast('⚠️ 너무 돌아요! 브레이크를 같이 눌러 잡아요')}
+    if(F1S.over>.3&&sp>8){F1S.over=0;F1S.spin=1.05;F1S.dir=sg;hitK=Math.max(hitK,.5);toast('🌀 스핀! 드리프트할 땐 브레이크로 잡아요');if(typeof dsBreak==='function')dsBreak()}
+  }
+}
+function f1Spin(dt){
+  F1S.spin-=dt;c.h+=F1S.dir*5.6*dt*Math.min(1,F1S.spin*1.6+.25);
+  const k=Math.exp(-2.3*dt);c.vx*=k;c.vz*=k;c.x+=c.vx*dt;c.z+=c.vz*dt;slip=9;DRIFTA=0;steer=0;
+  if(F1S.spin<=0){F1S.spin=0;if(Math.hypot(c.vx,c.vz)>1)c.h=Math.atan2(c.vz,c.vx)}
+}
+function step(dt){if(F1S.warn>0)F1S.warn-=dt;
   if(FALL){fallStep(dt);return}
   if(AIR){if(VCJ.length)vcAir(dt);else if(MAPID==='kwar'&&KWJ)kwAir(dt);else airStep(dt);return}
-  if(VEH==='bike')bikeMotion(dt);else{
-  const iceNow=ICE.length?onIce():false;
+  if(VEH==='bike')bikeMotion(dt);else if(CARID==='f1'&&F1S.spin>0)f1Spin(dt);else{
+  const F1=CARID==='f1',iceNow=ICE.length?onIce():false;
   steer+=(((keys.right?1:0)-(keys.left?1:0))-steer)*Math.min(1,dt*5);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*rx+c.vz*rz;
   const speed=Math.hypot(c.vx,c.vz),off=Math.abs(side)>HALF+1.2;
-  if(keys.gas){vf+=13*Math.max(0,1-vf/80)*dt*(LC.spin>0?.12:1)*(iceNow?.45:1);if(lapStart===null)lapStart=performance.now()}
+  if(keys.gas){vf+=(F1?23*Math.max(0,1-vf/106)*Math.min(1,.72+vf/40):13*Math.max(0,1-vf/80))*dt*(LC.spin>0?.12:1)*(iceNow?.45:1);if(lapStart===null)lapStart=performance.now()}
   if(LC.b>0){vf+=LC.bp*Math.max(0,1-vf/70)*dt;LC.b-=dt}
   if(LC.spin>0){LC.spin-=dt;hitK=Math.max(hitK,.12)}
-  if(NIT.on){vf+=22*clamp(vf/25,.35,1)*Math.max(0,1-vf/105)*dt;NIT.t-=dt;if(NIT.t<=0){NIT.on=false;NIT.t=0}}
+  if(NIT.on){vf+=(F1?16*Math.max(0,1-vf/118):22*clamp(vf/25,.35,1)*Math.max(0,1-vf/105))*dt;NIT.t-=dt;if(NIT.t<=0){NIT.on=false;NIT.t=0}}
   vf-=9.8*.55*TSL[ci]*Math.cos(c.h-TH[ci])*dt;
-  if(keys.brake)vf-=(vf>0.5?24:7)*dt*(iceNow?.3:1);
+  if(keys.brake)vf-=(vf>0.5?(F1?(keys.hand?15:46):24):7)*dt*(iceNow?.3:1);   /* F1: 브레이크 아주 셈, 드리프트 중엔 살살 (각도 잡기용) */
   vf=Math.max(vf,-8);
-  let grip=6-2.2*Math.min(speed/45,1);
+  let grip=F1?9.5-2.4*Math.min(speed/70,1):6-2.2*Math.min(speed/45,1);   /* F1: 다운포스로 그립 높음 */
   if(keys.gas&&speed>10&&Math.abs(steer)>.4)grip-=1.4;
-  if(keys.hand){grip=.9;vf*=Math.exp(-.3*dt)}
+  if(keys.hand){grip=F1?.8:.9;vf*=Math.exp(-(F1?.16:.3)*dt)}
   grip=Math.max(grip,.8);
   if(iceNow)grip=Math.min(grip,.55);   /* 얼음: 옆으로 잘 미끄러짐 */
   {const vl0=vl;vl*=Math.exp(-grip*dt);
@@ -3815,10 +4023,11 @@ function step(dt){
   if(off)vl*=Math.exp(-1.2*dt);
   vf-=Math.sign(vf)*Math.min(Math.abs(vf),.5*dt);
   const sf=Math.min(Math.abs(vf)/5,1);
-  c.h+=steer*2.4/(1+speed/22)*(keys.hand?1.7:1)*sf*dt*(vf>=0?1:-1);
+  c.h+=steer*(F1?2.6/(1+speed/34):2.4/(1+speed/22))*(keys.hand?(F1?1.9:1.7):1)*sf*dt*(vf>=0?1:-1);
   c.vx=vf*fx+vl*rx;c.vz=vf*fz+vl*rz;
+  if(F1&&keys.hand&&!iceNow&&speed>4)f1Drift(dt,steer);
   /* 드리프트 중엔 진행 방향도 차 머리 쪽으로 따라 돌아요 (옆으로 밀려 나가지 않고 코너를 돌게) — 2026-11-17 "더 꺾이게" */
-  if(keys.hand&&!iceNow&&vf>3){const sp=Math.hypot(c.vx,c.vz);let d=c.h-Math.atan2(c.vz,c.vx);d=Math.atan2(Math.sin(d),Math.cos(d));
+  if(keys.hand&&!iceNow&&vf>3&&!F1){const sp=Math.hypot(c.vx,c.vz);let d=c.h-Math.atan2(c.vz,c.vx);d=Math.atan2(Math.sin(d),Math.cos(d));
     const r=Math.sign(d)*Math.min(Math.abs(d)*.5,(.75+(keys.gas?.25:0))*dt*Math.min(1,Math.abs(d)/.6)),a=Math.atan2(c.vz,c.vx)+r;c.vx=Math.cos(a)*sp;c.vz=Math.sin(a)*sp}
   c.x+=c.vx*dt;c.z+=c.vz*dt;
   slip=Math.abs(vl);
@@ -3925,10 +4134,10 @@ function skidMix(k,kmh,dt){
   SKID.s.playbackRate.value=.93+.12*k+clamp((kmh-60)/400,-.05,.1);
 }
 let needle=0,skG=0,ENGL=null;
-const EDGE=[0,55,100,145,195,265],BEDGE=[0,62,108,152,196,242,330];
+const F1EDGE=[0,95,140,180,220,260,298,335,390],EDGE=[0,55,100,145,195,265],BEDGE=[0,62,108,152,196,242,330];
 function drive(dt){
   const kmh=Math.hypot(c.vx,c.vz)*3.6;
-  const ED=VEH==='bike'?BEDGE:EDGE,GM=ED.length-2;let g=0;while(g<GM&&kmh>=ED[g+1])g++;gearI=g;
+  const ED=VEH==='bike'?BEDGE:CARID==='f1'?F1EDGE:EDGE,GM=ED.length-2;let g=0;while(g<GM&&kmh>=ED[g+1])g++;gearI=g;
   let t=.35+.65*clamp((kmh-ED[g])/(ED[g+1]-ED[g]),0,1);
   if(!keys.gas&&kmh<3)t=.2;else if(keys.gas&&kmh<10)t=Math.max(t,.7);
   if((MODE==='duel'&&D.state==='count')||CDN.on)t=.2+.8*LC.r;else if(LC.spin>0)t=.95;
@@ -3982,7 +4191,7 @@ function mmSetup(){
   if(MAPID==='practice')mmPractice();
 }
 mmSetup();addEventListener('resize',mmSetup);
-let _m0='seoul';try{_m0=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(_m0==='kwar'&&!KW_OK)_m0='seoul';
+let _m0='seoul';try{_m0=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(_m0==='kwar'&&!KW_OK||_m0==='vegas')_m0='seoul';
 setMap(_m0);
 function drawMap(){
   mg.clearRect(0,0,mw,mh);mg.drawImage(mbase,0,0);if(MODE==='duel')drawOppMM();
@@ -4254,7 +4463,7 @@ function buildRider(id){
 }
 
 /* --- 밤 맵 라이트: 헤드라이트가 도로를 비추는 빛 + 헤드라이트 반짝임 + 브레이크 등 빨간 빛 (3인칭 내 차·1vs1 상대 차) --- */
-const NIGHTM={seoul:1,xmas:1,tokyo:1,ny:1,touge:1,alps:1,jtouge:1,volcano:1,kwar:1};
+const NIGHTM={vegas:1,seoul:1,xmas:1,tokyo:1,ny:1,touge:1,alps:1,jtouge:1,volcano:1,kwar:1};
 let CONET=null;
 function coneTex(){
   if(CONET)return CONET;const W=256,H=128,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H),d=im.data;
@@ -4272,6 +4481,7 @@ function lightKit(par){
 function lightSet(K,M,bl,fp,off){
   const on=!off&&!!NIGHTM[MAPID];[K.pool,K.red,...K.fl].forEach(o=>o.visible=on);if(!on)return;
   const fx=M.len/2,bk=M.bike;
+  if(M.f1){K.pool.visible=false;K.fl.forEach(s=>s.visible=false);K.red.position.set(-fx-.4,.08,0);K.red.scale.set(1.6,1.6,1);K.red.material.opacity=.1+.5*bl;return}   /* F1: 헤드라이트 없음, 뒤 가운데 빨간 불 하나 */
   K.pool.position.set(fx+12,.08,0);K.pool.scale.set(24,bk?8:12,1);K.pool.material.opacity=bk?.75:.9;
   K.red.position.set(-fx-(bk?.7:1.1),.08,0);K.red.scale.set(bk?1.8:2.8,bk?1.6:3.4,1);K.red.material.opacity=.14+.62*bl;
   if(bk){K.fl[1].visible=false;if(fp)K.fl[0].position.copy(fp);else K.fl[0].position.set(fx-.3,.95,0);K.fl[0].scale.set(.55,.42,1)}
@@ -4335,12 +4545,12 @@ function loop(now){
   lcTick(dt);if(MODE==='duel'){duelFrame(dt,now)}else if(MODE==='lap'||MODE==='bike')ghostFrame(dt,now);else ghostOff();
   if(MODE==='practice'&&started)pracFrame(dt);
   selfFrame(dt);
-  if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
+  if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
   camY+=((AIR?cy:(TY[ci]||0))-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):(TSL[ci]||0))-camP)*Math.min(1,dt*3);
-  const bk=VEH==='bike',lo=bk?Math.sin(LEAN)*.8:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
-  cam.position.set(c.x+rx*lo+fx*.15,camY+(bk?1.08+.22*Math.cos(LEAN):1.15)+bump,c.z+rz*lo+fz*.15);
+  const bk=VEH==='bike',f1c=!bk&&CARID==='f1',lo=bk?Math.sin(LEAN)*.8:f1c?0:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
+  cam.position.set(c.x+rx*lo+fx*.15,camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:1.15)+bump,c.z+rz*lo+fz*.15);
   cam.rotation.set(-.15+Math.atan(camP)*Math.cos(c.h-TH[ci]),-c.h-Math.PI/2,bk?CROLL:-clamp((c.vx*rx+c.vz*rz)*.01,-.06,.06));
   if(TPV.on)tpCam(dt);
   if(nitroK>0){cam.position.x+=(Math.random()-.5)*.035*nitroK;cam.position.y+=(Math.random()-.5)*.03*nitroK;cam.rotation.z+=(Math.random()-.5)*.006*nitroK}
@@ -4510,7 +4720,8 @@ const CARS={
   chal:{name:'Dodge Challenger SRT',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:37.41,wy:80.41,ww:19.86,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   f40:{name:'Ferrari F40',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.55,wy:81.01,ww:20.16,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   mcl:{name:'McLaren 720S',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.57,wy:92.88,ww:24.08,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
-  supra:{name:'Toyota Supra RZ (MK4)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:71.91,wy:86.16,ww:20.38,gx:31.4,gy:77.3,engine:'DATAURI',snd:{r0:.42,r1:.68,off:.8},launch:'DATAURI'}
+  supra:{name:'Toyota Supra RZ (MK4)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:71.91,wy:86.16,ww:20.38,gx:31.4,gy:77.3,engine:'DATAURI',snd:{r0:.42,r1:.68,off:.8},launch:'DATAURI'},
+  f1:{name:'Ferrari F1 (2019)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:53.97,wy:72.43,ww:35.16,gx:71.5,gy:80,engine:'DATAURI',snd:{r0:.45,r1:.62,off:.7},launch:'DATAURI'}
 };
 let CARID='gtr';
 const carImg=document.querySelector('#start .car');
@@ -4523,12 +4734,13 @@ const CSPEC={
   chal:[['약 800마력','1,950kg','0→100 3.5초','최고 326km/h','후륜구동'],'힘은 최강, 무거워서 코너는 약함'],
   f40:[['478마력','1,100kg','0→100 4.1초','최고 324km/h','후륜구동'],'가볍지만 예민해서 잘 미끄러짐'],
   mcl:[['720마력','1,419kg','0→100 2.9초','최고 341km/h','후륜구동'],'가속과 최고 속도 최강'],
-  supra:[['280마력','1,510kg','0→100 4.9초','최고 250km/h','후륜구동'],'전설의 2JZ 트윈터보, 튜닝의 왕']
+  supra:[['280마력','1,510kg','0→100 4.9초','최고 250km/h','후륜구동'],'전설의 2JZ 트윈터보, 튜닝의 왕'],
+  f1:[['약 1,000마력','798kg','0→100 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'바닥에 붙는 다운포스, 브레이크 성능 최강']
 };
 function showSpec(id){
   const el=$('cspec'),s=CSPEC[id];el.textContent='';if(!s)return;
   s[0].forEach(t=>{const e=document.createElement('span');e.textContent=t;el.append(e)});
-  const em=document.createElement('em');em.textContent=s[1]+' · ';const b=document.createElement('b');b.textContent='실제 차 정보예요. 게임 속 성능은 모두 같아요';em.append(b);el.append(em);
+  const em=document.createElement('em');em.textContent=s[1]+' · ';const b=document.createElement('b');b.textContent=id==='f1'?'게임에서도 제일 빨라요! 드리프트는 브레이크로 잡아요':'실제 차 정보예요. 게임 속 성능은 모두 같아요';em.append(b);el.append(em);
 }
 function setCar(id,anim){
   const C=CARS[id];if(!C)return;CARID=id;
@@ -4538,7 +4750,7 @@ function setCar(id,anim){
   carImg.src=C.hero;$('cname').textContent=C.name;showSpec(id);
   if(anim){carImg.style.animation='none';void carImg.offsetWidth;carImg.style.animation=''}
   document.querySelectorAll('.cars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.car===id));
-  try{localStorage.setItem('drift-car',id)}catch(e){}
+  if(id!=='f1')try{localStorage.setItem('drift-car',id)}catch(e){}
 }
 let toastT=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -4559,7 +4771,7 @@ function setBike(id,anim){const B=BIKES[id];if(!B)return;BIKEID=id;carImg.src=B.
   {const d=B.dash||[42.2,37.2,17.6,21.4],st=$('bdash').style;st.left=d[0]+'%';st.top=d[1]+'%';st.width=d[2]+'%';st.height=d[3]+'%'}
   const em=$('cspec').querySelector('em b');if(em)em.textContent='실제 오토바이 정보예요';
   document.querySelectorAll('.bikes button').forEach(b=>b.setAttribute('aria-checked',b.dataset.bike===id))}
-let _c0='gtr';try{_c0=localStorage.getItem('drift-car')||'gtr'}catch(e){}
+let _c0='gtr';try{_c0=localStorage.getItem('drift-car')||'gtr'}catch(e){}if(_c0==='f1')_c0='gtr';
 setCar(CARS[_c0]?_c0:'gtr');
 
 /* ---------- 리더보드 (Supabase) ---------- */
@@ -4569,7 +4781,7 @@ const HDR={apikey:KEY,'Content-Type':'application/json'};
 /* RICH: scores 표에 map / mode / stage 열이 있으면 true, 없으면 false (처음엔 모름) */
 var RICH=null;
 var MODE='lap',HOLD=false,DEAD=false,PLAYER='';
-const MAPLABEL={seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
+const MAPLABEL={vegas:'Las Vegas (F1)',seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
 const HARD_STAGES=['xmas','seoul','mountain','ship','alps','canyon']; /* 쉬운 순서. 새 맵은 이 배열 뒤에 이름만 추가하면 다음 스테이지가 돼요 */
 /* 스테이지마다 허용 충돌 횟수가 줄어들어요: 1스테이지 10번 → 2스테이지 9번 → 3스테이지 8번 …
    (맵이 6개가 되면 10·9·8·7·6·5번). 시작 횟수는 HARD_FIRST, 최소는 HARD_MIN. 충돌 횟수는 스테이지마다 새로 세요. */
@@ -4584,7 +4796,7 @@ function boardUrl(){
   return SB+'?select=name,lap_ms'+dsel()+'&mode=eq.lap&map=eq.'+LBMAP+'&order=lap_ms.asc&limit=200';
 }
 /* 개인 랩타임 순위표는 맵마다 따로. 위쪽 탭으로 다른 맵 순위도 볼 수 있어요 (m을 안 주면 지금 맵) */
-const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
+const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar','vegas'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
 let LBMAP='seoul';
 function lbTabs(){
   const row=$('lbTabs');if(!row.children.length)LB_MAPS.forEach(id=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.map=id;b.textContent=MAPLABEL[id];b.onclick=()=>loadBoard(id);row.append(b)});
@@ -4789,7 +5001,7 @@ function showModes(){
   $('lbp').classList.remove('on','top');
   $('start').style.display='none';$('modes').classList.add('on');
   $('mStep1').hidden=false;$('mStep2').hidden=true;
-  document.body.removeAttribute('data-mode');document.body.classList.remove('bike');VEH='car';$('mStepV').hidden=true;
+  document.body.removeAttribute('data-mode');document.body.classList.remove('bike','f1');VEH='car';$('mStepV').hidden=true;
 }
 function applyVeh(v){
   VEH=v;document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(CARID);
@@ -4797,13 +5009,13 @@ function applyVeh(v){
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
 }
 function applyMode(){
-  document.body.dataset.mode=MODE;
-  $('mbMode').textContent=MODENAME[MODE];$('mbName').textContent=PLAYER;
-  VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(CARID);
+  document.body.dataset.mode=MODE;const F1ON=MODE==='lap'&&F1M;document.body.classList.toggle('f1',F1ON);
+  $('mbMode').textContent=F1ON?'🏁 F1 랩타임':MODENAME[MODE];$('mbName').textContent=PLAYER;
+  VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(F1ON?'f1':CARID==='f1'?carSaved():CARID);
   $('nit').querySelector('span').textContent=VEH==='bike'?'드리프트 충전':'니트로';
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
-  if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
-  else{let m='seoul';try{m=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(m==='kwar'&&!KW_OK)m='seoul';setMap(MAPLABEL[m]?m:'seoul')}
+  if(F1ON)setMap('vegas');else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
+  else{let m='seoul';try{m=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(m==='kwar'&&!KW_OK||m==='vegas')m='seoul';setMap(MAPLABEL[m]?m:'seoul')}
   $('name').value=PLAYER;loadBoard();
 }
 /* 오토바이 맵 고르기 (drift-bmap) */
@@ -4813,24 +5025,29 @@ MC.forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==='lap'||m==='duel'||m=
 function goName(m){
   if(m==='practice'){MODE='practice';applyMode();$('modes').classList.remove('on');$('start').style.display='grid';return}  /* 연습장은 이름 입력 없이 바로 */
   MODE=m;
-  $('mnMode').textContent=MODENAME[m];$('mnMode').classList.toggle('hard',m==='hard');
-  $('mnHint').textContent=m==='hard'?'스테이지를 클리어한 기록이 이 이름으로 하드 순위표에 올라가요.':m==='duel'?'방에서 친구에게 보여 줄 이름이에요.':m==='bike'?'이 이름으로 오토바이 순위표에 올라가요.':'이 이름으로 기록이 맵별 순위표에 올라가요.';
+  if(m!=='lap')F1M=false;
+  $('mnMode').textContent=m==='lap'&&F1M?'🏁 F1 랩타임':MODENAME[m];$('mnMode').classList.toggle('hard',m==='hard');
+  $('mnHint').textContent=m==='hard'?'스테이지를 클리어한 기록이 이 이름으로 하드 순위표에 올라가요.':m==='duel'?'방에서 친구에게 보여 줄 이름이에요.':m==='bike'?'이 이름으로 오토바이 순위표에 올라가요.':F1M?'이 이름으로 F1 라스베이거스 순위표에 올라가요.':'이 이름으로 기록이 맵별 순위표에 올라가요.';
   $('mnHint').classList.remove('err');
   $('mnName').value=PLAYER;$('mStep1').hidden=true;$('mStepV').hidden=true;$('mStep2').hidden=false;
   setTimeout(()=>$('mnName').focus(),30);
 }
 /* 자동차 / 오토바이 고르기 (오토바이는 아직 준비 중: 관리자 비밀번호로만 열려요) */
 const BK_HASH='6545b6349124b5cd3cdcd69ac61276641f9203a031315134631df4c90064de13';
-let VPM='lap',DVEH='car',PVEH='car';   /* PVEH: 연습장에서 탈 것 */try{localStorage.removeItem('drift-bk')}catch(e){}
+let VPM='lap',DVEH='car',PVEH='car',F1M=false;   /* F1M: 개인 랩타임 F1 모드 (Ferrari F1 + Las Vegas) */
+function carSaved(){let c0='gtr';try{c0=localStorage.getItem('drift-car')||'gtr'}catch(e){}return CARS[c0]&&c0!=='f1'?c0:'gtr'}
+   /* PVEH: 연습장에서 탈 것 */try{localStorage.removeItem('drift-bk')}catch(e){}
 const bkOpen=()=>true;   /* 2026-11-17 오토바이 모드 공개 (예전: 관리자 비밀번호 잠금) */   /* 잠금 풀림은 이 탭에서만 (새로고침·다시 접속하면 또 비밀번호) */
 function vehPick(m){
   VPM=m;$('mvMode').textContent=MODENAME[m];$('mStep1').hidden=true;$('mStep2').hidden=true;$('mStepV').hidden=false;$('mvPw').hidden=true;$('mvRow').hidden=false;
-  const vi=document.querySelectorAll('#modes .vimg');vi[0].src=CARS.gtr.hero;vi[1].src=BIKES.h2r.hero;
+  const vi=document.querySelectorAll('#modes .vimg');vi[0].src=CARS.gtr.hero;vi[1].src=BIKES.h2r.hero;vi[2].src=CARS.f1.hero;
+  document.querySelector('#modes .vc.f1').hidden=m!=='lap';document.querySelector('#modes .vcards').classList.toggle('three',m==='lap');
   const bc=document.querySelector('#modes .vc.bike');bc.classList.remove('lock');
   $('vbBadge').textContent='NEW';
   $('vbSub').textContent=m==='practice'?'H2R · CBR600RR로 드리프트 연습 🛞':m==='duel'?'H2R · CBR600RR로 1vs1 🏁':'Ninja H2R · CBR600RR · 맵 3개 🌊';
 }
 document.querySelectorAll('#modes .vc').forEach(b=>b.onclick=()=>{
+  F1M=b.dataset.veh==='f1'&&VPM==='lap';if(F1M){DVEH='car';goName('lap');return}
   if(VPM==='practice'){PVEH=b.dataset.veh==='bike'?'bike':'car';goName('practice');return}
   if(b.dataset.veh==='car'){DVEH='car';goName(VPM);return}
   if(VPM==='duel'){DVEH='bike';goName('duel');return}
@@ -5173,6 +5390,7 @@ const M3D={
   mcl:{paint:/mm_ext_Mat/,paintMap:true,col:0x16171a,rim:/mm_wheel_Mat/,rimMap:true,win:/mm_windows_Mat/,pl:[.45,-2.28]},   /* 차체 색이 그림 안에 있어서 바꿀 때만 그림을 뺌 */                                /* 원래 검정 그대로 */
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
+  f1:{paint:null,pl:null},   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
 };
 const M3S={};let m3dLib=null,OPP3D=null;
@@ -5218,12 +5436,12 @@ function m3dPrep(id,scene){
   });
   const b=new THREE.Box3().setFromObject(holder),len=b.max.x-b.min.x||4.5;
   if(cfg.bike){const rd=buildRider(id);if(rd){rd.rotation.y=-(cfg.rotY||0);body.add(rd)}}   /* 라이더: 게임 앞(+x) 기준으로 만들어서 모델 방향만큼 되돌림 */
-  return{holder,body,wheels,len,bike:!!cfg.bike,flip:cfg.rotY===0?-1:1};   /* flip: 모델 앞이 +x(rotY 0)면 기울기·숙임 방향이 반대 */
+  return{holder,body,wheels,len,bike:!!cfg.bike,f1:id==='f1',flip:cfg.rotY===0?-1:1};   /* flip: 모델 앞이 +x(rotY 0)면 기울기·숙임 방향이 반대 */
 }
 /* 조명: 모델(빛을 받는 재질)에만 영향. 맵마다 밝기, 하늘 사진으로 반사 */
 const m3dHemi=new THREE.HemisphereLight(0xdfe8ff,0x2a2630,1),m3dSun=new THREE.DirectionalLight(0xffffff,1);
 m3dSun.position.set(.6,1,.35);S.add(m3dHemi);S.add(m3dSun);
-const M3L={seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
+const M3L={vegas:[1,.85],seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
 let m3dPM=null;const m3dEnv={};
 function m3dEnvFor(id){
   if(m3dEnv[id]!==undefined)return m3dEnv[id];
@@ -5774,8 +5992,8 @@ function selfFrame(dt){
   /* 브레이크 등·니트로 불꽃 */
   TPV.bl+=((br?1:0)-TPV.bl)*Math.min(1,dt*14);const rearX=-M.len/2-.05;
   const rp=M.bike?SELF.worldToLocal(M.rear.getWorldPosition(new THREE.Vector3())):null;
-  selfTail.forEach((s,i)=>{s.visible=!M.bike||i===0;if(rp)s.position.copy(rp);else s.position.set(rearX,.78,(i?1:-1)*.66);s.material.opacity=Math.min(1,(MAPID==='mountain'?.12:.35)+TPV.bl*.9);const sc=.35+TPV.bl*.45;s.scale.set(sc*1.6,sc,1)});
-  selfFlame.forEach((s,i)=>{s.visible=!!NIT.on&&(!M.bike||i===0);if(!s.visible)return;if(rp){s.position.copy(rp);s.position.x-=.1;s.position.y*=.65}else s.position.set(rearX-.1,.38,(i?1:-1)*.32);const k=.6+Math.random()*.4;s.scale.set(.7*k,.45*k,1)});
+  selfTail.forEach((s,i)=>{s.visible=!(M.bike||M.f1)||i===0;if(rp)s.position.copy(rp);else if(M.f1)s.position.set(rearX+.3,.6,0);else s.position.set(rearX,.78,(i?1:-1)*.66);s.material.opacity=Math.min(1,(MAPID==='mountain'?.12:.35)+TPV.bl*.9);const sc=.35+TPV.bl*.45;s.scale.set(sc*1.6,sc,1)});
+  selfFlame.forEach((s,i)=>{s.visible=!!NIT.on&&(!(M.bike||M.f1)||i===0);if(!s.visible)return;if(rp){s.position.copy(rp);s.position.x-=.1;s.position.y*=.65}else if(M.f1)s.position.set(rearX+.2,.5,0);else s.position.set(rearX-.1,.38,(i?1:-1)*.32);const k=.6+Math.random()*.4;s.scale.set(.7*k,.45*k,1)});
   lightSet(SELFK,M,TPV.bl,M.bike?SELF.worldToLocal(M.front.getWorldPosition(new THREE.Vector3())):null,MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);
   /* 드리프트 연기 (뒷바퀴) */
   if((keys.hand||DRIFTA>10)&&v>8&&!AIR){const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;TPV.smk+=dt*26;
