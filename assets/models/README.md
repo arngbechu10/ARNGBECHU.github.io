@@ -13,6 +13,8 @@ Blender로 엔진 같은 안 보이는 부품을 빼고, 바퀴 4개(`WHEEL_FL/F
 | mcl.glb | McLaren 720S | 원래 색(검정) |
 | supra.glb | Toyota Supra MK4 | 슈퍼 화이트 (유리는 어둡게) |
 
+supra.glb는 2026-12-09에 바퀴를 다시 나눴어요(바퀴 = 타이어+휠, 나머지 고무·캘리퍼는 `PARTS` 노드, 바퀴 노드 위치 = 타이어 가운데).
+
 원본 출처·라이선스(Sketchfab 페이지 주소, 만든 사람)는 아직 적지 못했어요. 받으면 여기에 적어 주세요.
 
 ## h2r.glb (Kawasaki Ninja H2R, 오토바이)
