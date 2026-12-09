@@ -32,6 +32,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef;font:1
 #bar i{display:block;height:100%;width:0;background:#f2c230}
 button{font:inherit;color:#eef;background:#1d2128e6;border:1px solid #3a4250;border-radius:8px;padding:8px 12px}
 #bt{position:fixed;right:14px;top:118px}
+/* 3인칭 시점 (1vs1·개인 랩타임): 시점 버튼, 3인칭일 때 콕핏 숨기고 작은 속도 표시 */
+#camBtn{position:fixed;right:14px;top:162px;z-index:6;padding:6px 12px;font-size:13px;cursor:pointer;display:none;border-color:#5a6a88}
+body.tpok #camBtn{display:block}#camBtn:hover{border-color:#f2c230;color:#f2c230}#camBtn.on{background:#3a2f0ce6;border-color:#f2c230;color:#ffe08a}
+body.tp .cab,body.tp #bk{visibility:hidden}
+#tph{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:none;align-items:baseline;gap:6px;padding:6px 16px;border-radius:12px;background:#0b0d14b8;border:1px solid #3a4250;pointer-events:none;font-variant-numeric:tabular-nums}
+body.tp #tph{display:flex}#tph b{font-size:30px;font-weight:900;color:#fff}#tph span{font-size:12px;color:#9aa6b8}#tph i{font-style:normal;font-weight:800;color:#f2c230;font-size:16px;margin-left:6px}
 #lbp{position:fixed;right:14px;top:158px;width:min(300px,86vw);background:#14171cf0;border-radius:10px;padding:14px;display:none}
 #lbp.on{display:block}
 #lbp h2{margin:0 0 8px;font-size:16px}
@@ -498,7 +504,7 @@ body[data-mode=lap] #again,body[data-mode=bike] #again{display:block}
 body.ghrace[data-mode=lap] #ghBtn,body.ghrace[data-mode=bike] #ghBtn{display:block}
 #ghc{display:none}#tl.gh #ghc{display:block}#ghd.ahead{color:#4dff9a}#ghd.behind{color:#ff6a5a}#ghs{white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;display:block}
 @media (orientation:landscape) and (max-height:500px){#ghBtn{top:44px;right:calc(max(8px,env(safe-area-inset-right)) + 150px);padding:4px 9px;font-size:11px}#ghs{max-width:70px}}
-@media (orientation:landscape) and (max-height:500px){#back{top:44px;right:max(8px,env(safe-area-inset-right));padding:4px 9px;font-size:11px}#again{top:44px;right:calc(max(8px,env(safe-area-inset-right)) + 72px);padding:4px 9px;font-size:11px}#bt{top:78px!important}#lbp{top:112px!important;max-height:calc(100vh - 122px)!important}}
+@media (orientation:landscape) and (max-height:500px){#back{top:44px;right:max(8px,env(safe-area-inset-right));padding:4px 9px;font-size:11px}#again{top:44px;right:calc(max(8px,env(safe-area-inset-right)) + 72px);padding:4px 9px;font-size:11px}#bt{top:78px!important}#camBtn{top:112px;right:max(8px,env(safe-area-inset-right));padding:4px 9px;font-size:11px}#tph{bottom:6px;padding:3px 10px}#tph b{font-size:20px}#lbp{top:112px!important;max-height:calc(100vh - 122px)!important}}
 /* 순위표 맵 탭 */
 #mlbBtn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:99px;border:1.5px solid #f2c230;background:#14171ce6;color:#f2c230;font:700 clamp(14px,2.2vh,17px)/1 inherit;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 18px #f2c23033}
 #mlbBtn:hover{background:#f2c230;color:#111}
@@ -596,7 +602,8 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
 <div class="hud" id="tr"><div id="bar"><i id="rpm"></i></div><div id="snd" style="font-size:12px;margin-top:6px;color:#cdd7e6"></div></div>
 <button id="bt">순위표 (L)</button>
 <button id="back" type="button">← 나가기</button>
-<button id="again" type="button">↻ 다시하기</button><button id="ghBtn" type="button" aria-pressed="true">👻 고스트</button>
+<button id="again" type="button">↻ 다시하기</button><button id="ghBtn" type="button" aria-pressed="true">👻 고스트</button><button id="camBtn" type="button" aria-pressed="false" title="시점 바꾸기 (V)">🎥 3인칭</button>
+<div id="tph" aria-hidden="true"><b id="tpSpd">0</b><span>km/h</span><i id="tpGear">N</i></div>
 <aside id="lbp">
   <h2 id="lbTitle">리더보드</h2>
   <div class="lbtabs" id="lbTabs" role="tablist" aria-label="맵별 순위표"></div>
@@ -3531,7 +3538,7 @@ beam.rotation.x=-Math.PI/2;beam.rotation.order='YXZ';S.add(beam);
 /* ---------- 입력 ---------- */
 const keys={left:0,right:0,gas:0,brake:0,hand:0};
 /* 키보드 키 설정 (컴퓨터): 동작마다 키 2개까지, 홈 조작법에서 눌러서 바꿔요 (localStorage drift-keys) */
-const KB_DEF={gas:['ArrowUp','w'],brake:['ArrowDown','s'],left:['ArrowLeft','a'],right:['ArrowRight','d'],hand:[' '],nitro:['n','Shift'],reset:['r'],board:['l']};
+const KB_DEF={gas:['ArrowUp','w'],brake:['ArrowDown','s'],left:['ArrowLeft','a'],right:['ArrowRight','d'],hand:[' '],nitro:['n','Shift'],reset:['r'],board:['l'],view:['v']};
 let KB=JSON.parse(JSON.stringify(KB_DEF));try{const o=JSON.parse(localStorage.getItem('drift-keys')||'null');if(o)for(const k in KB_DEF)if(Array.isArray(o[k]))KB[k]=o[k].filter(x=>typeof x==='string').slice(0,2)}catch(e){}
 let map={};const kbBuild=()=>{map={};for(const a in KB)for(const k of KB[a])map[k]=a};kbBuild();
 const kNorm=k=>k.length>1?k:k.toLowerCase();
@@ -3540,11 +3547,11 @@ const kLabel=k=>({' ':'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',Arro
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||!started)return;
   const k=kn(e);if(k){keys[k]=1;e.preventDefault()}
-  const act=map[kNorm(e.key)];if(act==='nitro'&&!e.repeat){fireNitro();e.preventDefault()}if(act==='reset'&&(MODE==='lap'||MODE==='practice'||MODE==='bike'))reset();if(act==='board'&&MODE!=='duel')$('lbp').classList.toggle('on');
+  const act=map[kNorm(e.key)];if(act==='nitro'&&!e.repeat){fireNitro();e.preventDefault()}if(act==='reset'&&(MODE==='lap'||MODE==='practice'||MODE==='bike'))reset();if(act==='board'&&MODE!=='duel')$('lbp').classList.toggle('on');if(act==='view'&&!e.repeat)camToggle();
 });
 addEventListener('keyup',e=>{const k=kn(e);if(k)keys[k]=0});
 /* 홈 조작법(컴퓨터) 목록: 키 칸을 누르고 → 원하는 키를 누르면 바뀌어요. 다른 동작에 쓰던 키면 거기서 빠져요. Esc는 취소 */
-const KB_ROWS=[['gas','가속'],['brake','브레이크'],['left','핸들 왼쪽'],['right','핸들 오른쪽'],['hand','핸드브레이크 (드리프트)','뒷브레이크 (드리프트 · 니트로 충전)'],['nitro','니트로 (한 바퀴에 한 번)','니트로 (게이지가 꽉 차면)'],['reset','처음부터 다시'],['board','순위표 열기']];
+const KB_ROWS=[['gas','가속'],['brake','브레이크'],['left','핸들 왼쪽'],['right','핸들 오른쪽'],['hand','핸드브레이크 (드리프트)','뒷브레이크 (드리프트 · 니트로 충전)'],['nitro','니트로 (한 바퀴에 한 번)','니트로 (게이지가 꽉 차면)'],['view','시점 바꾸기 (1인칭 ↔ 3인칭)'],['reset','처음부터 다시'],['board','순위표 열기']];
 let KBW=null;
 function kbUI(){const ul=$('gPc');ul.textContent='';
   KB_ROWS.forEach(([a,t,tb])=>{const li=document.createElement('li'),kk=document.createElement('span');kk.className='kk';
@@ -3883,15 +3890,16 @@ function drawFx(dt){
 }
 
 /* ---------- 메인 루프 ---------- */
-const wheelEl=$('wheel');let t0=performance.now();
+const wheelEl=$('wheel');let t0=performance.now(),FRAME=0;
 function loop(now){
   requestAnimationFrame(loop);
-  const dt=Math.min((now-t0)/1000,.05);t0=now;
+  const dt=Math.min((now-t0)/1000,.05);t0=now;FRAME++;
   if(started&&!HOLD&&!DEAD)step(dt);
   if(RP)rpTick(dt);else if((MODE==='lap'||MODE==='bike')&&started&&!HOLD&&lapStart!==null)recTick();
   drive(dt);
   if(MODE==='duel'){lcTick(dt);duelFrame(dt,now)}else if(MODE==='lap'||MODE==='bike')ghostFrame(dt,now);else ghostOff();
   if(MODE==='practice'&&started)pracFrame(dt);
+  selfFrame(dt);
   if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
@@ -3899,6 +3907,7 @@ function loop(now){
   const bk=VEH==='bike',lo=bk?Math.sin(LEAN)*.8:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
   cam.position.set(c.x+rx*lo+fx*.15,camY+(bk?1.08+.22*Math.cos(LEAN):1.15)+bump,c.z+rz*lo+fz*.15);
   cam.rotation.set(-.15+Math.atan(camP)*Math.cos(c.h-TH[ci]),-c.h-Math.PI/2,bk?CROLL:-clamp((c.vx*rx+c.vz*rz)*.01,-.06,.06));
+  if(TPV.on)tpCam(dt);
   if(nitroK>0){cam.position.x+=(Math.random()-.5)*.035*nitroK;cam.position.y+=(Math.random()-.5)*.03*nitroK;cam.rotation.z+=(Math.random()-.5)*.006*nitroK}
   if(hitK>0){hitK=Math.max(0,hitK-dt*3.5);cam.position.x+=(Math.random()-.5)*.12*hitK;cam.position.y+=(Math.random()-.5)*.08*hitK;cam.rotation.z+=(Math.random()-.5)*.03*hitK}
   const fov=62+20*nitroK;if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -4849,10 +4858,99 @@ function oppVisual(dt,now){
   flameG.forEach((s,i)=>{const q=rear&&nitro&&ph.ex&&ph.ex[i];s.visible=!!q;if(!q)return;at(q,s);const k=.6+Math.random()*.4;s.scale.set(.7*k,.45*k,1)});
 }
 function smokeStep(dt){
+  if(smokeStep.f===FRAME)return;smokeStep.f=FRAME;   /* 한 프레임에 한 번만 (상대·고스트·내 차 3인칭이 같이 불러도) */
   for(const s of smoke){const d=s.userData;if(d.t>=1.5){s.visible=false;continue}
     d.t+=dt;s.position.x+=d.vx*dt;s.position.z+=d.vz*dt;s.position.y+=dt*.55;const k=d.t/1.5;s.scale.setScalar(1+k*4.5);s.material.opacity=.38*(1-k)*Math.min(1,d.t*8)}
 }
 Object.keys(CARS).forEach(k=>texOf(CARS[k].hero));
+
+/* ---------- 3인칭 시점 (1vs1·개인 랩타임만) ----------
+   · 버튼 #camBtn 또는 V 키로 1인칭 ↔ 3인칭. 고른 시점은 drift-view에 기억해요.
+   · 내 차는 상대 차와 같은 3D 모델(assets/models/<id>.glb)을 따로 복제해서 그려요(재질도 복제 → 고스트 반투명이 안 옮음).
+   · 모델이 아직 안 불러와졌으면 1인칭 그대로 두고 버튼에 "불러오는 중".
+   · 카메라: 차 뒤 위에서 따라가요. 드리프트하면 진행 방향 쪽으로 돌아가서 차가 옆으로 미끄러지는 게 보여요. */
+let VIEW3=false;try{VIEW3=localStorage.getItem('drift-view')==='3'}catch(e){}
+const TPV={on:false,ok:false,h:0,y:0,snap:true,px:0,pz:0,ph:0,pv:0,yawR:0,acc:0,roll:0,rollV:0,pit:0,pitV:0,lean:0,st:0,bl:0,smk:0,failT:0,lbl:''};
+const SELF=new THREE.Group();SELF.visible=false;SELF.rotation.order='YXZ';S.add(SELF);
+(function(){/* 부드러운 그림자: 가장자리가 흐린 둥근 사각형 */const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.filter='blur(5px)';g.fillStyle='#000';g.beginPath();g.ellipse(64,32,56,24,0,0,Math.PI*2);g.fill();
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.rotation.x=-Math.PI/2;sh.position.y=.05;SELF.add(sh);SELF.userData.sh=sh})();
+const selfTail=[0,1].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(255,36,24),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));SELF.add(s);return s});
+const selfFlame=[0,1].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(90,150,255),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.visible=false;SELF.add(s);return s});
+const SMOD={};
+function selfModel(id){
+  if(SMOD[id])return SMOD[id];
+  m3dLoad(id);const st=M3S[id];if(!st||!st.val)return null;
+  const M=st.val,h=M.holder.clone(true);
+  h.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
+    [].concat(o.material).forEach(m=>{const u=m.userData;if(u.gh0){m.transparent=u.gh0[0];m.opacity=u.gh0[1];m.depthWrite=u.gh0[2];delete u.gh0;delete u.ghOn;m.needsUpdate=true}})});
+  const body=h.children[0],wheels=[];
+  M.wheels.forEach(w=>{const o=h.getObjectByName(w.o.name);if(o)wheels.push({o,front:w.front,r:w.r,spin:0})});
+  h.visible=true;body.rotation.set(0,0,0);
+  /* 오토바이 브레이크 등 자리: 차체(body)에 붙여서 기울면 같이 기울어요 (holder가 rotY만큼 돌아 있어서 x 방향을 맞춤) */
+  const ry=M3D[id].rotY!=null?M3D[id].rotY:Math.PI/2,rear=new THREE.Object3D();rear.position.set((-M.len/2-.05)*Math.cos(ry),.95,(-M.len/2-.05)*Math.sin(ry));body.add(rear);
+  return SMOD[id]={holder:h,body,wheels,len:M.len,bike:M.bike,flip:M.flip,rear};
+}
+const tpOK=()=>started&&!RP&&(MODE==='duel'||MODE==='lap'||MODE==='bike');
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function camToggle(){
+  if(!tpOK())return;VIEW3=!VIEW3;try{localStorage.setItem('drift-view',VIEW3?'3':'1')}catch(e){}
+  TPV.snap=true;TPV.failT=0;toast(VIEW3?'🎥 3인칭 시점 (V 키로 바꿔요)':'👀 1인칭 시점');
+}
+$('camBtn').onclick=e=>{e.preventDefault();e.currentTarget.blur();camToggle()};
+function selfFrame(dt){
+  const ok=tpOK();if(ok!==TPV.ok){TPV.ok=ok;document.body.classList.toggle('tpok',ok)}
+  const id=VEH==='bike'?BIKEID:CARID;let M=null;
+  if(ok&&VIEW3){M=selfModel(id);const st=M3S[id];
+    if(!M&&st&&st.failed&&!TPV.failT){TPV.failT=1;toast('3D 차를 불러오지 못했어요. 1인칭으로 달려요')}}
+  const on=!!M;
+  if(on!==TPV.on){TPV.on=on;TPV.snap=true;document.body.classList.toggle('tp',on)}
+  const lbl=!VIEW3?'🎥 3인칭':on?'👀 1인칭':'⏳ 3인칭 불러오는 중';
+  if(lbl!==TPV.lbl){TPV.lbl=lbl;const b=$('camBtn');b.textContent=lbl;b.classList.toggle('on',VIEW3);b.setAttribute('aria-pressed',VIEW3)}
+  if(!on){SELF.visible=false;return}
+  if(SELF.userData.m!==M){if(SELF.userData.m)SELF.remove(SELF.userData.m.holder);SELF.add(M.holder);SELF.userData.m=M}
+  SELF.visible=true;
+  /* 순간이동(다시하기·추락 후 다시 출발)이면 흔들림 계산을 새로 */
+  if(TPV.snap||Math.hypot(c.x-TPV.px,c.z-TPV.pz)>25){TPV.ph=c.h;TPV.pv=Math.hypot(c.vx,c.vz);TPV.yawR=0;TPV.acc=0;TPV.roll=TPV.rollV=TPV.pit=TPV.pitV=TPV.lean=0}
+  TPV.px=c.x;TPV.pz=c.z;
+  const v=Math.hypot(c.vx,c.vz),gy=AIR?cy:groundAt(c.x,c.z,ci),idt=1/Math.max(dt,1e-3);
+  SELF.position.set(c.x,gy,c.z);SELF.rotation.set(0,-c.h,AIR?0:Math.atan((TSL[ci]||0)*Math.cos(c.h-(TH[ci]||0))));
+  const sh=SELF.userData.sh;sh.visible=!AIR;sh.scale.set(M.len*1.2,M.bike?1.2:2.8,1);
+  /* 빛·반사는 맵에 맞게 */
+  const L=M3L[MAPID]||[1,1];m3dHemi.intensity=L[0];m3dSun.intensity=L[1];const env=m3dEnvFor(MAPID);if(S.environment!==env)S.environment=env;
+  /* 서스펜션 (상대 차와 같은 스프링 식): 코너에서 바깥으로 롤, 브레이크면 앞이 숙여짐 */
+  const dh=wrapA(c.h-TPV.ph);TPV.ph=c.h;TPV.yawR+=(dh*idt-TPV.yawR)*Math.min(1,dt*5);
+  TPV.acc+=((v-TPV.pv)*idt-TPV.acc)*Math.min(1,dt*4);TPV.pv=v;
+  const aLat=clamp(v*TPV.yawR,-15,15),br=!!keys.brake&&v>3;
+  const spring=(x,xv,tg)=>{const a=70*(tg-x)-8.5*xv;xv+=a*dt;return[x+xv*dt,xv]};
+  [TPV.roll,TPV.rollV]=spring(TPV.roll,TPV.rollV,Math.abs(aLat)<1.5?0:-clamp(aLat/9.8,-1.3,1.3)*.04);
+  [TPV.pit,TPV.pitV]=spring(TPV.pit,TPV.pitV,(br?.028:0)-(keys.gas&&!br&&v<60?.01:0));
+  if(M.bike){TPV.lean+=(clamp(Math.atan(aLat/9.8),-1,1)*(v>4?1:0)-TPV.lean)*Math.min(1,dt*6);M.body.rotation.set(-TPV.lean*M.flip,0,TPV.pit*.5*M.flip)}
+  else M.body.rotation.set(TPV.pit,0,TPV.roll);
+  /* 바퀴: 굴러가고 앞바퀴는 핸들만큼 꺾임 */
+  TPV.st+=(clamp(Math.atan(2.6*TPV.yawR/Math.max(v,3)),-.5,.5)-TPV.st)*Math.min(1,dt*8);
+  const fwd=(c.vx*Math.cos(c.h)+c.vz*Math.sin(c.h))>=0?1:-1;
+  M.wheels.forEach(w=>{w.spin+=fwd*v/w.r*dt;w.o.rotation.order='YXZ';w.o.rotation.set(w.spin,w.front?TPV.st:0,0)});
+  /* 브레이크 등·니트로 불꽃 */
+  TPV.bl+=((br?1:0)-TPV.bl)*Math.min(1,dt*14);const rearX=-M.len/2-.05;
+  const rp=M.bike?SELF.worldToLocal(M.rear.getWorldPosition(new THREE.Vector3())):null;
+  selfTail.forEach((s,i)=>{s.visible=!M.bike||i===0;if(rp)s.position.copy(rp);else s.position.set(rearX,.78,(i?1:-1)*.66);s.material.opacity=Math.min(1,(MAPID==='mountain'?.12:.35)+TPV.bl*.9);const sc=.35+TPV.bl*.45;s.scale.set(sc*1.6,sc,1)});
+  selfFlame.forEach((s,i)=>{s.visible=!!NIT.on&&(!M.bike||i===0);if(!s.visible)return;if(rp){s.position.copy(rp);s.position.x-=.1;s.position.y*=.65}else s.position.set(rearX-.1,.38,(i?1:-1)*.32);const k=.6+Math.random()*.4;s.scale.set(.7*k,.45*k,1)});
+  /* 드리프트 연기 (뒷바퀴) */
+  if((keys.hand||DRIFTA>10)&&v>8&&!AIR){const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;TPV.smk+=dt*26;
+    while(TPV.smk>1){TPV.smk--;const sd=M.bike?0:Math.random()<.5?-1:1;puff(c.x-fx*(M.bike?.8:1.35)+rx*.85*sd,gy+.35,c.z-fz*(M.bike?.8:1.35)+rz*.85*sd,c.vx,c.vz)}}
+  smokeStep(dt);
+  /* 3인칭 속도 표시 */
+  $('tpSpd').textContent=Math.round(v*3.6);$('tpGear').textContent=(VEH==='bike'?$('bdGear'):$('gear')).textContent;
+}
+function tpCam(dt){
+  const bk=VEH==='bike',v=Math.hypot(c.vx,c.vz);
+  let hd=c.h;if(v>3&&!AIR)hd=c.h+wrapA(Math.atan2(c.vz,c.vx)-c.h)*.6;   /* 드리프트하면 진행 방향 쪽으로 */
+  if(TPV.snap)TPV.h=hd;TPV.h+=wrapA(hd-TPV.h)*Math.min(1,dt*4.5);
+  const Dd=(bk?4.4:6.0)+Math.min(v,70)*.02,H=bk?1.85:2.3,gy=AIR?cy:groundAt(c.x,c.z,ci);
+  const x=c.x-Math.cos(TPV.h)*Dd,z=c.z-Math.sin(TPV.h)*Dd,ty=Math.max(gy,AIR?gy:groundAt(x,z,ci))+H;
+  if(TPV.snap){TPV.y=ty;TPV.snap=false}TPV.y+=(ty-TPV.y)*Math.min(1,dt*6);
+  cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*3,gy+(bk?1.05:1.15),c.z+Math.sin(TPV.h)*3);
+}
 
 /* --- 로비 화면 --- */
 let dSel='seoul',dLaps=DUEL_LAPS;
