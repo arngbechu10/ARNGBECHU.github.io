@@ -91,7 +91,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}
 body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas]{max-width:46%}
-body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:69%!important}}
+body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:60%!important;--g:84px!important}}
 #modes .vc b{font-size:16px;margin-top:2px}#modes .vc span{font-size:12px;color:#8d96a3}
 #modes .vc.lock .vimg{filter:grayscale(.85) brightness(.55) drop-shadow(0 8px 10px #000a)}#modes .vc.lock span{color:#ff9a8a}
 #modes .vbadge{position:absolute;top:10px;right:10px;background:#ff5a4a;color:#111;font:900 9.5px/1 inherit;font-style:normal;letter-spacing:.08em;padding:4px 7px;border-radius:99px}
@@ -4796,7 +4796,7 @@ const CARS={
   f40:{name:'Ferrari F40',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.55,wy:81.01,ww:20.16,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   mcl:{name:'McLaren 720S',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.57,wy:92.88,ww:24.08,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   supra:{name:'Toyota Supra RZ (MK4)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:71.91,wy:86.16,ww:20.38,gx:31.4,gy:77.3,engine:'DATAURI',snd:{r0:.42,r1:.68,off:.8},launch:'DATAURI'},
-  f1:{name:'Ferrari F1 (2019)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:53.97,wy:72.43,ww:35.16,gx:71.5,gy:80,engine:'DATAURI',snd:{r0:.45,r1:.62,off:.7},launch:'DATAURI'}
+  f1:{name:'Ferrari F1 (2019)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:53.97,wy:76.45,ww:35.93,gx:71.5,gy:80,engine:'DATAURI',snd:{r0:.45,r1:.62,off:.7},launch:'DATAURI'}
 };
 let CARID='gtr';
 const carImg=document.querySelector('#start .car');
