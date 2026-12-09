@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef;font:1
 .cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}
 .cab img{position:absolute}
 #cabin{inset:0;width:100%;height:100%}
-#wheel{left:69.5%;top:88%;width:20%;transform:translate(-50%,-50%)}
+#wheel{left:69.5%;top:88%;width:20%;transform:translate(-50%,-50%)}.cab .arm{display:none;position:absolute;transform:translate(-50%,-50%)}.cab.arms .arm{display:block}
 .hud{position:fixed;top:10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000;pointer-events:none}
 .hud b{font-size:24px;display:block;line-height:1.1}.hud span{font-size:12px;color:#cdd7e6}
 #tl{left:50%;transform:translateX(-50%);display:flex;gap:18px;text-align:center}
@@ -728,7 +728,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
 <canvas id="crack"></canvas>
-<div class="cab"><img id="cabin" src="DATAURI" alt=""><img id="wheel" src="DATAURI" alt=""><div id="gg"><img src="DATAURI" alt="">
+<div class="cab"><img id="cabin" src="DATAURI" alt=""><img id="armL" class="arm" alt=""><img id="armR" class="arm" alt=""><img id="wheel" src="DATAURI" alt=""><div id="gg"><img src="DATAURI" alt="">
   <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <g id="ndl" transform="rotate(-122.5 512 522)"><polygon points="504,262 520,262 514,118 510,118" fill="#ff3b2a" filter="url(#glow)"/><polygon points="508,262 516,262 512,130" fill="#ffd2c8"/></g></svg>
   <div id="dsp"><b id="spd">0</b><span>km/h · <span id="gear">N</span>단</span></div></div></div>
@@ -4637,7 +4637,7 @@ function loop(now){
   sky.position.set(cam.position.x,cam.position.y+SKY_Y-1.15,cam.position.z);if(WATERT)WATERT.offset.x+=dt*.012;
   beam.visible=!TPV.on&&MAPID!=='pyongyang'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
   drawMap();
-  wheelEl.style.transform='translate(-50%,-50%) rotate('+(steer*130).toFixed(1)+'deg)';
+  {const C=CARS[CARID],deg=steer*(C.wdeg||130);wheelEl.style.transform='translate(-50%,-50%) rotate('+deg.toFixed(1)+'deg)';if(C.arm)armFrame(C.arm,deg)}
   if(started)R.render(S,cam);
 }
 requestAnimationFrame(loop);
@@ -4796,7 +4796,7 @@ const CARS={
   f40:{name:'Ferrari F40',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.55,wy:81.01,ww:20.16,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   mcl:{name:'McLaren 720S',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.57,wy:92.88,ww:24.08,gx:71,gy:77.3,engine:'DATAURI',launch:'DATAURI'},
   supra:{name:'Toyota Supra RZ (MK4)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:71.91,wy:86.16,ww:20.38,gx:31.4,gy:77.3,engine:'DATAURI',snd:{r0:.42,r1:.68,off:.8},launch:'DATAURI'},
-  f1:{name:'Ferrari F1 (2019)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:53.97,wy:76.45,ww:35.93,gx:71.5,gy:80,engine:'DATAURI',snd:{r0:.45,r1:.62,off:.7},launch:'DATAURI'}
+  f1:{name:'Ferrari F1 (2019)',hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:53.97,wy:76.45,ww:48.92,wdeg:62,arm:{L:'DATAURI',R:'DATAURI',w:[.2477,.543],e:[-.135,.8433]},gx:71.5,gy:80,engine:'DATAURI',snd:{r0:.45,r1:.62,off:.7},launch:'DATAURI'}
 };
 let CARID='gtr';
 const carImg=document.querySelector('#start .car');
@@ -4817,10 +4817,19 @@ function showSpec(id){
   s[0].forEach(t=>{const e=document.createElement('span');e.textContent=t;el.append(e)});
   const em=document.createElement('em');em.textContent=s[1]+' · ';const b=document.createElement('b');b.textContent=id==='f1'?'게임에서도 제일 빨라요! 드리프트 대신 브레이크로 줄이고 길게 돌아요':'실제 차 정보예요. 게임 속 성능은 모두 같아요';em.append(b);el.append(em);
 }
+/* F1 팔: 손은 핸들 그림에 붙어 돌고, 팔뚝은 팔꿈치(화면 아래)를 축으로 손목을 따라감 */
+function armSet(C){const cab=document.querySelector('.cab');cab.classList.toggle('arms',!!C.arm);if(!C.arm)return;
+  ['L','R'].forEach(k=>{const e=$('arm'+k),s=e.style;if(e.dataset.src!==C.arm[k]){e.src=C.arm[k];e.dataset.src=C.arm[k]}s.left=C.wx+'%';s.top=C.wy+'%';s.width=C.ww+'%';
+    const ex=k==='L'?C.arm.e[0]:1-C.arm.e[0];s.transformOrigin=(ex*100)+'% '+(C.arm.e[1]*100)+'%'})}
+function armFrame(A,deg){const S=wheelEl.offsetWidth;if(!S)return;const t=deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t);
+  ['L','R'].forEach(k=>{const fx=x=>k==='L'?x:1-x,wx=fx(A.w[0])*S,wy=A.w[1]*S,ex=fx(A.e[0])*S,ey=A.e[1]*S,cx=S/2,cy=S/2;
+    const x2=cx+(wx-cx)*co-(wy-cy)*si,y2=cy+(wx-cx)*si+(wy-cy)*co,dx=.55*(x2-wx),dy=.55*(y2-wy);
+    const a0=Math.atan2(wy-ey,wx-ex),a1=Math.atan2(y2-ey-dy,x2-ex-dx),sc=Math.hypot(x2-ex-dx,y2-ey-dy)/Math.hypot(wx-ex,wy-ey);
+    $('arm'+k).style.transform='translate(-50%,-50%) translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate('+a1.toFixed(4)+'rad) scaleX('+sc.toFixed(4)+') rotate('+(-a0).toFixed(4)+'rad)'})}
 function setCar(id,anim){
   const C=CARS[id];if(!C)return;CARID=id;
   $('cabin').src=C.cabin;$('wheel').src=C.wheel;
-  const w=$('wheel').style;w.left=C.wx+'%';w.top=C.wy+'%';w.width=C.ww+'%';
+  const w=$('wheel').style;w.left=C.wx+'%';w.top=C.wy+'%';w.width=C.ww+'%';armSet(C);
   $('gg').style.left=C.gx+'%';$('gg').style.top=C.gy+'%';
   carImg.src=C.hero;$('cname').textContent=C.name;showSpec(id);
   if(anim){carImg.style.animation='none';void carImg.offsetWidth;carImg.style.animation=''}
