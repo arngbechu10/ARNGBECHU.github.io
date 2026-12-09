@@ -5522,7 +5522,7 @@ function custSync(root,id,cu,key){if(root.userData.ck===key)return;root.userData
 function custSelf(root,id){custSync(root,id,custGet(id),'s'+id+':'+CUSTV)}
 
 /* ================= 튜닝샵 화면 ================= */
-const TUN={R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
+const TU_R=20,TUN={R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
 const TU_TABS=[['body','🎨','차체 색'],['wheel','🛞','휠'],['neon','🌈','네온'],['nitro','🔥','니트로'],['plate','🏷️','번호판'],['tint','🪟','틴팅'],['smoke','💨','연기']];
 const TU_BODY=[['미드나잇 블랙',0x0b0c10],['펄 화이트',0xf2f2f0],['실버',0xb8bcc2],['건메탈',0x4a4f57],['레이싱 레드',0xc8101e],['캔디 오렌지',0xff6a00],['선플라워 옐로',0xf5c400],['라임 그린',0x6fd11c],['브리티시 그린',0x0f4d2c],['베이사이드 블루',0x1e46be],['스카이 블루',0x3fa8f0],['미드나잇 퍼플',0x4b1d8f],['핫 핑크',0xff3d9a]];
 const TU_WHEEL=[['블랙',0x141414],['실버',0xc9ccd1],['건메탈',0x50555c],['골드',0xd4a017],['브론즈',0x8c5a2b],['레드',0xd0101c],['블루',0x1d5fd6],['화이트',0xf4f4f4],['네온 그린',0x5cff2e]];
@@ -5534,51 +5534,8 @@ const TU_CAM={body:[.2,1,null],wheel:[.08,.62,1.25],neon:[.05,.95,null],nitro:[.
 
 function tuTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 /* 벽: 어두운 철판 + 네온 간판 + 타이어 선반 + 공구판 + 빨간 공구함 */
-function tuWallTex(){return tuTex(2048,512,(x,W,H)=>{
-  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141821');g.addColorStop(1,'#0b0d12');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.strokeStyle='#1f2530';x.lineWidth=3;for(let i=0;i<W;i+=128){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
-  for(let j=40;j<H;j+=118){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
-  /* 왼쪽 타이어 선반 */
-  x.fillStyle='#2a2f38';for(let r=0;r<3;r++)x.fillRect(60,200+r*96,420,8);
-  for(let r=0;r<3;r++)for(let i=0;i<6;i++){const cx=96+i*66,cy=158+r*96;x.fillStyle='#08090b';x.beginPath();x.ellipse(cx,cy,30,38,0,0,7);x.fill();
-    x.fillStyle='#1c1f25';x.beginPath();x.ellipse(cx,cy,14,18,0,0,7);x.fill();x.strokeStyle='#3a3f48';x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,25,33,0,0,7);x.stroke()}
-  /* 가운데 네온 간판 */
-  const neon=(t,y,fs,c1,c2)=>{x.font='900 '+fs+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
-    for(const [b,a] of [[34,.5],[18,.7],[6,1]]){x.shadowColor=c1;x.shadowBlur=b;x.fillStyle=a<1?c1:c2;x.globalAlpha=a;x.fillText(t,W/2,y)}x.globalAlpha=1;x.shadowBlur=0};
-  x.strokeStyle='#ff2fb4';x.lineWidth=5;x.shadowColor='#ff2fb4';x.shadowBlur=24;x.strokeRect(660,92,728,230);x.shadowBlur=0;
-  neon('ARNGBECHU',168,104,'#00e5ff','#d8fbff');neon('CUSTOMS',266,72,'#ff2fb4','#ffe1f3');
-  /* 오른쪽 공구판(구멍 판 + 렌치·드라이버) */
-  x.fillStyle='#232933';x.fillRect(1560,110,430,250);x.fillStyle='#151920';for(let j=124;j<350;j+=18)for(let i=1574;i<1980;i+=18){x.beginPath();x.arc(i,j,2.4,0,7);x.fill()}
-  for(let i=0;i<9;i++){const xx=1600+i*42;x.fillStyle=['#c9ccd1','#d33','#c9ccd1','#f5c400','#c9ccd1','#2a6bff','#c9ccd1','#d33','#c9ccd1'][i];x.fillRect(xx,150,9,90+(i%3)*24);x.beginPath();x.arc(xx+4.5,150,13,0,7);x.fill();x.fillStyle='#232933';x.beginPath();x.arc(xx+4.5,146,6,0,7);x.fill()}
-  for(let i=0;i<6;i++){x.fillStyle=['#e33','#222','#f5c400','#222','#2a6bff','#e33'][i];x.fillRect(1612+i*62,290,40,14);x.fillStyle='#bbb';x.fillRect(1626+i*62,262,12,30)}
-  /* 아래 빨간 공구함 */
-  for(const bx of [560,1180]){x.fillStyle='#a3141b';x.fillRect(bx,380,300,132);x.fillStyle='#c41c24';for(let k=0;k<4;k++){x.fillRect(bx+8,388+k*31,284,25);x.fillStyle='#d8d8d8';x.fillRect(bx+110,398+k*31,80,5);x.fillStyle='#c41c24'}}
-  /* 위 조명 띠 */
-  x.fillStyle='#eaf3ff';x.shadowColor='#bfe0ff';x.shadowBlur=30;x.fillRect(0,14,W,8);x.shadowBlur=0;
-})}
-function tuSideTex(){return tuTex(1024,512,(x,W,H)=>{
-  x.fillStyle='#10131a';x.fillRect(0,0,W,H);
-  /* 셔터 문 */
-  x.fillStyle='#2b3039';x.fillRect(120,90,520,422);x.strokeStyle='#1a1e25';x.lineWidth=4;for(let j=100;j<512;j+=22){x.beginPath();x.moveTo(120,j);x.lineTo(640,j);x.stroke()}
-  for(let i=0;i<12;i++){x.fillStyle=i%2?'#111':'#f5c400';x.beginPath();x.moveTo(120+i*44,62);x.lineTo(164+i*44,62);x.lineTo(144+i*44,90);x.lineTo(100+i*44,90);x.fill()}
-  /* 페인트 통 선반 */
-  x.fillStyle='#2a2f38';for(let r=0;r<3;r++)x.fillRect(700,170+r*110,290,8);
-  const cols=['#e0202a','#1e46be','#f5c400','#6fd11c','#ff3d9a','#f2f2f0','#4b1d8f','#ff6a00','#3fa8f0'];
-  for(let r=0;r<3;r++)for(let i=0;i<6;i++){const xx=712+i*46,yy=112+r*110;x.fillStyle=cols[(i+r*2)%cols.length];x.fillRect(xx,yy,36,56);x.fillStyle='#ccc';x.fillRect(xx,yy,36,6);x.fillStyle='#ffffffcc';x.fillRect(xx+6,yy+20,24,14)}
-  x.fillStyle='#eaf3ff';x.shadowColor='#bfe0ff';x.shadowBlur=30;x.fillRect(0,14,W,8);x.shadowBlur=0;
-  x.font='800 40px system-ui';x.fillStyle='#f5c400';x.fillText('PAINT',760,470);
-})}
-function tuFloorTex(){return tuTex(1024,1024,(x,W,H)=>{
-  x.fillStyle='#1b1e24';x.fillRect(0,0,W,H);
-  for(let i=0;i<4000;i++){const v=20+Math.random()*20|0;x.fillStyle='rgb('+v+','+(v+2)+','+(v+6)+')';x.fillRect(Math.random()*W,Math.random()*H,2,2)}
-  x.strokeStyle='#0e1014';x.lineWidth=3;for(let i=0;i<=W;i+=128){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
-  /* 노랑·검정 작업 구역 선 (가운데 사각형) */
-  const a=300,b=724;for(let i=a;i<b;i+=32){x.fillStyle=((i-a)/32|0)%2?'#111':'#f5c400';x.fillRect(i,a-16,32,16);x.fillRect(i,b,32,16);x.fillRect(a-16,i,16,32);x.fillRect(b,i,16,32)}
-})}
-function tuCeilTex(){return tuTex(1024,1024,(x,W,H)=>{   /* 육각형 LED 조명 */
-  x.fillStyle='#07080b';x.fillRect(0,0,W,H);x.strokeStyle='#f4f8ff';x.lineWidth=7;x.shadowColor='#cfe6ff';x.shadowBlur=18;
-  const r=70,h=r*Math.sqrt(3);for(let j=-1;j<9;j++)for(let i=-1;i<9;i++){const cx=i*r*3+(j%2?r*1.5:0),cy=j*h/2;x.beginPath();for(let k=0;k<6;k++){const an=Math.PI/3*k;x.lineTo(cx+r*Math.cos(an),cy+r*Math.sin(an))}x.closePath();x.stroke()}
-})}
+/* 튜닝샵 배경: 사용자 사진 3장을 이어 만든 360° 파노라마(원본 assets/tune/), 3조각 + 반사용 환경 그림 */
+const TU_PANO=['DATAURI','DATAURI','DATAURI'],TU_ENV='DATAURI';
 function tuEnvTex(){return tuTex(1024,512,(x,W,H)=>{   /* 차에 비치는 환경: 위쪽 밝은 육각 조명, 옆 네온 */
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a2030');g.addColorStop(.5,'#0c0e14');g.addColorStop(1,'#050608');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='#ffffff';x.lineWidth=6;const r=34,h=r*Math.sqrt(3);for(let j=0;j<4;j++)for(let i=0;i<12;i++){const cx=i*r*3+(j%2?r*1.5:0),cy=20+j*h/2;x.beginPath();for(let k=0;k<6;k++){const an=Math.PI/3*k;x.lineTo(cx+r*Math.cos(an),cy+r*Math.sin(an))}x.closePath();x.stroke()}
@@ -5591,28 +5548,23 @@ function tuInit(){
   try{TUN.R=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'})}catch(e){return false}
   const R2=TUN.R;R2.setPixelRatio(Math.min(2,devicePixelRatio||1));R2.setClearColor(0x07080c);
   const cv=R2.domElement;cv.className='tu3d';cv.setAttribute('aria-label','3D 튜닝샵 (끌어서 돌려 보기)');$('tune').prepend(cv);
-  const S2=TUN.S=new THREE.Scene();S2.fog=new THREE.Fog(0x07080c,18,40);TUN.cam=new THREE.PerspectiveCamera(34,2,.1,80);
+  const S2=TUN.S=new THREE.Scene();TUN.cam=new THREE.PerspectiveCamera(56,2,.1,80);
   try{const et=tuEnvTex();et.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R2);S2.environment=pm.fromEquirectangular(et).texture;pm.dispose()}catch(e){}
+  new THREE.TextureLoader().load(TU_ENV,t=>{try{t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R2);S2.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}catch(e){}});
   S2.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1c24,.9));
   const k=new THREE.DirectionalLight(0xffffff,1.1);k.position.set(3,8,4);S2.add(k);
-  const r1=new THREE.DirectionalLight(0x40d8ff,.55);r1.position.set(-6,3,-3);S2.add(r1);const r2=new THREE.DirectionalLight(0xff4fc0,.45);r2.position.set(6,3,-3);S2.add(r2);
-  /* 방: 바닥·벽·천장 */
-  const ft=tuFloorTex();ft.wrapS=ft.wrapT=THREE.RepeatWrapping;
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({map:ft,roughness:.32,metalness:.25,envMapIntensity:.6}));fl.rotation.x=-Math.PI/2;S2.add(fl);
-  const wt=tuWallTex(),bw=new THREE.Mesh(new THREE.PlaneGeometry(26,6.5),new THREE.MeshBasicMaterial({map:wt}));bw.position.set(0,3.25,-11);S2.add(bw);
-  const fw=new THREE.Mesh(new THREE.PlaneGeometry(26,6.5),new THREE.MeshBasicMaterial({map:wt}));fw.position.set(0,3.25,11);fw.rotation.y=Math.PI;S2.add(fw);
-  const st=tuSideTex();[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(22,6.5),new THREE.MeshBasicMaterial({map:st}));w.position.set(s*13,3.25,0);w.rotation.y=-s*Math.PI/2;S2.add(w)});
-  const ct=tuCeilTex();ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(2,2);const ce=new THREE.Mesh(new THREE.PlaneGeometry(26,22),new THREE.MeshBasicMaterial({map:ct}));ce.rotation.x=Math.PI/2;ce.position.y=6.5;S2.add(ce);
+  const r1=new THREE.DirectionalLight(0x5a8cff,.55);r1.position.set(-6,3,-3);S2.add(r1);const r2=new THREE.DirectionalLight(0xff3b3b,.4);r2.position.set(6,3,-3);S2.add(r2);
+  /* 방: 사진 파노라마 원통(반지름 TU_R) — 사진 속 벽 아래 선이 y=0, 바닥은 가운데만 보이고 바깥으로 갈수록 투명해져 사진 바닥과 이어짐 */
+  const PR=TU_R,PH=2*Math.PI*PR*600/3756,ldr=new THREE.TextureLoader();
+  TU_PANO.forEach((u,i)=>{const t=ldr.load(u);t.anisotropy=4;
+    const g=new THREE.CylinderGeometry(PR,PR,PH,48,1,true,Math.PI-.39*2*Math.PI+i*2*Math.PI/3,2*Math.PI/3+.002);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,fog:false,depthWrite:false}));m.material.color.setScalar(1.35);m.scale.x=-1;m.position.y=PH/2-PH*.8;m.renderOrder=-2;S2.add(m)});
+  const fa=tuTex(256,256,(x)=>{const q=x.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,'#fff');q.addColorStop(.35,'#fff');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,256,256)});
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(8.5,64),new THREE.MeshStandardMaterial({color:0x14161b,roughness:.14,metalness:.5,envMapIntensity:1.2,alphaMap:fa,transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.renderOrder=-1;S2.add(fl);
   /* 턴테이블 + 네온 링 */
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.5,.1,72),new THREE.MeshStandardMaterial({color:0x14171f,metalness:.7,roughness:.3}));disc.position.y=.05;S2.add(disc);
   const ring=TUN.ring=new THREE.Mesh(new THREE.TorusGeometry(3.46,.04,8,96),new THREE.MeshBasicMaterial({color:0x00e5ff}));ring.rotation.x=Math.PI/2;ring.position.y=.09;S2.add(ring);
   const sh=TUN.sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:glowTexA(),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.105;S2.add(sh);
-  /* 소품: 공구 카트·타이어 더미·라바콘 */
-  const red=new THREE.MeshStandardMaterial({color:0xb3161d,metalness:.4,roughness:.4}),blk=new THREE.MeshStandardMaterial({color:0x0b0c0e,roughness:.9});
-  const cart=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,.7),red);cart.position.set(-6.5,.5,-6);S2.add(cart);
-  const cart2=cart.clone();cart2.position.set(7,.5,-5.5);cart2.rotation.y=.4;S2.add(cart2);
-  [[-7.5,-2],[7.8,1.5],[-8,3.5]].forEach(([x,z],n)=>{for(let i=0;i<3+n%2;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.33,.15,10,24),blk);t.rotation.x=Math.PI/2;t.position.set(x,.15+i*.3,z);S2.add(t)}});
-  const cone=new THREE.MeshStandardMaterial({color:0xff6a00,roughness:.6});[[-4.6,4.4],[4.8,4.6],[5.2,-4.2]].forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.18,.6,16),cone);c.position.set(x,.3,z);S2.add(c)});
   /* 니트로 불꽃·연기 미리보기 */
   TUN.fl=[0,1].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cuFlameTex(null),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));s.visible=false;S2.add(s);return s});
   for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0}));s.visible=false;s.userData={t:9};S2.add(s);TUN.sm.push(s)}
@@ -5621,7 +5573,7 @@ function tuInit(){
   cv.addEventListener('pointermove',e=>{const d=TUN.drag;if(!d)return;const now=performance.now(),dx=(e.clientX-d.x)/Math.max(200,cv.clientWidth)*6;TUN.yaw-=dx;TUN.vy=-dx/Math.max(.008,(now-d.t)/1000);
     TUN.pit=clamp(TUN.pit+(e.clientY-d.y)/Math.max(200,cv.clientHeight)*1.6,.02,.7);d.x=e.clientX;d.y=e.clientY;d.t=now;TUN.idle=0;TUN.free=true});
   const up=()=>{if(TUN.drag){TUN.drag=null;TUN.vy=clamp(TUN.vy,-8,8)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();TUN.dist=clamp(TUN.dist*(e.deltaY>0?1.08:.93),.55,1.5)},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault();TUN.dist=clamp(TUN.dist*(e.deltaY>0?1.08:.93),.55,1.3)},{passive:false});
   return true;
 }
 function glowTexA(){return tuTex(128,128,(x)=>{const q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,128,128)})}
@@ -5696,7 +5648,7 @@ function tuFrame(now){
     if(cm[2]!=null&&!TUN.free)TUN.yaw+=wrapA(cm[2]-TUN.yaw)*Math.min(1,dt*2.5);else TUN.yaw+=(TUN.vy+(TUN.idle>2?.18:0))*dt;
     if(!TUN.free)TUN.pit+=(cm[0]-TUN.pit)*Math.min(1,dt*2.5)}
   const L=(M?M.len:4.5),fv=TUN.cam.fov*Math.PI/360,base=(L*1.45)/(2*Math.tan(fv)*Math.min(1.5,TUN.cam.aspect))+2.4;
-  TUN.dd=(TUN.dd||base)+(base*cm[1]*TUN.dist-(TUN.dd||base))*Math.min(1,dt*3);
+  TUN.dd=(TUN.dd||base)+(Math.min(TU_R*.78,Math.max(L*1.25+1.6,base*cm[1]*TUN.dist))-(TUN.dd||base))*Math.min(1,dt*3);
   const d=TUN.dd,ty=TUN.tab==='wheel'?.4:TUN.tab==='neon'?.25:.55;
   TUN.cam.position.set(Math.cos(TUN.yaw)*Math.cos(TUN.pit)*d,ty+Math.sin(TUN.pit)*d,Math.sin(TUN.yaw)*Math.cos(TUN.pit)*d);TUN.cam.lookAt(0,ty,0);
   /* 가운데 빈 곳(왼쪽 차 목록·오른쪽 칸 사이)에 차가 오게 화면을 옆으로 밀기 */
