@@ -10,7 +10,7 @@
 | `index.html` | **실제 게임 전체 (약 6MB, 파일 하나)**. 이미지·소리가 전부 base64로 들어 있어요. 배포는 이 파일 하나면 됩니다. |
 | `index.readable.html` | base64를 `DATAURI`로 바꾼 읽기 전용 사본 (줄 번호 원본과 같음). `python3 tools/strip_data_uris.py`로 다시 만들 수 있어요. |
 | `supabase_setup.sql` | 순위표를 맵·모드별로 나누는 SQL. **2026-11-14 사용자가 실행 완료**(Success). |
-| `supabase_drift.sql` | 드리프트 점수 열 `drift`(int, 0~1000만) 추가 (2026-12-09, **사용자가 실행해야 함**). 실행 전에도 게임은 drift 빼고 다시 올려서 동작 |
+| `supabase_drift.sql` | 드리프트 점수 열 `drift`(int, 0~1000만) 추가 (2026-12-09, **사용자 실행 완료**, Success). 실행 전에도 게임은 drift 빼고 다시 올려서 동작 |
 | `supabase_replay.sql` | 1등 리플레이 표 `replays` + 함수 `submit_replay` (2026-11-16 **사용자 실행 완료**, Success) |
 | `supabase_security.sql` | **2026-11-14 사용자가 실행 완료**(Success). 2026-11-16 `scores_kind_ok`에 pyongyang 추가한 부분도 **실행 완료**(Success). 그 뒤 touge 추가한 것도 **실행 완료**(Success, 2026-11-16). 2026-11-16 밤 `mode='bike' and map in ('coast')` 줄 추가한 것도 **실행 완료**(Success). 순위표 보안 SQL(이름 1~20자·욕설·꺾쇠 금지, 기록 20초~1시간, 맵·모드 값 제한(NOT VALID라 옛 기록은 그대로), 같은 이름 20초에 1번·전체 1분 40번 트리거, update/delete 권한 회수). 새 맵 id를 추가하면 `scores_kind_ok`의 맵 목록도 고쳐야 함! |
 | `assets/models/h2r.glb` | Kawasaki Ninja H2R 3D 모델(437KB, draco). 오토바이 1vs1에서 상대 오토바이로 씀 (README 참고) |
