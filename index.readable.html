@@ -90,7 +90,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc i{font-style:italic;font-weight:900;font-size:34px;line-height:1;letter-spacing:.02em;color:#f2c230;transform:skewX(-6deg)}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}
-body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .cars button[data-car=mcl39],body:not(.f1) #start .maps button[data-map=vegas],body:not(.f1) #start .maps button[data-map=monza],body:not(.f1) #start .maps button[data-map=monaco],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]):not([data-car=mcl39]),body.f1 #start .maps button:not([data-map=vegas]):not([data-map=monza]):not([data-map=monaco]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .cars button[data-car=mcl39],body.f1 #start .maps button[data-map=vegas],body.f1 #start .maps button[data-map=monza],body.f1 #start .maps button[data-map=monaco]{max-width:31%}
+body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .cars button[data-car=mcl39],body:not(.f1) #start .cars button[data-car=w17],body:not(.f1) #start .maps button[data-map=vegas],body:not(.f1) #start .maps button[data-map=monza],body:not(.f1) #start .maps button[data-map=monaco],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]):not([data-car=mcl39]):not([data-car=w17]),body.f1 #start .maps button:not([data-map=vegas]):not([data-map=monza]):not([data-map=monaco]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .cars button[data-car=mcl39],body.f1 #start .cars button[data-car=w17],body.f1 #start .maps button[data-map=vegas],body.f1 #start .maps button[data-map=monza],body.f1 #start .maps button[data-map=monaco]{max-width:31%}
 body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:60%!important;--g:84px!important}}
 #modes .vc b{font-size:16px;margin-top:2px}#modes .vc span{font-size:12px;color:#8d96a3}
 #modes .vc.lock .vimg{filter:grayscale(.85) brightness(.55) drop-shadow(0 8px 10px #000a)}#modes .vc.lock span{color:#ff9a8a}
@@ -774,6 +774,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-car="supra"><img alt=""><span>Supra MK4</span></button>
       <button role="radio" aria-checked="false" data-car="f1"><img alt=""><span>Ferrari F1</span></button>
       <button role="radio" aria-checked="false" data-car="mcl39"><img alt=""><span>McLaren F1</span></button>
+      <button role="radio" aria-checked="false" data-car="w17"><img alt=""><span>Mercedes F1</span></button>
       <button role="radio" aria-checked="false" aria-disabled="true" class="locked" data-car="tesla"><img alt="" src="DATAURI"><span>Tesla Roadster</span></button>
     </div>
     <div class="cars bikes" role="radiogroup" aria-label="오토바이 선택"><button role="radio" aria-checked="true" data-bike="h2r"><img alt="" src="DATAURI"><span>Ninja H2R</span></button><button role="radio" aria-checked="false" data-bike="cbr"><img alt="" src="DATAURI"><span>CBR600RR</span></button></div>
@@ -4784,7 +4785,7 @@ let scrapeAcc=0;
 /* F1 페라리로 벽에 박으면 "I am stupid" 무전 (사용자 녹음, assets/sounds/f1_stupid.mp3) */
 const F1STUPID="DATAURI";
 var F1SB=null,F1SBL=0,f1sEnd=0;
-function isFerrari(){return VEH!=='bike'&&(CARID==='f1'||CARID==='f40')}
+function isFerrari(){return VEH!=='bike'&&CARID==='f1'}
 function f1Stupid(){if(!isFerrari()||!AC||AC.state!=='running')return;
   if(!F1SB){if(!F1SBL){F1SBL=1;AC.decodeAudioData(b64buf(F1STUPID)).then(b=>{F1SB=b;f1Stupid()}).catch(()=>{})}return}
   const t=AC.currentTime;if(t<f1sEnd+.4)return;f1sEnd=t+F1SB.duration;
@@ -5140,6 +5141,8 @@ const CARS={
 /* McLaren MCL39 (2025): F1 두 번째 차. 소리는 페라리와 같음, 물리도 같음(f1:true) */
 CARS.f1.f1=true;
 CARS.mcl39={name:'McLaren MCL39 (2025)',f1:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:50.0,wy:81.8,ww:40.44,wdeg:50,arm:{L:'DATAURI',R:'DATAURI',w:[0.1598, 0.5071],e:[0.0848, 1.1278]},gx:71.5,gy:80,engine:CARS.f1.engine,snd:CARS.f1.snd,launch:CARS.f1.launch};
+/* Mercedes W17 (2026): F1 세 번째 차. 소리·물리는 페라리와 같음(f1:true) */
+CARS.w17={name:'Mercedes W17 (2026)',f1:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:50.0,wy:82.75,ww:40.44,wdeg:50,arm:{L:'DATAURI',R:'DATAURI',w:[0.2071, 0.5786],e:[-0.0724, 1.1376]},gx:71.5,gy:80,engine:CARS.f1.engine,snd:CARS.f1.snd,launch:CARS.f1.launch};
 function isF1(id){return!!(CARS[id]&&CARS[id].f1)}
 function f1Saved(){let c='f1';try{c=localStorage.getItem('drift-f1car')||'f1'}catch(e){}return isF1(c)?c:'f1'}
 let CARID='gtr';
@@ -5155,7 +5158,8 @@ const CSPEC={
   mcl:[['720마력','1,419kg','0→100 2.9초','최고 341km/h','후륜구동'],'가속과 최고 속도 최강'],
   supra:[['280마력','1,510kg','0→100 4.9초','최고 250km/h','후륜구동'],'전설의 2JZ 트윈터보, 튜닝의 왕'],
   f1:[['약 1,000마력','798kg','0→100 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'바닥에 붙는 다운포스, 브레이크 성능 최강'],
-  mcl39:[['약 1,000마력','800kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'2025년 컨스트럭터 챔피언, 코너에서 가장 빠른 차']
+  mcl39:[['약 1,000마력','800kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'2025년 컨스트럭터 챔피언, 코너에서 가장 빠른 차'],
+  w17:[['약 1,000마력 (전기 힘 절반)','768kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'2026년 새 규정으로 만든 은빛·검정 화살']
 };
 function showSpec(id){
   const el=$('cspec'),s=CSPEC[id];el.textContent='';if(!s)return;
@@ -5842,7 +5846,8 @@ const M3D={
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
   f1:{paint:null,pl:null},
-  mcl39:{paint:null,pl:null},   /* McLaren MCL39 2025: USDZ를 glb로 바꿈, 원래 색, 앞이 +z */   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
+  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},   /* Mercedes W17 2026: Sketchfab gltf(CC-BY, Dave Love) → glb, 원래 색(타이어 글씨 흰색), 앞이 +z */
+   /* McLaren MCL39 2025: USDZ를 glb로 바꿈, 원래 색, 앞이 +z */   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
 };
 const M3S={};let m3dLib=null,OPP3D=null;
