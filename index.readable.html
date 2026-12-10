@@ -90,7 +90,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc i{font-style:italic;font-weight:900;font-size:34px;line-height:1;letter-spacing:.02em;color:#f2c230;transform:skewX(-6deg)}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}
-body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body:not(.f1) #start .maps button[data-map=monza],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]):not([data-map=monza]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas],body.f1 #start .maps button[data-map=monza]{max-width:46%}
+body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body:not(.f1) #start .maps button[data-map=monza],body:not(.f1) #start .maps button[data-map=monaco],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]):not([data-map=monza]):not([data-map=monaco]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas],body.f1 #start .maps button[data-map=monza],body.f1 #start .maps button[data-map=monaco]{max-width:31%}
 body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:60%!important;--g:84px!important}}
 #modes .vc b{font-size:16px;margin-top:2px}#modes .vc span{font-size:12px;color:#8d96a3}
 #modes .vc.lock .vimg{filter:grayscale(.85) brightness(.55) drop-shadow(0 8px 10px #000a)}#modes .vc.lock span{color:#ff9a8a}
@@ -788,6 +788,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-map="kwar"><img src="DATAURI" alt=""><b>Korean War</b><em>매우 어려움 · 전쟁터</em></button>
       <button role="radio" aria-checked="false" data-map="vegas"><img src="DATAURI" alt=""><b>Las Vegas</b><em>F1 · 밤 스트립 서킷 6.2km</em></button>
       <button role="radio" aria-checked="false" data-map="monza"><img src="DATAURI" alt=""><b>Monza</b><em>F1 · 이탈리아 고속 서킷 5.8km</em></button>
+      <button role="radio" aria-checked="false" data-map="monaco"><img src="DATAURI" alt=""><b>Monaco</b><em>F1 · 좁은 시가지 3.3km · 어려움</em></button>
     </div>
     <div class="stages"><div class="stl" id="stList"></div><p>스테이지를 하나씩 클리어해요. 벽에 부딪혀도 되는 횟수가 10번부터 스테이지마다 1번씩 줄어요!</p></div>
     <div class="duelinfo" id="duelInfo"><div><span>나</span><b id="diMe"></b></div><div><span id="diOppN">상대</span><b id="diOpp"></b></div></div>
@@ -1850,6 +1851,186 @@ function buildMonza(){
 function monzaFrame(dt){f1cTick(dt);MZS.t+=dt}
 /* === Monza 끝 === */
 SKIES.monza='DATAURI';
+/* ================= Circuit de Monaco 맵 (F1 전용, 맵 id monaco, "어려움") =================
+   모나코 그랑프리 시가지 서킷(약 3.34km, 코너 19개)을 공식 서킷 지도에서 따라 그린 낮 코스.
+   출발 → T1 생트 드보트 → 보 리바주 오르막 → T3 마세네 → T4 카지노 광장 → T5 미라보 → T6 그랜드 호텔 헤어핀(반지름 9m)
+   → T7 미라보 아래 → T8 포르티에 → 터널(어두움) → T10·T11 누벨 시케인 → 항구 → T12 타바크 → T13~16 수영장 시케인
+   → T17·T18 라스카스 → T19 앤서니 노게스 → 결승.  길 폭 11m, 바로 옆이 가드레일(탈출로 없음) = 실수하면 바로 벽.
+   점 MC_CTRL = 지도 그림의 꼭짓점 + 코너 반지름(원호)으로 만든 중심선(m, 4m 간격) */
+const MC_CTRL=[[-444.9,-11.8],[-442.9,-15.3],[-440.8,-18.7],[-438.7,-22.1],[-436.5,-25.4],[-434.3,-28.8],[-432.1,-32.1],[-429.9,-35.4],[-427.6,-38.7],[-425.3,-42.0],[-422.9,-45.2],[-420.5,-48.4],[-418.1,-51.6],[-415.7,-54.8],[-413.2,-57.9],[-410.7,-61.0],[-408.2,-64.1],[-405.6,-67.2],[-403.0,-70.2],[-400.4,-73.3],[-397.7,-76.3],[-395.0,-79.2],[-392.3,-82.1],[-389.5,-85.1],[-386.8,-87.9],[-384.0,-90.8],[-381.1,-93.6],[-378.3,-96.4],[-375.5,-99.3],[-372.6,-102.1],[-369.8,-104.9],[-367.0,-107.8],[-364.2,-110.6],[-361.3,-113.4],[-358.5,-116.3],[-355.7,-119.1],[-352.8,-121.9],[-350.0,-124.7],[-347.2,-127.6],[-344.4,-130.4],[-341.5,-133.2],[-338.7,-136.1],[-335.9,-138.9],[-333.0,-141.7],[-330.2,-144.5],[-327.3,-147.3],[-324.4,-150.0],[-321.4,-152.7],[-318.4,-155.3],[-315.3,-157.8],[-312.1,-160.3],[-308.9,-162.7],[-305.7,-165.1],[-302.4,-167.4],[-299.1,-169.6],[-295.8,-171.8],[-292.4,-174.0],[-289.1,-176.2],[-285.7,-178.4],[-282.4,-180.6],[-279.0,-182.8],[-275.7,-185.0],[-272.4,-187.2],[-269.0,-189.4],[-265.7,-191.6],[-262.3,-193.8],[-259.0,-196.0],[-255.6,-198.2],[-252.3,-200.4],[-249.0,-202.6],[-245.6,-204.8],[-242.3,-207.0],[-238.6,-208.6],[-234.7,-209.2],[-230.7,-208.7],[-227.0,-207.2],[-223.7,-205.0],[-220.4,-202.7],[-217.2,-200.4],[-213.9,-198.1],[-210.6,-195.8],[-207.3,-193.5],[-204.1,-191.2],[-200.8,-188.9],[-197.5,-186.6],[-194.2,-184.3],[-191.0,-182.0],[-187.7,-179.7],[-184.4,-177.4],[-181.2,-175.1],[-177.9,-172.8],[-174.6,-170.5],[-171.3,-168.2],[-168.1,-165.9],[-164.8,-163.6],[-161.5,-161.3],[-158.3,-158.9],[-155.0,-156.6],[-151.7,-154.3],[-148.4,-152.0],[-145.2,-149.7],[-141.9,-147.4],[-138.6,-145.1],[-135.4,-142.8],[-132.1,-140.5],[-128.8,-138.2],[-125.5,-135.9],[-122.3,-133.6],[-119.0,-131.3],[-115.7,-129.1],[-112.3,-126.9],[-109.0,-124.7],[-105.6,-122.5],[-102.3,-120.4],[-98.9,-118.2],[-95.5,-116.0],[-92.2,-113.8],[-88.8,-111.7],[-85.5,-109.5],[-82.1,-107.3],[-78.7,-105.1],[-75.4,-103.0],[-72.0,-100.8],[-68.7,-98.6],[-65.3,-96.4],[-61.9,-94.3],[-58.6,-92.1],[-55.2,-89.9],[-51.9,-87.8],[-48.5,-85.6],[-45.2,-83.4],[-41.8,-81.2],[-38.4,-79.1],[-35.1,-76.9],[-31.7,-74.7],[-28.4,-72.5],[-25.0,-70.4],[-21.6,-68.2],[-18.3,-66.0],[-14.9,-63.8],[-11.6,-61.7],[-8.2,-59.5],[-4.8,-57.3],[-1.5,-55.2],[1.9,-53.0],[5.2,-50.8],[8.6,-48.6],[12.0,-46.5],[15.3,-44.3],[18.7,-42.1],[22.0,-39.9],[25.4,-37.8],[28.8,-35.6],[32.2,-33.6],[35.8,-31.8],[39.5,-30.2],[43.1,-28.5],[46.7,-26.8],[50.4,-25.2],[54.0,-23.5],[57.6,-21.8],[61.3,-20.1],[64.9,-18.5],[68.5,-16.8],[72.2,-15.1],[75.8,-13.5],[79.4,-11.8],[83.1,-10.1],[86.7,-8.4],[90.3,-6.8],[94.0,-5.1],[97.6,-3.4],[101.2,-1.7],[104.9,-0.1],[108.5,1.6],[112.2,3.3],[115.8,4.9],[119.4,6.6],[123.1,8.3],[126.7,10.0],[130.3,11.6],[134.0,13.3],[137.6,15.0],[141.2,16.7],[144.8,18.5],[148.3,20.3],[151.9,22.1],[155.5,24.0],[159.0,25.8],[162.6,27.6],[166.1,29.4],[169.7,31.3],[173.3,33.1],[176.8,34.9],[180.4,36.7],[184.0,38.5],[187.5,40.4],[191.1,42.2],[194.7,44.0],[198.2,45.8],[201.8,47.6],[205.3,49.5],[208.9,51.3],[212.5,53.1],[216.0,54.9],[219.6,56.7],[223.4,57.9],[227.4,58.6],[231.3,58.7],[235.3,58.1],[239.1,57.0],[242.7,55.2],[246.0,53.0],[248.9,50.2],[251.4,47.1],[253.7,43.8],[256.0,40.5],[258.3,37.2],[260.6,34.0],[262.9,30.7],[265.1,27.4],[267.4,24.1],[269.7,20.8],[272.0,17.6],[274.3,14.3],[276.6,11.0],[278.9,7.7],[281.2,4.4],[283.3,1.1],[285.2,-2.5],[286.7,-6.2],[287.8,-10.0],[288.5,-14.0],[288.8,-18.0],[289.1,-21.9],[289.3,-25.9],[289.5,-29.9],[289.7,-33.9],[289.9,-37.9],[290.2,-41.9],[290.4,-45.9],[290.6,-49.9],[290.8,-53.9],[291.0,-57.9],[291.3,-61.9],[291.5,-65.9],[291.7,-69.9],[292.0,-73.9],[293.2,-77.7],[295.5,-80.9],[298.7,-83.3],[302.4,-84.7],[306.4,-85.1],[310.4,-85.4],[314.4,-85.8],[318.3,-86.1],[322.3,-86.4],[326.3,-86.8],[330.3,-87.1],[334.3,-87.4],[338.3,-87.8],[342.3,-88.1],[346.3,-88.4],[350.2,-88.8],[354.2,-89.1],[358.2,-89.4],[362.2,-89.8],[366.2,-90.1],[370.2,-90.4],[374.2,-90.8],[378.2,-91.1],[382.1,-91.4],[386.1,-91.8],[390.1,-92.1],[394.1,-92.4],[398.1,-92.7],[402.1,-93.1],[406.1,-93.4],[410.1,-93.7],[414.0,-94.1],[418.0,-94.4],[422.0,-94.7],[426.0,-95.1],[430.0,-95.4],[434.0,-95.7],[438.0,-96.1],[442.0,-96.4],[445.9,-96.7],[449.9,-97.1],[453.9,-97.4],[457.9,-97.7],[461.9,-98.1],[465.9,-98.4],[469.9,-98.7],[473.8,-99.1],[477.8,-99.4],[481.8,-99.7],[485.8,-100.1],[489.8,-100.4],[493.8,-100.7],[497.8,-101.1],[501.8,-101.4],[505.7,-101.7],[509.7,-102.1],[513.7,-102.3],[517.6,-101.5],[520.9,-99.2],[523.0,-95.8],[523.6,-91.9],[522.7,-88.0],[521.6,-84.2],[520.4,-80.4],[519.2,-76.5],[518.0,-72.7],[516.9,-68.9],[515.7,-65.1],[514.5,-61.2],[513.3,-57.4],[512.2,-53.6],[511.0,-49.8],[509.8,-46.0],[508.6,-42.1],[507.4,-38.3],[506.3,-34.5],[505.1,-30.7],[503.9,-26.8],[502.7,-23.0],[501.6,-19.2],[500.4,-15.4],[499.2,-11.5],[498.0,-7.7],[496.9,-3.9],[495.7,-0.1],[494.5,3.8],[494.3,7.7],[495.7,11.4],[498.6,14.2],[501.7,16.6],[505.1,18.8],[509.0,19.2],[512.7,17.8],[515.3,14.8],[516.6,11.0],[517.8,7.2],[519.0,3.4],[520.2,-0.5],[521.4,-4.3],[522.6,-8.1],[523.8,-11.9],[525.0,-15.7],[526.2,-19.5],[527.4,-23.4],[528.6,-27.2],[529.8,-31.0],[531.0,-34.8],[532.2,-38.6],[533.9,-42.2],[536.9,-44.9],[540.6,-46.2],[544.6,-46.0],[548.2,-44.3],[551.6,-42.3],[555.1,-40.3],[558.5,-38.3],[562.0,-36.3],[565.5,-34.3],[568.9,-32.2],[572.4,-30.2],[575.8,-28.2],[579.3,-26.2],[582.7,-24.2],[586.2,-22.2],[589.7,-20.1],[593.1,-18.1],[596.6,-16.1],[600.0,-14.1],[603.0,-11.4],[604.9,-8.0],[605.7,-4.1],[605.0,-0.1],[603.2,3.4],[600.3,6.2],[597.2,8.7],[594.2,11.3],[591.1,13.8],[588.0,16.4],[584.9,18.9],[581.8,21.5],[578.7,24.0],[575.7,26.6],[572.6,29.1],[569.5,31.7],[566.4,34.2],[563.3,36.8],[560.3,39.3],[557.2,41.9],[554.1,44.4],[551.0,47.0],[547.9,49.5],[544.8,52.1],[541.8,54.6],[538.7,57.2],[535.6,59.7],[532.5,62.3],[529.4,64.8],[526.3,67.4],[523.3,69.9],[520.2,72.5],[517.1,75.1],[514.0,77.6],[510.9,80.1],[507.8,82.6],[504.6,85.0],[501.3,87.3],[498.0,89.6],[494.7,91.8],[491.3,94.0],[487.9,96.0],[484.4,98.0],[480.9,100.0],[477.4,101.8],[473.8,103.6],[470.2,105.4],[466.6,107.0],[462.9,108.6],[459.2,110.1],[455.4,111.5],[451.7,113.0],[448.0,114.4],[444.2,115.9],[440.5,117.3],[436.8,118.7],[433.0,120.2],[429.3,121.6],[425.6,123.1],[421.8,124.5],[418.1,125.9],[414.4,127.4],[410.6,128.8],[406.9,130.3],[403.2,131.7],[399.5,133.1],[395.7,134.6],[392.0,136.0],[388.3,137.5],[384.5,138.9],[380.8,140.3],[377.1,141.8],[373.3,143.2],[369.5,144.5],[365.7,145.6],[361.8,146.6],[357.9,147.5],[354.0,148.3],[350.0,148.9],[346.1,149.4],[342.1,149.8],[338.1,150.0],[334.1,150.1],[330.1,150.1],[326.1,149.9],[322.1,149.6],[318.1,149.2],[314.2,148.6],[310.2,147.9],[306.3,147.1],[302.4,146.1],[298.6,145.1],[294.8,143.8],[291.0,142.6],[287.2,141.3],[283.4,140.1],[279.6,138.8],[275.8,137.5],[272.0,136.3],[268.2,135.0],[264.4,133.7],[260.6,132.5],[256.8,131.2],[253.0,129.9],[249.2,128.7],[245.4,127.4],[241.6,126.1],[237.8,124.9],[234.0,123.6],[230.2,122.3],[226.4,121.1],[222.7,119.7],[218.9,118.3],[215.2,116.9],[211.5,115.4],[207.8,113.9],[204.1,112.3],[200.4,110.7],[196.8,109.0],[193.2,107.3],[189.6,105.5],[186.1,103.7],[182.5,101.8],[179.0,99.9],[175.5,98.0],[171.9,96.1],[168.4,94.3],[164.9,92.4],[161.3,90.5],[157.8,88.6],[154.3,86.7],[150.8,84.8],[147.2,82.9],[143.7,81.1],[140.2,79.2],[136.7,77.3],[133.1,75.4],[129.6,73.5],[126.1,71.6],[122.5,69.7],[119.0,67.8],[115.5,66.0],[112.0,64.1],[108.4,62.2],[104.9,60.3],[101.4,58.4],[97.8,56.5],[94.3,54.6],[90.8,52.7],[87.3,50.9],[83.7,49.0],[80.2,47.1],[76.7,45.2],[73.1,43.3],[69.6,41.4],[66.1,39.5],[62.6,37.6],[59.0,35.8],[55.5,33.9],[52.0,32.0],[48.4,30.1],[44.9,28.2],[41.4,26.3],[37.9,24.4],[34.3,22.6],[30.8,20.7],[27.3,18.8],[23.7,16.9],[20.0,15.7],[16.0,15.9],[12.3,17.5],[8.9,19.5],[5.4,21.5],[2.0,23.5],[-1.8,24.9],[-5.7,24.9],[-9.5,23.5],[-12.4,20.9],[-14.5,17.5],[-16.5,14.0],[-18.5,10.5],[-20.5,7.0],[-22.5,3.6],[-24.4,0.1],[-26.4,-3.4],[-28.4,-6.9],[-30.6,-10.2],[-32.9,-13.5],[-35.5,-16.5],[-38.3,-19.4],[-41.2,-22.1],[-44.3,-24.6],[-47.5,-27.1],[-50.6,-29.6],[-53.8,-32.0],[-56.9,-34.5],[-60.1,-37.0],[-63.2,-39.4],[-66.4,-41.9],[-69.5,-44.3],[-72.7,-46.8],[-75.8,-49.3],[-79.0,-51.7],[-82.1,-54.2],[-85.3,-56.7],[-88.5,-59.1],[-91.6,-61.6],[-94.8,-64.1],[-97.9,-66.5],[-101.1,-69.0],[-104.2,-71.5],[-107.4,-73.9],[-110.5,-76.4],[-113.7,-78.9],[-116.8,-81.3],[-120.0,-83.8],[-123.1,-86.2],[-126.3,-88.7],[-129.4,-91.2],[-132.6,-93.6],[-135.7,-96.1],[-138.9,-98.6],[-142.0,-101.0],[-145.2,-103.5],[-148.3,-106.0],[-151.5,-108.4],[-154.6,-110.9],[-157.8,-113.4],[-160.9,-115.8],[-164.1,-118.3],[-167.2,-120.8],[-170.4,-123.2],[-173.5,-125.7],[-176.7,-128.1],[-179.9,-130.6],[-183.0,-133.1],[-186.2,-135.5],[-189.3,-138.0],[-192.5,-140.5],[-195.6,-142.9],[-199.2,-144.8],[-203.0,-146.0],[-206.9,-146.4],[-210.9,-145.9],[-214.7,-144.8],[-218.4,-143.3],[-222.2,-141.8],[-225.9,-140.3],[-229.6,-138.8],[-233.3,-137.3],[-237.0,-135.8],[-240.7,-134.3],[-244.4,-132.8],[-248.1,-131.3],[-251.8,-129.8],[-255.5,-128.3],[-259.3,-126.8],[-263.0,-125.3],[-266.7,-123.8],[-270.4,-122.3],[-274.1,-120.8],[-277.8,-119.3],[-281.5,-117.8],[-285.2,-116.3],[-288.9,-114.8],[-292.6,-113.3],[-296.4,-111.8],[-300.1,-110.3],[-303.7,-108.6],[-307.2,-106.8],[-310.6,-104.6],[-313.9,-102.3],[-317.0,-99.7],[-319.9,-97.0],[-322.6,-94.1],[-325.1,-90.9],[-327.4,-87.7],[-329.6,-84.3],[-331.8,-81.0],[-334.0,-77.7],[-336.3,-74.4],[-338.4,-71.0],[-339.7,-67.2],[-340.8,-63.4],[-342.0,-59.5],[-343.1,-55.7],[-344.3,-51.9],[-345.4,-48.0],[-346.6,-44.2],[-347.7,-40.4],[-348.9,-36.5],[-350.0,-32.7],[-351.2,-28.9],[-353.0,-25.3],[-355.1,-21.9],[-357.2,-18.5],[-359.4,-15.2],[-361.5,-11.8],[-363.7,-8.4],[-365.8,-5.0],[-368.0,-1.6],[-370.1,1.7],[-372.2,5.1],[-374.4,8.5],[-376.5,11.9],[-378.7,15.3],[-380.8,18.6],[-383.0,22.0],[-385.1,25.4],[-387.2,28.8],[-389.4,32.2],[-391.5,35.5],[-393.7,38.9],[-395.8,42.3],[-398.0,45.7],[-400.1,49.0],[-402.2,52.4],[-404.4,55.8],[-406.6,59.1],[-409.6,61.7],[-413.3,63.3],[-417.1,64.3],[-421.0,65.4],[-424.9,66.5],[-428.7,67.5],[-432.6,68.6],[-436.4,69.7],[-440.3,70.8],[-444.0,72.1],[-447.2,74.6],[-449.4,77.9],[-450.8,81.6],[-452.3,85.3],[-453.7,89.1],[-455.1,92.8],[-456.6,96.5],[-458.0,100.3],[-459.5,104.0],[-460.9,107.7],[-462.4,111.5],[-463.8,115.2],[-465.2,118.9],[-466.7,122.7],[-468.1,126.4],[-469.6,130.1],[-471.0,133.9],[-472.4,137.6],[-473.9,141.3],[-475.3,145.1],[-476.8,148.8],[-478.2,152.5],[-479.6,156.3],[-481.0,160.0],[-482.1,163.9],[-483.0,167.8],[-483.7,171.7],[-484.2,175.7],[-484.6,179.7],[-484.7,183.7],[-484.8,187.7],[-484.9,191.7],[-485.0,195.7],[-485.1,199.7],[-485.1,203.7],[-485.2,207.7],[-485.3,211.7],[-485.4,215.7],[-485.5,219.7],[-485.6,223.7],[-485.7,227.7],[-485.8,231.7],[-485.8,235.7],[-485.9,239.7],[-486.0,243.7],[-486.1,247.7],[-486.4,251.7],[-488.0,255.3],[-491.1,257.8],[-494.9,258.8],[-498.8,258.0],[-502.1,255.7],[-505.2,253.2],[-508.2,250.6],[-511.3,248.1],[-514.4,245.5],[-517.5,243.0],[-520.6,240.4],[-523.7,237.9],[-526.7,235.3],[-529.8,232.8],[-532.9,230.2],[-536.0,227.7],[-539.1,225.1],[-542.2,222.6],[-545.1,219.8],[-547.0,216.4],[-547.7,212.4],[-547.1,208.5],[-545.9,204.7],[-544.6,200.9],[-543.4,197.1],[-542.1,193.3],[-540.9,189.5],[-539.6,185.7],[-538.4,181.9],[-537.1,178.1],[-535.9,174.3],[-534.7,170.5],[-533.4,166.7],[-532.2,162.9],[-530.9,159.1],[-529.7,155.3],[-528.4,151.5],[-527.2,147.7],[-526.0,143.9],[-524.7,140.1],[-523.5,136.3],[-522.2,132.4],[-521.0,128.6],[-519.7,124.9],[-518.4,121.1],[-517.0,117.3],[-515.5,113.6],[-514.0,109.9],[-512.4,106.2],[-510.8,102.6],[-509.1,99.0],[-507.3,95.4],[-505.5,91.8],[-503.6,88.3],[-501.7,84.7],[-499.7,81.3],[-497.7,77.8],[-495.7,74.4],[-493.7,70.9],[-491.6,67.5],[-489.6,64.0],[-487.6,60.6],[-485.5,57.1],[-483.5,53.7],[-481.5,50.2],[-479.4,46.8],[-477.4,43.3],[-475.4,39.9],[-473.4,36.5],[-471.3,33.0],[-469.3,29.6],[-467.3,26.1],[-465.2,22.7],[-463.2,19.2],[-461.2,15.8],[-459.1,12.3],[-457.1,8.9],[-455.1,5.4],[-453.0,2.0],[-451.0,-1.5],[-449.0,-4.9],[-447.0,-8.4]];
+/* 높낮이: [코스 거리 m, 높이 m] — 생트 드보트에서 카지노까지 약 40m 오르막, 미라보·포르티에로 내리막, 항구는 바다 높이 */
+const MC_EL=[[0,7],[200,6],[300,6.5],[450,13],[650,28],[850,41],[1000,46],[1230,44],[1345,37],[1430,29],[1510,20],[1600,15],[1800,10],[1990,7],[2177,4],[2400,3],[3000,3],[3150,4],[3337,7]];
+const MC_TUN=[1575,1985];     /* 터널 (코스 거리 m) */
+const MC_SEA=[1440,3060];     /* 이 구간 왼쪽이 바다(항구) */
+const MC_ROCK=[-330,500,175,62];   /* 바다 쪽 모나코 바위 언덕 [x,z,반지름,높이] */
+function mcTY(){
+  const L=[0];for(let i=1;i<N;i++)L.push(L[i-1]+Math.hypot(TP[i][0]-TP[i-1][0],TP[i][1]-TP[i-1][1]));
+  const T=L[N-1]+Math.hypot(TP[0][0]-TP[N-1][0],TP[0][1]-TP[N-1][1]),sc=3337/T;
+  let a=L.map(l=>{const d=l*sc;let k=0;while(k<MC_EL.length-2&&MC_EL[k+1][0]<d)k++;const [d0,h0]=MC_EL[k],[d1,h1]=MC_EL[k+1],t=clamp((d-d0)/(d1-d0),0,1);return h0+(h1-h0)*(1-Math.cos(t*Math.PI))/2});
+  for(let p=0;p<2;p++){const b=[];for(let i=0;i<N;i++){let s=0;for(let k=-8;k<=8;k++)s+=a[(i+k+N)%N];b.push(s/17)}a=b}
+  return a}
+const MCS={t:0,i:null,tun:0};
+const mcI=d=>((Math.round(d/3337*N))%N+N)%N;
+function mcPrep(){MCS.i={t0:mcI(MC_TUN[0]),t1:mcI(MC_TUN[1]),s0:mcI(MC_SEA[0]),s1:mcI(MC_SEA[1])}}
+/* 가까운 코스 점 (거리², 칸) */
+function mcNear(x,z,step){let bd=1e18,bi=0;for(let i=0;i<N;i+=step||3){const dx=x-TP[i][0],dz=z-TP[i][1],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}return[bd,bi]}
+function mcRock(x,z){const [rx,rz,rr,rh]=MC_ROCK,d=Math.hypot(x-rx,z-rz)/rr;return d<1?rh*Math.pow(1-d*d,.6)*(1+.06*Math.sin(x*.05)*Math.cos(z*.06)):-1}
+/* 바다인가? = 항구 구간(포르티에~라스카스)의 왼쪽 */
+function mcSea(x,z){if(mcRock(x,z)>0)return false;const [d2,i]=mcNear(x,z,3),I=MCS.i;if(i<I.s0||i>I.s1)return false;
+  const s=(x-TP[i][0])*TN[i][0]+(z-TP[i][1])*TN[i][1];return s<0&&d2>(HALF+3)*(HALF+3)}
+function mcBase(x,z){const r=mcRock(x,z);if(r>0)return Math.max(r,-7);if(mcSea(x,z))return -7;
+  const [d2,i]=mcNear(x,z,3),d=Math.sqrt(d2);return TY[i]+3+Math.min(60,.14*Math.max(0,d-14))+3*Math.sin(x*.021+z*.017)*Math.min(1,d/60)}
+function mcCol(x,y,z,col,k,lit){let c;
+  if(y<-.8)c=[.62,.58,.46];
+  else{const g=.5+.5*Math.sin(x*.07)*Math.sin(z*.06),hi=sm01((y-20)/60);c=[.66-.18*g*hi,.62-.08*g*hi,.55-.2*g*hi]}
+  for(let q=0;q<3;q++)col[k+q]=clamp(c[q]*lit,0,1)}
+MAPS.monaco={half:5.5,wall:1.4,rail:'guard',bg:0x8fc4ee,fog:[0xc6dcee,420,2900],gnd:0x2a6a99,gy:-.6,asph:0x62666e,kerb:['#e3262e','#f5f5f5'],
+  pts:()=>closedSpline(MC_CTRL),tyFn:mcTY,prep:mcPrep,shoulder:0xb8b3a8,terrain:true,tbase:mcBase,tcol:mcCol,tcell:9,te0:14.5,tw:7,sea:true,treeN:1,mc:true,f1:true};
+function buildMonaco(){
+  TOBS=[];TKB=new Map();MCS.t=0;MCS.tun=0;
+  let seed=19;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const I=MCS.i,P3=(i,lat,y)=>{const k=(i%N+N)%N,q=tkAt(k,lat);return[q[0],(TY[k]||0)+y,q[1]]};
+  const inTun=i=>{i=(i%N+N)%N;return i>=I.t0-2&&i<=I.t1+2};
+  const far=(x,z,r)=>{for(let j=0;j<N;j+=2){const dx=x-TP[j][0],dz=z-TP[j][1];if(dx*dx+dz*dz<r*r)return false}return true};
+  const gH=(x,z)=>terrH?terrH(x,z):0;
+  /* --- 흰 가장자리 선 + 출발 그리드 + 신호등 --- */
+  const wM=new THREE.MeshBasicMaterial({color:0xf4f4f4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  strip(HALF-.45,HALF-.2,.025,()=>[0,0],wM);strip(-HALF+.2,-HALF+.45,.025,()=>[0,0],wM);
+  for(let k=1;k<=10;k++){const i=(N-k*3)%N,sd=k%2?-1:1,q=P3(i,sd*2.3,.03),g=new THREE.PlaneGeometry(.3,2.4);g.rotateX(-Math.PI/2);tkAdd(g,wM,q[0],q[1],q[2],-TH[i])}
+  f1Gantry(6,P3);
+  /* --- 바다 (항구 물결) --- */
+  {const wt=tkTex(256,256,(x,w,h)=>{x.fillStyle='#24688f';x.fillRect(0,0,w,h);for(let k=0;k<900;k++){const a=Math.random();x.fillStyle=a<.5?'rgba(120,190,225,.22)':'rgba(10,50,80,.25)';x.fillRect(Math.random()*w,Math.random()*h,6+Math.random()*16,1.5)}});
+    wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(160,160);const wm=new THREE.MeshBasicMaterial({map:wt,color:0xd8f0ff});
+    const g=new THREE.PlaneGeometry(5000,5000);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,wm);m.position.y=-.25;MG.add(m);MCS.wt=wt}
+  /* --- 철망 펜스 + 가드레일 광고 (터널 안은 없음) --- */
+  const fenceT=tkTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(80,86,94,.55)';x.lineWidth=1.3;for(let k=-64;k<128;k+=14){x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();x.beginPath();x.moveTo(k+64,0);x.lineTo(k,64);x.stroke()}
+    x.fillStyle='rgba(60,64,70,.95)';x.fillRect(0,0,4,h);x.fillRect(0,0,w,3)});fenceT.wrapS=fenceT.wrapT=THREE.RepeatWrapping;
+  const fM=new THREE.MeshBasicMaterial({map:fenceT,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  const ADS=[['MONACO','#c8102e','#ffffff'],['GRAND PRIX','#0b0b0f','#ffffff'],['MONTE CARLO','#ffffff','#b8860b'],['ARNGBECHU','#0a2a5a','#4de1ff'],['PRINCIPAUTÉ','#0b0b0f','#e0c070'],['RIVIERA','#0d5c46','#ffffff']];
+  const adT=tkTex(2048,64,(x,w,h)=>{const pw=w/ADS.length;ADS.forEach(([t,bg,fg],k)=>{x.fillStyle=bg;x.fillRect(k*pw,0,pw,h);x.fillStyle=fg;x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,k*pw+pw/2,h/2+2);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(k*pw,0,3,h)})});
+  adT.wrapS=THREE.RepeatWrapping;
+  const segs=[[0,I.t0-3],[I.t1+3,N]];
+  segs.forEach(([a,b])=>{[-1,1].forEach(sd=>wallStrip(sd*(WALL+.9),3.4,fM,2.4,a,b,1.1));
+    [THREE.FrontSide,THREE.BackSide].forEach(s=>{const m=new THREE.MeshBasicMaterial({map:adT,side:s});wallStrip(WALL+.75,1.1,m,s===THREE.FrontSide?-96:96,a,b,0);wallStrip(-WALL-.75,1.1,m,s===THREE.FrontSide?96:-96,a,b,0)})});
+  /* --- 터널: 벽·천장·조명 줄 + 위에 큰 호텔 --- */
+  {const tw=WALL+1.3,th=7.2,wallT=tkTex(128,64,(x,w,h)=>{x.fillStyle='#4a4846';x.fillRect(0,0,w,h);x.fillStyle='#e8e4da';x.fillRect(0,h-22,w,22);x.fillStyle='#2a2a2c';x.fillRect(0,h-24,w,3);for(let k=0;k<w;k+=32){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(k,0,2,h)}});
+    wallT.wrapS=THREE.RepeatWrapping;const twM=new THREE.MeshBasicMaterial({map:wallT,side:THREE.DoubleSide}),ceilM=tkM(0x26262a,{side:THREE.DoubleSide});
+    const a=I.t0,b=I.t1;wallStrip(tw,th,twM,8,a,b,0);wallStrip(-tw,th,twM,8,a,b,0);mzRibbon(a,b,-tw,tw,th,ceilM,8);
+    const lp=[],lampM=tkM(0xfff1c8,{fog:false});
+    for(let i=a;i<=b;i+=2)for(const o of[-2.2,2.2]){const q=P3(i,o,th-.12);tkAdd(new THREE.BoxGeometry(2.2,.12,.35),lampM,q[0],q[1],q[2],-TH[i]);if(i%4===0)lp.push(q[0],q[1]-.3,q[2])}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));MG.add(new THREE.Points(g,new THREE.PointsMaterial({size:3.2,map:glowTex(255,226,170),transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false})));
+    /* 입구·출구 위 건물 벽 + 터널 위 호텔 (육지 쪽은 크게, 바다 쪽은 테라스) */
+    const hT=tkTex(256,256,(x,w,h)=>{x.fillStyle='#e9e2d4';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c2=0;c2<8;c2++){x.fillStyle='#2b4a66';x.fillRect(c2*32+6,r*32+8,20,18);x.fillStyle='#fff';x.fillRect(c2*32+3,r*32+27,26,3)}});
+    hT.wrapS=hT.wrapT=THREE.RepeatWrapping;const hM=new THREE.MeshBasicMaterial({map:hT,side:THREE.DoubleSide}),roofM2=tkM(0xc9c3b6,{side:THREE.DoubleSide});
+    for(let i=a;i<b;i+=6){const j=Math.min(i+6,b),len=(j-i)*SP;
+      lvQuad(P3(i,tw,th),P3(j,tw,th),P3(j,tw+30,th),P3(i,tw+30,th),roofM2,1,1);
+      lvQuad(P3(i,tw+30,th-2),P3(j,tw+30,th-2),P3(j,tw+30,th+34),P3(i,tw+30,th+34),hM,len/32,36/32);
+      lvQuad(P3(i,tw+30,th+34),P3(j,tw+30,th+34),P3(j,tw+62,th+34),P3(i,tw+62,th+34),roofM2,1,1);
+      lvQuad(P3(i,-tw,th),P3(j,-tw,th),P3(j,-tw-9,th),P3(i,-tw-9,th),roofM2,1,1);
+      lvQuad(P3(i,-tw-9,-6),P3(j,-tw-9,-6),P3(j,-tw-9,th),P3(i,-tw-9,th),hM,len/32,(th+6)/32)}
+    [a,b].forEach((i,e)=>{const s=e?-1:1;lvQuad(P3(i,-tw-9,th),P3(i,tw+30,th),P3(i,tw+30,th+34),P3(i,-tw-9,th+3),hM,40/32,1)});
+    const sT=tkTex(512,64,(x,w,h)=>{x.fillStyle='#1a1d24';x.fillRect(0,0,w,h);x.fillStyle='#e8c070';x.font='800 34px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('GRAND HÔTEL · MONTE-CARLO',w/2,h/2+2)});
+    const q=P3(a,0,th+1.6),sg=new THREE.Mesh(new THREE.PlaneGeometry(14,1.8),new THREE.MeshBasicMaterial({map:sT,side:THREE.DoubleSide}));sg.position.set(q[0]-Math.cos(TH[a])*.4,q[1],q[2]-Math.sin(TH[a])*.4);sg.rotation.y=-TH[a]-Math.PI/2;MG.add(sg)}
+  /* --- 모나코 건물 (파스텔 벽·창문·발코니) --- */
+  const PAL=[['#efe3c8','#3d5a74','#5e8a5a'],['#f2cfb4','#38506a','#ffffff'],['#e7e3dc','#2c4258','#8aa0b4'],['#f4d9a0','#3a4f66','#d9e6ef'],['#e6b8a2','#33485e','#ffffff'],['#f7f2ea','#284a6e','#c9d6df']];
+  const bMats=PAL.map(([bg,win,sh],k)=>{const t=tkTex(128,128,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.06)';for(let r=0;r<h;r+=4)x.fillRect(0,r,w,1);
+      x.fillStyle='#cfc8bb';x.fillRect(0,0,w,6);
+      for(let r=0;r<4;r++)for(let c2=0;c2<4;c2++){const X=c2*32+8,Y=r*32+10;x.fillStyle=sh;x.fillRect(X-4,Y,4,16);x.fillRect(X+16,Y,4,16);x.fillStyle=win;x.fillRect(X,Y,16,16);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+2,Y+2,5,12)}
+      for(let r=0;r<4;r++){x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,r*32+28,w,2);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,r*32+30,w,2)}});
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;return new THREE.MeshBasicMaterial({map:t})});
+  const box=(x,y0,z,w,d,h,ry,mat)=>{const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;
+    for(let f=0;f<6;f++){const sx=f<2?d:w,top=f===2||f===3;for(let v=0;v<4;v++){const k=f*4+v;if(top)uv.setXY(k,.5,.985);else uv.setXY(k,uv.getX(k)*sx/12.8,uv.getY(k)*h/12.8)}}
+    tkAdd(g,mat,x,y0+h/2,z,ry)};
+  let nb=0;
+  const tryB=(x,z,ry,w,d,h,clear)=>{if(!far(x,z,WALL+2.5+Math.hypot(w,d)/2*(clear||1)))return false;if(mcSea(x,z))return false;
+    const c=Math.cos(-ry),s2=Math.sin(-ry),hs=[[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].map(([u,v])=>gH(x+c*u*w/2-s2*v*d/2,z+s2*u*w/2+c*v*d/2)),lo=Math.min(...hs),hi=Math.max(...hs);
+    if(hi-lo>14)return false;
+    for(const [u,v] of [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]){const px=x+c*u*w/2-s2*v*d/2,pz=z+s2*u*w/2+c*v*d/2;if(!far(px,pz,WALL+2.2)||mcSea(px,pz))return false}
+    box(x,lo-6,z,w,d,h+6+(hs[0]-lo),ry,bMats[(rnd()*bMats.length)|0]);nb++;return true};
+  /* 1줄: 길 바로 옆 (터널은 건너뜀) */
+  for(let i=0;i<N;i+=4){if(inTun(i))continue;for(const sd of[-1,1]){if(rnd()<.18)continue;const w=12+rnd()*16,d=10+rnd()*10,o=sd*(WALL+3.5+d/2+rnd()*4),q=tkAt(i,o);
+      const h=12+rnd()*rnd()*40;tryB(q[0],q[1],-TH[i],w,d,h,.7)}}
+  /* 2줄 이상: 언덕 위 빽빽한 도시 */
+  {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;TP.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});
+    for(let k=0;k<5200&&nb<900;k++){const x=x0-260+rnd()*(x1-x0+520),z=z0-300+rnd()*(z1-z0+520);const w=14+rnd()*20,d=12+rnd()*16,h=14+rnd()*rnd()*70;tryB(x,z,rnd()*.5+Math.round(rnd()*4)*Math.PI/2,w,d,h,1)}}
+  MCS.nb=nb;
+  /* --- 모나코 바위 위 궁전·옛 마을 --- */
+  {const [rx,rz]=MC_ROCK,pM=tkM(0xeadfc6),rM=tkM(0xb5553a);
+    for(let k=0;k<70;k++){const a=rnd()*6.28,r=rnd()*120,x=rx+Math.cos(a)*r,z=rz+Math.sin(a)*r,y=mcRock(x,z);if(y<10)continue;box(x,y-6,z,10+rnd()*14,9+rnd()*10,8+rnd()*12,rnd()*3,bMats[(rnd()*bMats.length)|0])}
+    const y=mcRock(rx,rz);tkAdd(new THREE.BoxGeometry(70,16,34),pM,rx,y+6,rz,.3);tkAdd(new THREE.BoxGeometry(10,24,10),pM,rx-30,y+10,rz-8,.3);tkAdd(new THREE.ConeGeometry(7.5,7,4),rM,rx-30,y+25,rz-8,.3+Math.PI/4)}
+  /* --- 카지노 광장 (T4 바깥): 보자르 건물·탑 2개·초록 돔 + 정원·야자수 --- */
+  {const i=mcI(965),sd=-1,c=P3(i,sd*(WALL+30),0),gy=gH(c[0],c[2]),ry=-TH[i];
+    const cT=tkTex(256,128,(x,w,h)=>{x.fillStyle='#e6d3a8';x.fillRect(0,0,w,h);for(let k=0;k<8;k++){x.fillStyle='#3a3020';x.beginPath();x.moveTo(k*32+8,h-10);x.lineTo(k*32+8,58);x.arc(k*32+16,58,8,Math.PI,0);x.lineTo(k*32+24,h-10);x.fill()}
+      x.fillStyle='#c9b27c';x.fillRect(0,0,w,14);x.fillRect(0,36,w,5);x.fillStyle='#8a7444';x.font='700 18px Georgia,serif';x.textAlign='center';x.fillText('CASINO',w/2,30)});
+    const cM=new THREE.MeshBasicMaterial({map:cT}),gM=tkM(0x5f9a86),tM=tkM(0xdcc89a);
+    const G=new THREE.Group();G.position.set(c[0],gy,c[2]);G.rotation.y=ry;MG.add(G);
+    const main=new THREE.Mesh(new THREE.BoxGeometry(26,20,62),[tM,tM,tM,tM,cM,cM]);main.position.y=10;G.add(main);
+    const front=new THREE.Mesh(new THREE.PlaneGeometry(62,20),cM);front.rotation.y=-Math.PI/2;front.position.set(-13.05,10,0);G.add(front);
+    [-24,24].forEach(z=>{const t=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),tM);t.position.set(-8,17,z);G.add(t);const r=new THREE.Mesh(new THREE.ConeGeometry(6.6,10,4),gM);r.position.set(-8,39,z);r.rotation.y=Math.PI/4;G.add(r)});
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(8,16,8,0,Math.PI*2,0,Math.PI/2),gM);dome.position.set(0,20,0);G.add(dome);
+    const lawn=new THREE.Mesh(new THREE.PlaneGeometry(30,40),tkM(0x4f8a3a,{side:THREE.DoubleSide}));lawn.rotation.x=-Math.PI/2;lawn.position.set(-30,.2,0);G.add(lawn);
+    const fo=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.6,20),tkM(0x6fb5d8));fo.position.set(-30,.4,0);G.add(fo)}
+  /* --- 야자수 --- */
+  const trunkM=tkM(0x8a6a44),leafM=new THREE.MeshBasicMaterial({color:0x3f7f36,side:THREE.DoubleSide});
+  const palm=(x,z)=>{const y=gH(x,z),h=8+rnd()*5;tkAdd(new THREE.CylinderGeometry(.22,.35,h,6),trunkM,x,y+h/2,z,0);
+    for(let k=0;k<7;k++){const g=new THREE.PlaneGeometry(4.2,.9);g.translate(2.1,0,0);g.rotateZ(-.45-rnd()*.3);tkAdd(g,leafM,x,y+h,z,k/7*6.28+rnd()*.3)}};
+  for(let i=0;i<N;i+=7){if(inTun(i))continue;for(const sd of[-1,1]){const q=tkAt(i,sd*(WALL+2.2));if(rnd()<.35&&far(q[0],q[1],WALL+1.8)&&!mcSea(q[0],q[1])&&gH(q[0],q[1])>-1)palm(q[0],q[1])}}
+  /* --- 항구 요트 (부두에 꼬리를 대고 줄지어) + 부두 --- */
+  {const hullM=tkM(0xf6f8fa),hull2=tkM(0x1d2b3c),deckM=tkM(0xc79a62),glassM=tkM(0x1f2f45),pontM=tkM(0xbdb6a6);
+    const yacht=(x,z,ry,L)=>{const W=L*.24,sh=new THREE.Shape();sh.moveTo(-L/2,-W/2);sh.lineTo(L*.22,-W/2);sh.quadraticCurveTo(L*.45,-W*.3,L/2,0);sh.quadraticCurveTo(L*.45,W*.3,L*.22,W/2);sh.lineTo(-L/2,W/2);sh.closePath();
+      const hg=new THREE.ExtrudeGeometry(sh,{depth:L*.07,bevelEnabled:false});hg.rotateX(-Math.PI/2);tkAdd(hg,rnd()<.25?hull2:hullM,x,-.6,z,ry);
+      const dg=new THREE.ShapeGeometry(sh);dg.rotateX(-Math.PI/2);tkAdd(dg,deckM,x,L*.07-.58,z,ry);
+      const fl=1+(L>28?1:0)+(L>45?1:0),cx=Math.cos(-ry),cz=Math.sin(-ry);
+      for(let f=0;f<fl;f++){const lw=L*(.5-f*.12),off=-L*.06-f*L*.03,y=L*.07-.6+f*2.6;tkAdd(new THREE.BoxGeometry(lw,2.6,W*(.72-f*.1)),hullM,x+cx*off,y+1.3,z+cz*off,ry);
+        tkAdd(new THREE.BoxGeometry(lw*.9,.9,W*(.74-f*.1)),glassM,x+cx*off,y+1.6,z+cz*off,ry)}};
+    let ny=0;
+    for(let i=I.s0+40;i<I.s1-10;i+=1){if(inTun(i+6))continue;for(let row=0;row<3;row++){if(rnd()<.55)continue;
+      const L=row===2?30+rnd()*35:14+rnd()*18,o=-(WALL+11+row*30+L/2+rnd()*6),q=tkAt(i,o);
+      if(!mcSea(q[0],q[1]))continue;const b2=tkAt(i,o-L/2-3),b1=tkAt(i,o+L/2+2);if(!mcSea(b2[0],b2[1])||!far(q[0],q[1],WALL+8+L/2))continue;
+      let ok=true;for(const p of MCS.yp||[])if(Math.hypot(p[0]-q[0],p[1]-q[1])<(p[2]+L)*.32){ok=false;break}if(!ok)continue;
+      (MCS.yp=MCS.yp||[]).push([q[0],q[1],L]);yacht(q[0],q[1],-TH[i]+Math.PI/2,L);ny++}}
+    for(let k=0;k<26;k++){const x=-700+rnd()*1400,z=200+rnd()*500;if(!mcSea(x,z)||!far(x,z,60))continue;yacht(x,z,rnd()*6.28,40+rnd()*40);ny++}
+    MCS.ny=ny;MCS.yp=null;
+    for(let i=I.s0+40;i<I.s1-10;i+=16){if(inTun(i+6))continue;const a=tkAt(i,-(WALL+9)),b=tkAt(i,-(WALL+80)),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!mcSea(m[0],m[1]))continue;
+      tkAdd(new THREE.BoxGeometry(70,.5,2.2),pontM,m[0],.2,m[1],-TH[i]+Math.PI/2)}}
+  /* --- 관중석 (사람 빽빽) --- */
+  const crowdT=tkTex(256,256,(x,w,h)=>{x.fillStyle='#3a3f48';x.fillRect(0,0,w,h);const pal=['#ffffff','#d8141f','#1d4ed8','#f2c230','#e8e8e8','#111111','#ff7a00','#2f9e44','#e9c9a9','#c0c4cc'];
+    for(let r=0;r<16;r++)for(let k=0;k<32;k++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(k*8+1,r*16+4,6,9);x.fillStyle='#e9c9a9';x.fillRect(k*8+2,r*16+1,4,3)}});
+  crowdT.wrapS=crowdT.wrapT=THREE.RepeatWrapping;
+  const crowdM=new THREE.MeshBasicMaterial({map:crowdT,side:THREE.DoubleSide}),standW=tkM(0x8e959e,{side:THREE.DoubleSide}),roofM=tkM(0xe4e7ea,{side:THREE.DoubleSide}),poleM=tkM(0xd0d4da);
+  const flagT=tkTex(64,48,(x,w,h)=>{x.fillStyle='#ce1126';x.fillRect(0,0,w,h/2);x.fillStyle='#fff';x.fillRect(0,h/2,w,h/2)}),flagM=new THREE.MeshBasicMaterial({map:flagT,side:THREE.DoubleSide});
+  const stand=(d0,d1,sd,o0,depth,hgt)=>{const i0=mcI(d0),i1=i0+Math.round((d1-d0)/3337*N);for(let i=i0;i<i1;i+=4){const j=Math.min(i+4,i1),len=(j-i)*SP;
+      const A=P3(i,sd*o0,2),B=P3(j,sd*o0,2),C=P3(j,sd*(o0+depth),hgt),D=P3(i,sd*(o0+depth),hgt);
+      lvQuad(A,B,C,D,crowdM,len/14,Math.hypot(depth,hgt)/8);lvQuad(P3(i,sd*o0,-6),P3(j,sd*o0,-6),B,A,standW,1,1);lvQuad(D,C,P3(j,sd*(o0+depth),-6),P3(i,sd*(o0+depth),-6),standW,1,1);
+      const r=hgt+5;lvQuad(P3(i,sd*(o0-1),r),P3(j,sd*(o0-1),r),P3(j,sd*(o0+depth+1),r+2),P3(i,sd*(o0+depth+1),r+2),roofM,1,1);
+      if(((i-i0)/4|0)%4===1){const f=P3(i,sd*(o0+depth+.5),r+2);tkAdd(new THREE.CylinderGeometry(.05,.05,3,4),poleM,f[0],f[1]+1.5,f[2],0);const fg=new THREE.PlaneGeometry(1.8,1.2);fg.translate(.9,0,0);tkAdd(fg,flagM,f[0],f[1]+2.4,f[2],-TH[i])}}};
+  stand(3180,3337,1,WALL+3,16,13);stand(0,120,1,WALL+3,16,13);   /* 출발 직선 */
+  stand(200,300,-1,WALL+3,14,12);     /* 생트 드보트 바깥 */
+  stand(2560,2760,-1,WALL+3,18,14);   /* 수영장 옆 항구 쪽 */
+  stand(2440,2520,1,WALL+3,12,10);    /* 타바크 */
+  stand(2940,3040,-1,WALL+3,14,12);   /* 라스카스 */
+  stand(2200,2330,-1,WALL+3,12,10);   /* 시케인 뒤 항구 */
+  /* --- 피트 건물 (출발 직선 왼쪽) --- */
+  {const garT=tkTex(512,128,(x,w,h)=>{x.fillStyle='#e9ebee';x.fillRect(0,0,w,h);for(let k=0;k<4;k++){x.fillStyle='#20242c';x.fillRect(10+k*128,40,108,h-40);x.fillStyle=['#c8101e','#0a6cff','#ff8a00','#14b37d'][k];x.fillRect(10+k*128,40,108,8)}
+      x.fillStyle='#1b1e24';x.font='800 22px system-ui,sans-serif';x.fillText('PIT LANE · MONACO',14,26)});garT.wrapS=THREE.RepeatWrapping;
+    const garM=new THREE.MeshBasicMaterial({map:garT,side:THREE.DoubleSide}),a=mcI(3170),b=N+mcI(90),o=-(WALL+9);
+    for(let i=a;i<b;i+=5){const j=Math.min(i+5,b),len=(j-i)*SP;lvQuad(P3(i,o,-1),P3(j,o,-1),P3(j,o,8),P3(i,o,8),garM,len/24,1);lvQuad(P3(i,o,8),P3(j,o,8),P3(j,o-14,8),P3(i,o-14,8),roofM,1,1)}}
+  /* --- 수영장 (항구 옆) --- */
+  {const i=mcI(2700),q=P3(i,WALL+16,0),y=gH(q[0],q[2]);const g=new THREE.PlaneGeometry(26,12);g.rotateX(-Math.PI/2);
+    const pt=tkTex(128,64,(x,w,h)=>{x.fillStyle='#3fb6e0';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.6)';for(let k=1;k<6;k++){x.beginPath();x.moveTo(0,k*h/6);x.lineTo(w,k*h/6);x.stroke()}});
+    tkAdd(g,new THREE.MeshBasicMaterial({map:pt}),q[0],y+.15,q[2],-TH[i]);tkAdd(new THREE.BoxGeometry(30,.4,16),tkM(0xf2efe8),q[0],y-.05,q[2],-TH[i])}
+  /* --- 모나코 국기 (출발 직선) --- */
+  for(let d=3200;d<3337+200;d+=35){const i=mcI(d%3337),b=P3(i,WALL+2,0);tkAdd(new THREE.CylinderGeometry(.08,.1,8,5),poleM,b[0],b[1]+4,b[2],0);const fg=new THREE.PlaneGeometry(2.4,1.6);fg.translate(1.2,0,0);tkAdd(fg,flagM,b[0],b[1]+7.2,b[2],-TH[i])}
+  F1C.zs=lvCorners();lvCornerViz();
+  tkFlush();
+}
+/* 매 프레임: 코너 챌린지 + 터널 안은 어둡게 + 물결 */
+function monacoFrame(dt){f1cTick(dt);MCS.t+=dt;if(MCS.wt){MCS.wt.offset.x=MCS.t*.004;MCS.wt.offset.y=MCS.t*.0025}
+  const I=MCS.i;if(!I||!S.fog)return;const inT=ci>=I.t0&&ci<=I.t1,depth=inT?Math.min(1,(ci-I.t0)/12,(I.t1-ci)/8+.15):0;
+  MCS.tun+=(depth-MCS.tun)*Math.min(1,dt*4);const k=MCS.tun,D=MAPS.monaco;
+  S.fog.color.setHex(D.fog[0]).lerp(new THREE.Color(0x1a1812),k*.85);S.fog.near=D.fog[1]*(1-k)+20*k;S.fog.far=D.fog[2]*(1-k)+260*k}
+/* === Monaco 끝 === */
+SKIES.monaco='DATAURI';
 
 
 /* ================= Pyongyang 맵 =================
@@ -3960,7 +4141,7 @@ function setMap(id){
   strip(HALF,HALF+1.4,.02,(i,s)=>[TS[i]/4,s],kerbM);
   strip(-HALF-1.4,-HALF,.02,(i,s)=>[TS[i]/4,s],kerbM);}
   const dashT=mkTex(8,64,(x)=>{x.fillStyle='#fff';x.fillRect(0,0,8,26)});
-  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw&&!D.lv&&!D.mz){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
+  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw&&!D.lv&&!D.mz&&!D.mc){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
   /* 바리케이드 */
   if(BR)buildBridge();
   if(D.rail){
@@ -3979,7 +4160,7 @@ function setMap(id){
   if(D.lamps)buildLamps(D.lamps);
   if(D.tokyo)buildTokyo();
   if(D.ny)buildNY();
-  F1C.zs=[];if(D.lv)buildVegas();if(D.mz)buildMonza();
+  F1C.zs=[];if(D.lv)buildVegas();if(D.mz)buildMonza();if(D.mc)buildMonaco();
   if(D.py)buildPyongyang();
   if(D.kw)buildKW();
   if(D.touge)buildTouge();
@@ -4769,7 +4950,7 @@ function loop(now){
   lcTick(dt);if(MODE==='duel'){duelFrame(dt,now)}else if(MODE==='lap'||MODE==='bike')ghostFrame(dt,now);else ghostOff();
   if(MODE==='practice'&&started)pracFrame(dt);
   selfFrame(dt);
-  if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='monza')monzaFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
+  if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='monza')monzaFrame(dt);else if(MAPID==='monaco')monacoFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
   camY+=((AIR?cy:(TY[ci]||0))-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):(TSL[ci]||0))-camP)*Math.min(1,dt*3);
@@ -4784,7 +4965,7 @@ function loop(now){
   const fov=62+20*nitroK+7*SPD.k-4*clamp(DMG.jp,0,1.5);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
   drawFx(dt);
   sky.position.set(cam.position.x,cam.position.y+SKY_Y-1.15,cam.position.z);if(WATERT)WATERT.offset.x+=dt*.012;
-  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
+  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&MAPID!=='monaco'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
   drawMap();
   {const C=CARS[CARID],deg=steer*(C.wdeg||130);wheelEl.style.transform='translate(-50%,-50%) rotate('+deg.toFixed(1)+'deg)';if(C.arm)armFrame(C.arm,deg);if(F1TY.on)tyreFrame(dt)}
   if(started)R.render(S,cam);
@@ -5036,7 +5217,7 @@ const HDR={apikey:KEY,'Content-Type':'application/json'};
 /* RICH: scores 표에 map / mode / stage 열이 있으면 true, 없으면 false (처음엔 모름) */
 var RICH=null;
 var MODE='lap',HOLD=false,DEAD=false,PLAYER='';
-const MAPLABEL={vegas:'Las Vegas (F1)',monza:'Monza (F1)',seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
+const MAPLABEL={vegas:'Las Vegas (F1)',monza:'Monza (F1)',monaco:'Monaco (F1)',seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
 const HARD_STAGES=['xmas','seoul','mountain','ship','alps','canyon']; /* 쉬운 순서. 새 맵은 이 배열 뒤에 이름만 추가하면 다음 스테이지가 돼요 */
 /* 스테이지마다 허용 충돌 횟수가 줄어들어요: 1스테이지 10번 → 2스테이지 9번 → 3스테이지 8번 …
    (맵이 6개가 되면 10·9·8·7·6·5번). 시작 횟수는 HARD_FIRST, 최소는 HARD_MIN. 충돌 횟수는 스테이지마다 새로 세요. */
@@ -5051,7 +5232,7 @@ function boardUrl(){
   return SB+'?select=name,lap_ms'+dsel()+'&mode=eq.lap&map=eq.'+LBMAP+'&order=lap_ms.asc&limit=200';
 }
 /* 개인 랩타임 순위표는 맵마다 따로. 위쪽 탭으로 다른 맵 순위도 볼 수 있어요 (m을 안 주면 지금 맵) */
-const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar','vegas','monza'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
+const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar','vegas','monza','monaco'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
 let LBMAP='seoul';
 function lbTabs(){
   const row=$('lbTabs');if(!row.children.length)LB_MAPS.forEach(id=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.map=id;b.textContent=MAPLABEL[id];b.onclick=()=>loadBoard(id);row.append(b)});
@@ -5696,7 +5877,7 @@ function m3dPrep(id,scene){
 /* 조명: 모델(빛을 받는 재질)에만 영향. 맵마다 밝기, 하늘 사진으로 반사 */
 const m3dHemi=new THREE.HemisphereLight(0xdfe8ff,0x2a2630,1),m3dSun=new THREE.DirectionalLight(0xffffff,1);
 m3dSun.position.set(.6,1,.35);S.add(m3dHemi);S.add(m3dSun);
-const M3L={vegas:[1,.85],monza:[1.15,1.1],seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
+const M3L={vegas:[1,.85],monza:[1.15,1.1],monaco:[1.15,1.1],seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
 let m3dPM=null;const m3dEnv={};
 function m3dEnvFor(id){
   if(m3dEnv[id]!==undefined)return m3dEnv[id];
