@@ -525,7 +525,7 @@ body.ghrace[data-mode=lap] #ghBtn,body.ghrace[data-mode=bike] #ghBtn{display:blo
 @keyframes mcuGlow{50%{box-shadow:0 0 28px #00e5ff80,0 0 6px #ff2fb460 inset}}
 #tune{position:fixed;inset:0;z-index:70;background:#07080c;color:#e8edf5;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;touch-action:none}
 #tune[hidden]{display:none}
-#tune .tu3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#tune .tu3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#tune.paint .tu3d{cursor:crosshair}
 #tune .tu3d:active{cursor:grabbing}
 #tune .tutop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(#05060acc,#05060a00);pointer-events:none}
 #tune .tutop>*{pointer-events:auto}
@@ -5794,7 +5794,7 @@ function custClean(o){
   const p=cleanName(String(o.plate||'')).toUpperCase().slice(0,8);c.plate=BAD_NAME.test(p)?'':p;
   return c;
 }
-function custGet(id){return custClean(CUST[id])}
+function custGet(id){const c=custClean(CUST[id]);c.lv=lvHas(id);return c}   /* lv: 직접 칠한 페인트가 있음 (내 차에만, 1vs1로는 안 보냄) */
 function custSave(){CUSTV++;try{localStorage.setItem('drift-cust',JSON.stringify(CUST))}catch(e){}}
 function custSet(id,k,v){const c=custGet(id);c[k]=v;CUST[id]=custClean(c);custSave()}
 /* 1vs1로 보낼 때: 기본값은 빼고 짧게 */
@@ -5827,7 +5827,7 @@ function cuPlateTex(txt){
    root: 모델 holder(복제본), id: 차, cu: 커스텀(null이면 원래대로) */
 const CU_OBJ=new WeakMap(),CU_MAP0={},TINT_C=new THREE.Color(0x05070a);   /* CU_OBJ: 모델마다 붙인 네온·번호판 (userData는 복제 때 JSON으로 복사돼서 물체를 못 넣음), CU_MAP0: 원래 그림 */
 function custApply(root,id,cu){
-  const cfg=M3D[id];if(!cfg||cfg.bike)return;cu=cu?custClean(cu):custClean(null);
+  const cfg=M3D[id];if(!cfg||cfg.bike)return;const lv=!!(cu&&cu.lv)&&lvHas(id);cu=cu?custClean(cu):custClean(null);if(lv)lvBake(root,id);
   let U=CU_OBJ.get(root);if(!U){U={};CU_OBJ.set(root,U);const rm=[];root.traverse(o=>{if(o.userData.cuX)rm.push(o)});rm.forEach(o=>o.parent.remove(o))}   /* 복제본에 딸려 온 네온·번호판은 지우고 새로 */
   root.traverse(o=>{if(!o.isMesh||o.userData.cuX)return;
     let p=o,wheel=false;while(p&&p!==root){if(/^WHEEL_[FR][LR]$/.test(p.name)){wheel=true;break}p=p.parent}
@@ -5836,6 +5836,7 @@ function custApply(root,id,cu){
       m.color.setHex(u.c);m.metalness=u.m;m.roughness=u.r;m.envMapIntensity=u.e;m.map=map0;
       if(!gh){m.opacity=u.op;m.transparent=u.tr}
       const paint=cfg.paint&&cfg.paint.test(nm);
+      if(paint)lvMat(m,lv?lvGet(id).tex:null);
       if(paint){
         if(cu.body!=null){m.color.setHex(cu.body);if(cfg.paintMap)m.map=null}   /* 720S: 차체 색이 그림 안에 있어서 그림을 빼고 칠해요 */
         if(cu.fin==='matte'){m.metalness=.05;m.roughness=.78;m.envMapIntensity=.3}
@@ -5867,17 +5868,112 @@ function custApply(root,id,cu){
 /* 매 프레임 부름: 값이 바뀌었을 때만 다시 칠함 */
 function custSync(root,id,cu,key){if(root.userData.ck===key)return;root.userData.ck=key;custApply(root,id,cu)}
 function custSelf(root,id){custSync(root,id,custGet(id),'s'+id+':'+CUSTV)}
+/* ================= 커스텀 페인트 (튜닝샵 🖌️ 탭: 3D 차에 직접 칠하기) =================
+   차 모델의 그림 좌표(UV)를 쓰지 않고, 차를 옆(왼·오)·위·앞·뒤 5방향에서 비추듯 칠해요.
+   · 그림: 차마다 1024×1024 캔버스 한 장(LVC[id]). 칸(가로 x0,세로 y0,폭,높이 비율): 왼옆 L·오른옆 R(가로=차 길이, 세로=높이), 위 T(가로=길이, 세로=폭), 앞 F·뒤 B(가로=폭, 세로=높이)
+   · 차체 재질(M3D.paint) 그물마다 차 좌표(0~1) cpos·면 방향 cnor 속성을 한 번 구워 두고(lvBake), 셰이더(lvMat)가 방향 무게로 섞어 칠함
+   · 저장 localStorage drift-paint:<id> (png), 내 차에만 보임(custGet의 lv 표시 → 1vs1 상대·고스트엔 안 보임) */
+const LV_SZN=v=>v<2.5?'아주 가늘게':v<4.5?'가늘게':v<7?'보통':v<9.5?'굵게':'아주 굵게';
+const LV_SZ=1024,LV_RECT={L:[0,0,1,.25],R:[0,.25,1,.25],T:[0,.5,1,.3],F:[0,.8,.5,.2],B:[.5,.8,.5,.2]};
+const LVC={},LV_HOOK=new WeakMap(),LV_KEYS=new Set();
+try{CU_IDS.forEach(id=>{if(localStorage.getItem('drift-paint:'+id))LV_KEYS.add(id)})}catch(e){}
+function lvHas(id){const L=LVC[id];return L?L.has:LV_KEYS.has(id)}
+function lvGet(id){
+  if(LVC[id])return LVC[id];
+  const cv=document.createElement('canvas');cv.width=cv.height=LV_SZ;const x=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv);tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;tex.anisotropy=4;
+  const L=LVC[id]={cv,x,tex,has:LV_KEYS.has(id),box:null,und:[]};
+  if(L.has){try{const u=localStorage.getItem('drift-paint:'+id),im=new Image();im.onload=()=>{x.drawImage(im,0,0);tex.needsUpdate=true};im.src=u}catch(e){}}
+  return L;
+}
+/* 차체 그물에 차 좌표(0~1)·면 방향을 구워 둠 (복제본끼리 그물 모양을 같이 써서 차마다 한 번) */
+function lvBake(root,id){
+  const L=lvGet(id),cfg=M3D[id],body=root.children[0];if(!body||!cfg||!cfg.paint)return;
+  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(body.matrixWorld).invert(),ms=[];
+  body.traverse(o=>{if(!o.isMesh||o.userData.cuX)return;let p=o;while(p&&p!==body){if(/^WHEEL_/.test(p.name))return;p=p.parent}
+    if([].concat(o.material).some(m=>cfg.paint.test(m.name)))ms.push(o)});
+  const rel=o=>new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=new THREE.Vector3();
+  if(!L.box){const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    ms.forEach(o=>{const R=rel(o),P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(R);[v.x,v.y,v.z].forEach((a,k)=>{if(a<mn[k])mn[k]=a;if(a>mx[k])mx[k]=a})}});
+    if(mx[0]<mn[0])return;const ex=mx.map((a,k)=>Math.max(1e-3,a-mn[k])),la=ex[0]>ex[2]?0:2,wa=2-la;
+    L.box={mn,ex,ax:[wa,1,la]};L.ext=[ex[wa],ex[1],ex[la]]}
+  const {mn,ex,ax}=L.box;
+  ms.forEach(o=>{const g=o.geometry;if(g.attributes.cpos)return;const R=rel(o),N=new THREE.Matrix3().getNormalMatrix(R),P=g.attributes.position,NA=g.attributes.normal;
+    const cp=new Float32Array(P.count*3),cn=new Float32Array(P.count*3),n=new THREE.Vector3();
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(R);const a=[v.x,v.y,v.z];
+      if(NA){n.fromBufferAttribute(NA,i).applyMatrix3(N).normalize()}else n.set(0,1,0);const b=[n.x,n.y,n.z];
+      for(let k=0;k<3;k++){cp[i*3+k]=(a[ax[k]]-mn[ax[k]])/ex[ax[k]];cn[i*3+k]=b[ax[k]]}}
+    g.setAttribute('cpos',new THREE.BufferAttribute(cp,3));g.setAttribute('cnor',new THREE.BufferAttribute(cn,3))});
+}
+const LV_FRAG=`{vec3 lvN=normalize(vCn);vec3 lvW=pow(abs(lvN),vec3(4.));lvW/=max(lvW.x+lvW.y+lvW.z,1e-4);vec3 lvP=clamp(vCp,0.,1.);
+ vec4 lvS=lvN.x<0.?texture2D(uLv,vec2(lvP.z,(1.-lvP.y)*.25)):texture2D(uLv,vec2(lvP.z,.25+(1.-lvP.y)*.25));
+ vec4 lvT=lvN.y>0.?texture2D(uLv,vec2(lvP.z,.5+lvP.x*.3)):vec4(0.);
+ vec4 lvF=lvN.z>0.?texture2D(uLv,vec2(lvP.x*.5,.8+(1.-lvP.y)*.2)):texture2D(uLv,vec2(.5+lvP.x*.5,.8+(1.-lvP.y)*.2));
+ float lvA=lvS.a*lvW.x+lvT.a*lvW.y+lvF.a*lvW.z;
+ if(lvA>.002){vec3 lvC=(lvS.rgb*lvS.a*lvW.x+lvT.rgb*lvT.a*lvW.y+lvF.rgb*lvF.a*lvW.z)/lvA;diffuseColor.rgb=mix(diffuseColor.rgb,lvC,clamp(lvA,0.,1.));}}`;
+/* 재질에 페인트 셰이더 붙이기/떼기 (tex가 null이면 뗌) */
+function lvMat(m,tex){
+  const cur=LV_HOOK.get(m);if(cur===tex&&cur!==undefined)return;
+  if(!tex){if(cur||(m.onBeforeCompile&&m.onBeforeCompile._lv)){m.onBeforeCompile=function(){};m.customProgramCacheKey=function(){return ''};m.needsUpdate=true}LV_HOOK.set(m,null);return}
+  LV_HOOK.set(m,tex);
+  const hk=sh=>{sh.uniforms.uLv={value:tex};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 cpos;\nattribute vec3 cnor;\nvarying vec3 vCp;\nvarying vec3 vCn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCp=cpos;vCn=cnor;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uLv;\nvarying vec3 vCp;\nvarying vec3 vCn;').replace('#include <map_fragment>','#include <map_fragment>\n'+LV_FRAG)};
+  hk._lv=true;m.onBeforeCompile=hk;m.customProgramCacheKey=function(){return 'lvpaint'};m.needsUpdate=true;
+}
+/* 칠하기: 차 좌표 p(0~1, [폭,높이,길이]), 면 방향 n, 반지름 r(차 길이 비율) */
+function lvStamp(L,p,n,r,col,erase){
+  const x=L.x,[ew,eh,el]=L.ext,rr=r*el,w=n.map(a=>Math.pow(Math.abs(a),4)),s=w[0]+w[1]+w[2]||1;
+  x.save();x.globalCompositeOperation=erase?'destination-out':'source-over';x.fillStyle=erase?'#000':hexCss(col);
+  const dot=(R,u,v,su,sv)=>{const [x0,y0,rw,rh]=R;x.save();x.beginPath();x.rect(x0*LV_SZ,y0*LV_SZ,rw*LV_SZ,rh*LV_SZ);x.clip();
+    x.beginPath();x.ellipse((x0+u*rw)*LV_SZ,(y0+v*rh)*LV_SZ,Math.max(1,rr/su*rw*LV_SZ),Math.max(1,rr/sv*rh*LV_SZ),0,0,Math.PI*2);x.fill();x.restore()};
+  if(w[0]/s>.12)dot(n[0]<0?LV_RECT.L:LV_RECT.R,p[2],1-p[1],el,eh);
+  if(n[1]>0&&w[1]/s>.12)dot(LV_RECT.T,p[2],p[0],el,ew);
+  if(w[2]/s>.12)dot(n[2]>0?LV_RECT.F:LV_RECT.B,p[0],1-p[1],ew,eh);
+  x.restore();L.tex.needsUpdate=true;
+}
+function lvSetHas(id,on){const L=lvGet(id);if(L.has===on)return;L.has=on;if(on)LV_KEYS.add(id);else LV_KEYS.delete(id);CUSTV++}
+let LV_SAVE_T=0;
+function lvSave(id){clearTimeout(LV_SAVE_T);LV_SAVE_T=setTimeout(()=>{const L=LVC[id];if(!L)return;
+  try{if(!L.has)localStorage.removeItem('drift-paint:'+id);else localStorage.setItem('drift-paint:'+id,L.cv.toDataURL('image/png'))}catch(e){toast('⚠️ 저장 공간이 부족해서 페인트를 저장하지 못했어요')}},400)}
+function lvUndoPush(L){try{L.und.push(L.x.getImageData(0,0,LV_SZ,LV_SZ));if(L.und.length>6)L.und.shift()}catch(e){}}
+function lvUndo(id){const L=lvGet(id),u=L.und.pop();if(!u)return toast('되돌릴 게 없어요');L.x.putImageData(u,0,0);L.tex.needsUpdate=true;lvSetHas(id,lvAny(L));lvSave(id)}
+function lvClear(id){const L=lvGet(id);if(!L.has)return;lvUndoPush(L);L.x.clearRect(0,0,LV_SZ,LV_SZ);L.tex.needsUpdate=true;lvSetHas(id,false);lvSave(id)}
+function lvAny(L){const d=L.x.getImageData(0,0,LV_SZ,LV_SZ).data;for(let i=3;i<d.length;i+=16)if(d[i])return true;return false}
+/* 튜닝샵에서 화면 점(clientX,Y) → 차에 칠하기 */
+const LVRC=new THREE.Raycaster();
+function lvHit(e){
+  const M=TUN.cur,cv=TUN.R.domElement,id=TUN.id,cfg=M3D[id];if(!M||!cfg||!cfg.paint)return null;
+  const b=cv.getBoundingClientRect();LVRC.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},TUN.cam);
+  const hs=LVRC.intersectObject(M.h,true).filter(h=>h.object.isMesh&&h.object.visible&&!h.object.userData.cuX&&h.face);
+  const h=hs[0];if(!h)return null;
+  const mats=[].concat(h.object.material),mt=Array.isArray(h.object.material)?mats[h.face.materialIndex]:mats[0];if(!mt||!cfg.paint.test(mt.name))return null;
+  const L=lvGet(id);if(!L.box)lvBake(M.h,id);if(!L.box)return null;
+  const body=M.h.children[0],inv=new THREE.Matrix4().copy(body.matrixWorld).invert(),R=new THREE.Matrix4().multiplyMatrices(inv,h.object.matrixWorld);
+  const v=h.point.clone().applyMatrix4(inv),n=h.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(R)).normalize();
+  const {mn,ex,ax}=L.box,a=[v.x,v.y,v.z],bn=[n.x,n.y,n.z];
+  return {p:ax.map(k=>(a[k]-mn[k])/ex[k]),n:ax.map(k=>bn[k]),raw:v};
+}
+function lvStroke(e,first){
+  const id=TUN.id,L=lvGet(id),H=lvHit(e),S=TUN.paint;if(!H){S.last=null;return}
+  const r=TUN.ps/100,er=TUN.pm==='erase';
+  if(first||!S.started){lvUndoPush(L);S.started=true}
+  const pts=[H];if(S.last){const d=S.last.raw.distanceTo(H.raw),step=r*L.ext[2]*.35,k=Math.min(30,Math.floor(d/Math.max(step,1e-4)));
+    for(let i=1;i<k;i++){const t=i/k;pts.unshift({p:S.last.p.map((a,j)=>a+(H.p[j]-a)*t),n:t<.5?S.last.n:H.n})}}
+  pts.forEach(q=>lvStamp(L,q.p,q.n,r,TUN.pc,er));S.last=H;
+  if(!er&&!L.has)lvSetHas(id,true);S.dirty=true;
+}
 
 /* ================= 튜닝샵 화면 ================= */
-const TU_R=20,TU_UP=4.2,TUN={R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
-const TU_TABS=[['body','🎨','차체 색'],['wheel','🛞','휠'],['neon','🌈','네온'],['nitro','🔥','니트로'],['plate','🏷️','번호판'],['tint','🪟','틴팅'],['smoke','💨','연기']];
+const TU_R=20,TU_UP=4.2,TUN={pm:'paint',pc:0xc8101e,ps:5,paint:null,R:null,S:null,cam:null,on:false,id:null,mods:{},cur:null,yaw:.9,vy:0,pit:.2,dist:1,tab:'body',drag:null,idle:9,t:0,fit:{},sm:[],smI:0,smA:0,cy:.55};
+const TU_TABS=[['body','🎨','차체 색'],['wheel','🛞','휠'],['neon','🌈','네온'],['nitro','🔥','니트로'],['plate','🏷️','번호판'],['tint','🪟','틴팅'],['smoke','💨','연기'],['paint','🖌️','페인트']];
 const TU_BODY=[['미드나잇 블랙',0x0b0c10],['펄 화이트',0xf2f2f0],['실버',0xb8bcc2],['건메탈',0x4a4f57],['레이싱 레드',0xc8101e],['캔디 오렌지',0xff6a00],['선플라워 옐로',0xf5c400],['라임 그린',0x6fd11c],['브리티시 그린',0x0f4d2c],['베이사이드 블루',0x1e46be],['스카이 블루',0x3fa8f0],['미드나잇 퍼플',0x4b1d8f],['핫 핑크',0xff3d9a]];
 const TU_WHEEL=[['블랙',0x141414],['실버',0xc9ccd1],['건메탈',0x50555c],['골드',0xd4a017],['브론즈',0x8c5a2b],['레드',0xd0101c],['블루',0x1d5fd6],['화이트',0xf4f4f4],['네온 그린',0x5cff2e]];
 const TU_NEON=[['시안',0x00e5ff],['블루',0x2a5bff],['퍼플',0xa040ff],['핑크',0xff2fb4],['레드',0xff2a2a],['오렌지',0xff8a00],['그린',0x2aff5a],['화이트',0xffffff]];
 const TU_NITRO=[['보라',0xb050ff],['초록',0x40ff70],['빨강',0xff3030],['주황',0xff8c1a],['분홍',0xff4fc0],['하양',0xeef6ff]];
 const TU_SMOKE=[['검정',0x2a2a2e],['빨강',0xff4848],['파랑',0x4a86ff],['보라',0xb466ff],['초록',0x50e070],['분홍',0xff70c8],['노랑',0xffe050]];
 /* 탭마다 카메라: [높이 각도, 거리 배수, 보는 방향(null이면 자유)] */
-const TU_CAM={body:[.2,1,null],wheel:[.08,.62,1.25],neon:[.05,.95,null],nitro:[.12,.8,3.14],plate:[.1,.62,3.14],tint:[.16,.78,1.9],smoke:[.16,1.05,2.7]};
+const TU_CAM={body:[.2,1,null],wheel:[.08,.62,1.25],neon:[.05,.95,null],nitro:[.12,.8,3.14],plate:[.1,.62,3.14],tint:[.16,.78,1.9],smoke:[.16,1.05,2.7],paint:[.32,.82,null]};
 
 function tuTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 /* 벽: 어두운 철판 + 네온 간판 + 타이어 선반 + 공구판 + 빨간 공구함 */
@@ -5916,10 +6012,10 @@ function tuInit(){
   TUN.fl=[0,1].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cuFlameTex(null),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));s.visible=false;S2.add(s);return s});
   for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0}));s.visible=false;s.userData={t:9};S2.add(s);TUN.sm.push(s)}
   /* 끌어서 돌리기 */
-  cv.addEventListener('pointerdown',e=>{TUN.drag={x:e.clientX,y:e.clientY,t:performance.now()};TUN.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-  cv.addEventListener('pointermove',e=>{const d=TUN.drag;if(!d)return;const now=performance.now(),dx=(e.clientX-d.x)/Math.max(200,cv.clientWidth)*6;TUN.yaw-=dx;TUN.vy=-dx/Math.max(.008,(now-d.t)/1000);
+  cv.addEventListener('pointerdown',e=>{if(TUN.tab==='paint'&&TUN.pm!=='rot'){TUN.paint={last:null,started:false};lvStroke(e,true);TUN.idle=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}return}TUN.drag={x:e.clientX,y:e.clientY,t:performance.now()};TUN.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+  cv.addEventListener('pointermove',e=>{if(TUN.paint){lvStroke(e);return}const d=TUN.drag;if(!d)return;const now=performance.now(),dx=(e.clientX-d.x)/Math.max(200,cv.clientWidth)*6;TUN.yaw-=dx;TUN.vy=-dx/Math.max(.008,(now-d.t)/1000);
     TUN.pit=clamp(TUN.pit+(e.clientY-d.y)/Math.max(200,cv.clientHeight)*1.6,.02,.7);d.x=e.clientX;d.y=e.clientY;d.t=now;TUN.idle=0;TUN.free=true});
-  const up=()=>{if(TUN.drag){TUN.drag=null;TUN.vy=clamp(TUN.vy,-8,8)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const up=()=>{if(TUN.paint){const S=TUN.paint;TUN.paint=null;if(S.dirty){if(TUN.pm==='erase')lvSetHas(TUN.id,lvAny(lvGet(TUN.id)));lvSave(TUN.id)}}if(TUN.drag){TUN.drag=null;TUN.vy=clamp(TUN.vy,-8,8)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();TUN.dist=clamp(TUN.dist*(e.deltaY>0?1.08:.93),.55,1.3)},{passive:false});
   return true;
 }
@@ -5947,6 +6043,7 @@ function tuTab(t){TUN.tab=t;TUN.free=false;tuUI()}
 /* 오른쪽 칸: 탭 + 고르기 */
 function tuUI(){
   const id=TUN.id,c=custGet(id);
+  $('tune').classList.toggle('paint',TUN.tab==='paint'&&TUN.pm!=='rot');
   $('tuCars').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.car===id));
   $('tuName').textContent=CARS[id].name;
   $('tuTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===TUN.tab));
@@ -5964,6 +6061,18 @@ function tuUI(){
   }else if(T==='wheel')P.append(h('p','tl','휠 색'),sw(TU_WHEEL,'wheel',c.wheel,'원래 휠',''));
   else if(T==='neon')P.append(h('p','tl','언더글로우 네온 (차 밑 바닥 빛)'),sw(TU_NEON,'neon',c.neon,'없음','#2a2f3a'),h('p','tn','밤 맵에서 특히 잘 보여요'));
   else if(T==='nitro')P.append(h('p','tl','니트로 불꽃 색'),sw(TU_NITRO,'nitro',c.nitro,'기본(파랑)','#5a96ff'),h('p','tn','1인칭에선 니트로를 켤 때 화면 빛 색도 바뀌어요'));
+  else if(T==='paint'){
+    const md=h('div','tseg');[['paint','🖌️ 칠하기'],['erase','🧽 지우개'],['rot','✋ 돌리기']].forEach(([k,n])=>{const b=h('button',TUN.pm===k?'on':'',n);b.type='button';b.onclick=()=>{TUN.pm=k;tuUI()};md.append(b)});
+    P.append(h('p','tl','도구'),md);
+    const cols=[['흰색',0xffffff],['검정',0x0b0c10]].concat(TU_BODY.filter(([,v])=>v!==0x0b0c10&&v!==0xf2f2f0));
+    const g=h('div','tsw');cols.forEach(([n,v])=>{const b=h('button',TUN.pc===v?'on':'');b.type='button';b.title=n;const i=h('i');i.style.background=hexCss(v);b.append(i,h('span','',n));b.onclick=()=>{TUN.pc=v;if(TUN.pm==='erase')TUN.pm='paint';uiSnd('tick');tuUI()};g.append(b)});
+    P.append(h('p','tl','붓 색'),g);
+    const pk=h('label','tpick');pk.append(h('span','','🎨 직접 고르기'));const inp=document.createElement('input');inp.type='color';inp.value=hexCss(TUN.pc);inp.oninput=()=>{TUN.pc=parseInt(inp.value.slice(1),16);if(TUN.pm==='erase')TUN.pm='paint'};inp.onchange=()=>tuUI();pk.append(inp);P.append(pk);
+    P.append(h('p','tl','붓 크기'));const r=document.createElement('input');r.type='range';r.min=1;r.max=12;r.step=.5;r.value=TUN.ps;r.className='trange';const lb=h('b','tval',LV_SZN(TUN.ps));
+    r.oninput=()=>{TUN.ps=+r.value;lb.textContent=LV_SZN(TUN.ps)};P.append(r,lb);
+    const ac=h('div','tseg');const u=h('button','','↶ 되돌리기');u.type='button';u.onclick=()=>lvUndo(id);const cl=h('button','','🗑️ 모두 지우기');cl.type='button';cl.onclick=()=>{if(!lvHas(id))return;if(confirm(CARS[id].name+'에 칠한 페인트를 모두 지울까요?'))lvClear(id)};ac.append(u,cl);
+    P.append(h('p','tl','고치기'),ac,h('p','tn','차를 손가락·마우스로 문질러 칠해요. 다른 면을 칠하려면 ✋ 돌리기로 돌려요. 내 화면(홈 차고·3인칭)에서만 보여요'));
+  }
   else if(T==='smoke')P.append(h('p','tl','드리프트 연기 색'),sw(TU_SMOKE,'smoke',c.smoke,'흰색','#e8e8ec'));
   else if(T==='tint'){
     P.append(h('p','tl','유리 틴팅 (진하기)'));const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=Math.round(c.tint*100);r.className='trange';
@@ -5992,7 +6101,7 @@ function tuFrame(now){
   /* 카메라: 탭마다 보기 좋은 곳으로 부드럽게, 끌면 자유롭게 */
   const cm=TU_CAM[TUN.tab]||TU_CAM.body;
   if(!TUN.drag){TUN.idle+=dt;TUN.vy*=Math.exp(-dt*2.4);
-    if(cm[2]!=null&&!TUN.free)TUN.yaw+=wrapA(cm[2]-TUN.yaw)*Math.min(1,dt*2.5);else TUN.yaw+=(TUN.vy+(TUN.idle>2?.18:0))*dt;
+    if(cm[2]!=null&&!TUN.free)TUN.yaw+=wrapA(cm[2]-TUN.yaw)*Math.min(1,dt*2.5);else TUN.yaw+=(TUN.vy+(TUN.idle>2&&TUN.tab!=='paint'?.18:0))*dt;
     if(!TUN.free)TUN.pit+=(cm[0]-TUN.pit)*Math.min(1,dt*2.5)}
   const L=(M?M.len:4.5),fv=TUN.cam.fov*Math.PI/360,base=(L*1.45)/(2*Math.tan(fv)*Math.min(1.5,TUN.cam.aspect))+2.4;
   TUN.dd=(TUN.dd||base)+(Math.min(TU_R*.78,Math.max(L*1.25+1.6,base*cm[1]*TUN.dist))-(TUN.dd||base))*Math.min(1,dt*3);
@@ -6019,7 +6128,7 @@ requestAnimationFrame(tuFrame);
     b.onclick=()=>{TUN.id=id;TUN.free=false;garRev(id,false);tuUI()};cars.append(b)});
   const tabs=$('tuTabs');TU_TABS.forEach(([t,ic,n])=>{const b=document.createElement('button');b.type='button';b.dataset.t=t;b.innerHTML='<i></i><span></span>';b.querySelector('i').textContent=ic;b.querySelector('span').textContent=n;b.onclick=()=>tuTab(t);tabs.append(b)});
   $('mcuBtn').onclick=tuOpen;$('tuDone').onclick=tuClose;
-  $('tuReset').onclick=()=>{if(!confirm(CARS[TUN.id].name+' 커스텀을 처음대로 되돌릴까요?'))return;delete CUST[TUN.id];custSave();tuUI()};
+  $('tuReset').onclick=()=>{if(!confirm(CARS[TUN.id].name+' 커스텀을 처음대로 되돌릴까요? (칠한 페인트도 지워져요)'))return;delete CUST[TUN.id];lvClear(TUN.id);custSave();tuUI()};
   addEventListener('keydown',e=>{if(TUN.on&&e.key==='Escape'&&!(e.target&&e.target.tagName==='INPUT')){e.stopPropagation();tuClose()}},true);
 })();
 
