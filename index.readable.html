@@ -258,6 +258,38 @@ body[data-pad=square]{--bw:76px;--bh:76px}
 #modes>*:not(.bg){position:relative;z-index:1}
 #modes h1{margin:0;font-size:clamp(22px,4.6vh,38px);font-weight:800;letter-spacing:.05em;text-align:center;line-height:1.2}
 #modes h1 small{display:block;margin-bottom:6px;font-size:clamp(10px,1.7vh,12.5px);font-weight:600;letter-spacing:.3em;color:#8d96a3}
+/* ===== 모드 선택 배경 속도감 (2026-12-10, "로비 배경 심심해, 진짜 게임처럼 속도감 있게") =====
+   NFS·Forza·아스팔트 메뉴처럼: 장노출 차 불빛 줄기(캔버스 #mfxc), 속도선, 불똥, 지나가는 빛 번쩍임,
+   제목 화살표·빛 막대, 양옆 사선 줄무늬, 아래 뉴스 티커 */
+#modes .bg canvas#mfxc{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#modes .bg .mstr{position:absolute;z-index:1;top:-10%;bottom:-10%;width:clamp(40px,7vw,120px);opacity:.5;pointer-events:none;
+  background:repeating-linear-gradient(-62deg,#0000 0 14px,#f2c23022 14px 20px,#0000 20px 34px,#ff5a4a1c 34px 38px);background-size:100% 160px;animation:mstr 1.1s linear infinite;
+  -webkit-mask:linear-gradient(90deg,#000,#0000);mask:linear-gradient(90deg,#000,#0000)}
+#modes .bg .mstr.l{left:0}
+#modes .bg .mstr.r{right:0;transform:scaleX(-1)}
+@keyframes mstr{to{background-position:0 160px}}
+#modes h1 small{color:#c9cfda;text-shadow:0 0 12px #f2c23055}
+#modes h1 .chv{font-style:normal;display:inline-block;color:#f2c230;letter-spacing:-.05em;margin:0 .3em;
+  background:linear-gradient(90deg,#f2c23022,#ff5a4a,#f2c230,#f2c23022);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mchv 1.2s linear infinite}
+#modes h1 .chv.r{animation-direction:reverse}
+@keyframes mchv{from{background-position:100% 0}to{background-position:-200% 0}}
+#modes h1{text-shadow:0 2px 18px #000c,0 0 30px #ff5a4a33}
+#modes h1::after{content:'';display:block;width:clamp(120px,16vw,220px);height:3px;margin:10px auto 0;border-radius:2px;
+  background:linear-gradient(90deg,#0000,#ff5a4a 20%,#f2c230 50%,#ff5a4a 80%,#0000),linear-gradient(90deg,#0000 40%,#fff 50%,#0000 60%);
+  background-size:100% 100%,300% 100%;background-blend-mode:screen;animation:mbar 2.4s ease-in-out infinite;box-shadow:0 0 14px #ff5a4a88}
+@keyframes mbar{0%{background-position:0 0,150% 0}100%{background-position:0 0,-150% 0}}
+#mtick{position:absolute;z-index:1;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;background:linear-gradient(90deg,#05060ce6,#0a0d18cc 50%,#05060ce6);border-top:1px solid #f2c23033;overflow:hidden;font:600 12.5px/1 system-ui,sans-serif;color:#aeb6c4;letter-spacing:.04em}
+#mtick>b{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 14px 0 12px;background:linear-gradient(90deg,#d62d20,#ff5a4a);color:#fff;font-weight:800;letter-spacing:.14em;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#mtick>b::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:mlive 1s ease-in-out infinite}
+@keyframes mlive{50%{opacity:.2}}
+#mtick>div{flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 4%,#000 96%,#0000);mask:linear-gradient(90deg,#0000,#000 4%,#000 96%,#0000)}
+#mtick span{display:inline-block;white-space:nowrap;padding-left:100%;animation:mtick 60s linear infinite}
+#mtick span i{font-style:normal;color:#f2c230;margin:0 14px}
+@keyframes mtick{to{transform:translateX(-100%)}}
+#modes{padding-bottom:max(40px,clamp(12px,3vh,32px))}
+@media (orientation:landscape) and (max-height:500px){#mtick,#modes .bg .mstr{display:none}#modes h1::after{margin-top:4px;height:2px}#modes h1 .chv{display:none}}
+@media (prefers-reduced-motion:reduce){#modes .bg .mstr,#modes h1 .chv,#modes h1::after,#mtick span,#mtick>b::before{animation:none}#mtick span{padding-left:12px}}
+
 .mcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);width:min(100%,1180px)}
 .mcards[hidden],.mname[hidden]{display:none}
 .mc{font:inherit;color:#eef;text-align:left;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px);min-height:clamp(150px,36vh,290px);padding:clamp(14px,3vh,26px) clamp(14px,1.8vw,22px);background:linear-gradient(165deg,#151b2c,#0b0d17);border:2px solid var(--line);border-radius:8px;transition:transform .14s,border-color .14s,box-shadow .14s}
@@ -854,11 +886,11 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
 </div>
 <div id="modes" class="on" role="dialog" aria-label="모드 선택">
   <button type="button" id="bgmBtn" aria-label="배경 음악 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="w1" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <div class="bg"><div class="sl"></div><div class="sl"></div><div class="sl"></div></div>
-  <h1><small>ARNGBECHU RACING</small>모드 선택</h1>
+  <div class="bg"><div class="sl"></div><div class="sl"></div><div class="sl"></div><canvas id="mfxc" aria-hidden="true"></canvas><i class="mstr l" aria-hidden="true"></i><i class="mstr r" aria-hidden="true"></i><div id="mtick" aria-hidden="true"><b>LIVE</b><div><span></span></div></div></div>
+  <h1><small><em class="chv">›››</em> ARNGBECHU RACING <em class="chv r">‹‹‹</em></small>모드 선택</h1>
   <div class="mcards" id="mStep1">
     <button class="mc" data-mode="duel"><i>1vs1</i><b>1vs1 대결</b><p>방을 만들고 비밀번호를 정해서 친구와 같은 코스를 달려요.</p><ul><li>방 + 비밀번호</li><li>친구와 함께</li></ul></button>
-    <button class="mc" data-mode="lap"><i>LAP</i><b>개인 랩타임</b><p>혼자 한 바퀴 기록에 도전해요. 맵마다 순위표가 따로 있어요.</p><ul><li>맵 7개</li><li>맵별 순위표</li></ul></button>
+    <button class="mc" data-mode="lap"><i>LAP</i><b>개인 랩타임</b><p>혼자 한 바퀴 기록에 도전해요. 맵마다 순위표가 따로 있어요.</p><ul><li>맵 8개 + F1</li><li>맵별 순위표</li></ul></button>
     <button class="mc prac" data-mode="practice"><i class="two">PRACTICE<br>ZONE</i><b>연습장</b><p>넓은 공간에서 마음껏 달리고 드리프트를 연습해요. 기록은 남지 않아요.</p><ul><li>드리프트 원</li><li>8자 코스</li><li>슬라럼</li><li>직선 가속</li></ul></button>
     <button class="mc hard" data-mode="hard"><i>HARD</i><b>하드 랩타임</b><p>벽에 너무 많이 부딪히면 차가 폭발해요. 스테이지마다 허용 횟수가 10번부터 줄어들어요.</p><ul><li>충돌 10→9→8…</li><li>스테이지 진행</li><li>순위표</li></ul></button>
   </div>
@@ -4792,6 +4824,14 @@ function f1Stupid(){if(!isFerrari()||!AC||AC.state!=='running')return;
   if(!F1SB){if(!F1SBL){F1SBL=1;AC.decodeAudioData(b64buf(F1STUPID)).then(b=>{F1SB=b;f1Stupid()}).catch(()=>{})}return}
   const t=AC.currentTime;if(t<f1sEnd+.4)return;f1sEnd=t+F1SB.duration;
   const s=AC.createBufferSource();s.buffer=F1SB;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start()}
+/* F1 레드불(rb22)로 벽에 박으면 사용자가 보낸 무전 녹음 (assets/sounds/rb22_radio.mp3, 2026-12-10). 다른 차는 안 나요 */
+const RBRADIO="DATAURI";
+var RBSB=null,RBSBL=0,rbsEnd=0;
+function isRedBull(){return VEH!=='bike'&&CARID==='rb22'}
+function rbRadio(){if(!isRedBull()||!AC||AC.state!=='running')return;
+  if(!RBSB){if(!RBSBL){RBSBL=1;AC.decodeAudioData(b64buf(RBRADIO)).then(b=>{RBSB=b;rbRadio()}).catch(()=>{})}return}
+  const t=AC.currentTime;if(t<rbsEnd+.4)return;rbsEnd=t+RBSB.duration;
+  const s=AC.createBufferSource();s.buffer=RBSB;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start()}
 /* F1 벽 충돌 큰 감속 (2026-12-10 "커브 안 하고 벽에 박아서 빨리 가는 걸 막아줘"):
    F1 차는 벽·장애물에 박으면 40~80% 감속(0.3초에 한 번), 벽에 붙어 긁는 동안은 1초에 약 90%를 잃어요. 0이면 원래 계산 */
 let F1WT=0,F1HT=0,F1ST=0;
@@ -4801,7 +4841,7 @@ function f1WallK(vn,dt){if(VEH==='bike'||!isF1(CARID)||vn<=0)return 0;
   else F1ST=Math.max(F1ST,.7);                                        /* 긁는 동안도 0.7초 힘 없음 */
   if(vn>1&&Math.hypot(c.vx,c.vz)>8&&t-F1WT>7000){F1WT=t;toast('🧱 F1은 벽에 박으면 크게 느려져요! 브레이크 잡고 돌아요')}
   return k}
-function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&isFerrari())f1Stupid();
+function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&isFerrari())f1Stupid();if(vn>2.5&&isRedBull())rbRadio();
   const y=groundAt(x,z,ci)+.45;
   if(vn>2.5){const k=Math.min(1,vn/13);
     clang(k);hitK=Math.min(1,Math.max(hitK,vn/16));
@@ -6476,6 +6516,63 @@ requestAnimationFrame(tuFrame);
 })();
 
 
+/* ================= 모드 선택 배경 속도감 (2026-12-10) =================
+   장노출 사진처럼 다가오는 헤드라이트(흰·노랑)·멀어지는 미등(빨강) 줄기, 소실점에서 퍼지는 속도선,
+   떠오르는 불똥, 8~11초마다 지나가는 차 빛 번쩍임. #modes가 보일 때만 그림, 동작 줄이기면 안 그림 */
+const MFX={c:null,x:null,W:0,H:0,dpr:1,t:0,last:0,cars:[],lines:[],emb:[],floor:0,flash:-1,nextF:4};
+function mfxInit(){const c=$('mfxc');if(!c)return;MFX.c=c;MFX.x=c.getContext('2d');
+  const sp=$('mtick')&&$('mtick').querySelector('span');
+  if(sp){const T=['🏁 F1 그랑프리: LAS VEGAS · MONZA · MONACO','🏎️ F1 머신 4대: FERRARI · McLAREN · MERCEDES · RED BULL','🏍️ 오토바이: Kawasaki H2R · Honda CBR600RR','🌀 드리프트 콤보로 점수를 쌓아요','👻 1등 고스트와 같이 달려 보세요','🎯 F1 코너 PERFECT 2번이면 니트로 가득','💥 HARD 6스테이지 ALL CLEAR에 도전!','🔧 튜닝샵에서 내 차를 꾸며요','⚔️ 1vs1: 방 비밀번호로 친구와 대결'];
+    sp.textContent='';T.concat(T).forEach((t,i)=>{if(i){const d=document.createElement('i');d.textContent='◆';sp.appendChild(d)}sp.appendChild(document.createTextNode(t))})}
+  for(let i=0;i<34;i++)MFX.cars.push(mfxCar(true));
+  for(let i=0;i<46;i++)MFX.lines.push(mfxLine(true));
+  for(let i=0;i<34;i++)MFX.emb.push(mfxEmb(true));
+  requestAnimationFrame(mfxFrame)}
+/* 차: 왼쪽 차선은 다가오는 헤드라이트, 오른쪽은 멀어지는 미등. X 옆 위치, Z 깊이 */
+function mfxCar(init){const come=Math.random()<.5,lane=Math.floor(Math.random()*4);
+  return {come,X:(come?-1:1)*(lane*3.2+1.4)+(Math.random()-.5),Z:come?(init?2+Math.random()*60:60):(init?.8+Math.random()*60:.7),
+    v:(come?34:26)+Math.random()*34,col:come?(Math.random()<.35?[255,214,140]:[235,242,255]):(Math.random()<.2?[255,150,40]:[255,40,30]),y:.95+Math.random()*.25}}
+function mfxLine(init){return {a:Math.random()*Math.PI*2,r:init?Math.random():0,v:.5+Math.random()*1.3,l:.05+Math.random()*.12,w:.6+Math.random()*1.2}}
+function mfxEmb(init){return {x:Math.random(),y:init?Math.random():1.05,vx:.01+Math.random()*.05,vy:-(.03+Math.random()*.09),s:.6+Math.random()*1.8,p:Math.random()*6.3,h:Math.random()<.3}}
+function mfxFrame(now){requestAnimationFrame(mfxFrame);
+  const m=$('modes');if(!m||!m.classList.contains('on')||document.hidden){MFX.last=0;return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){if(MFX.W){MFX.x.clearRect(0,0,MFX.c.width,MFX.c.height);MFX.W=0}return}
+  const c=MFX.c,g=MFX.x,dpr=Math.min(1.5,window.devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
+  if(W!==MFX.W||H!==MFX.H||dpr!==MFX.dpr){MFX.W=W;MFX.H=H;MFX.dpr=dpr;c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const dt=MFX.last?Math.min(.05,(now-MFX.last)/1000):.016;MFX.last=now;MFX.t+=dt;
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+  const VX=W*.5,VY=H*.5,F=Math.max(W,H*1.4)*.5,cam=1.6;
+  const P=(X,Y,Z)=>[VX+X/Z*F,VY+Y/Z*F];
+  /* 속도선 */
+  for(const L of MFX.lines){L.r+=L.v*dt*(.4+L.r*2.2);if(L.r>1.25)Object.assign(L,mfxLine(false));
+    const R=Math.hypot(W,H)*.6,r0=L.r*R,r1=(L.r+L.l*(.3+L.r))*R,ca=Math.cos(L.a),sa=Math.sin(L.a)*.62;
+    const al=Math.min(1,L.r*2)*.32;g.strokeStyle='rgba(200,225,255,'+al.toFixed(3)+')';g.lineWidth=L.w;
+    g.beginPath();g.moveTo(VX+ca*r0,VY+sa*r0);g.lineTo(VX+ca*r1,VY+sa*r1);g.stroke()}
+  /* 차 불빛 줄기 */
+  for(const k of MFX.cars){k.Z+=(k.come?-1:1)*k.v*dt*(k.come?Math.min(1,.25+k.Z/20):1)*.35;
+    if(k.come?k.Z<.35:k.Z>70){Object.assign(k,mfxCar(false));continue}
+    const tr=k.come?3+8/(1+k.Z*.1):3+k.Z*.08,Za=k.Z,Zb=k.come?k.Z+tr:Math.max(.3,k.Z-tr);
+    for(const dx of [-.75,.75]){const a=P(k.X+dx,cam-k.y,Za),b=P(k.X+dx,cam-k.y,Zb);
+      const near=Math.min(1,7/Za),w=Math.max(.8,near*9),al=Math.min(1,.45+near);
+      const gr=g.createLinearGradient(a[0],a[1],b[0],b[1]),cs=k.col.join(',');
+      gr.addColorStop(0,'rgba('+cs+','+al.toFixed(3)+')');gr.addColorStop(1,'rgba('+cs+',0)');
+      g.strokeStyle=gr;g.lineCap='round';g.lineWidth=w*4;g.globalAlpha=.28;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+      g.globalAlpha=1;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+  /* 불똥 */
+  for(const e of MFX.emb){e.x+=e.vx*dt+Math.sin(MFX.t*2+e.p)*.0006;e.y+=e.vy*dt;if(e.y<-.05||e.x>1.05)Object.assign(e,mfxEmb(false));
+    const fl=.55+.45*Math.sin(MFX.t*9+e.p*3),x=e.x*W,y=e.y*H,r=e.s*(e.h?2.2:1);
+    g.fillStyle=e.h?'rgba(255,120,40,'+(.16*fl).toFixed(3)+')':'rgba(255,190,80,'+(.75*fl).toFixed(3)+')';g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
+  /* 지나가는 차 빛 번쩍임 (아나모픽 렌즈 줄) */
+  MFX.nextF-=dt;if(MFX.nextF<=0){MFX.flash=0;MFX.nextF=8+Math.random()*3}
+  if(MFX.flash>=0){MFX.flash+=dt/1.1;const f=MFX.flash;if(f>1)MFX.flash=-1;else{
+    const x=W*(-.25+1.5*f),y=H*.74,e=Math.sin(f*Math.PI);
+    let gr=g.createRadialGradient(x,y,0,x,y,H*.35);gr.addColorStop(0,'rgba(255,245,225,'+(.55*e).toFixed(3)+')');gr.addColorStop(.25,'rgba(255,190,120,'+(.16*e).toFixed(3)+')');gr.addColorStop(1,'rgba(255,160,80,0)');
+    g.fillStyle=gr;g.fillRect(x-H*.35,y-H*.35,H*.7,H*.7);
+    gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(80,170,255,0)');gr.addColorStop(Math.max(0,Math.min(1,x/W)),'rgba(140,200,255,'+(.5*e).toFixed(3)+')');gr.addColorStop(1,'rgba(80,170,255,0)');
+    g.fillStyle=gr;g.fillRect(0,y-1.5,W,3);g.globalAlpha=.25;g.fillRect(0,y-6,W,12);g.globalAlpha=1;
+    g.fillStyle='rgba(255,255,255,'+(.05*e).toFixed(3)+')';g.fillRect(0,0,W,H)}}
+  g.globalCompositeOperation='source-over'}
+mfxInit();
 /* ================= 메뉴 소리 · 화면 전환 · 모드 카드 효과 =================
    버튼 누르면 짧은 "틱", 모드·탈것 고르기와 화면 바뀔 때 "휙" + 대각선 줄무늬가 지나가는 전환(#wipe),
    플레이 누르면 "부웅" + 전환. 모드 카드는 손가락·마우스 위치 따라 3D로 기울고 빛이 지나가요. */
