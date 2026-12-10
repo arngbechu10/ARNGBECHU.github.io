@@ -29,3 +29,6 @@ supra.glb는 2026-12-09에 바퀴를 다시 나눴어요(바퀴 = 타이어+휠,
 
 ## w17.glb (Mercedes W17 2026, F1)
 This work is based on "2026 Mercedes W17" (https://sketchfab.com/3d-models/2026-mercedes-w17-b806f1e70aa343219e7158169549b97b) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 게임용으로 줄이고 바퀴를 나누고 타이어 글씨를 흰색으로 바꿈.
+
+## rb22.glb (Red Bull RB22 2026, F1)
+This work is based on "2026 Redbull RB22" (https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 게임용으로 줄이고 바퀴를 나누고 타이어 글씨를 사진처럼 노란색으로 바꿈.
