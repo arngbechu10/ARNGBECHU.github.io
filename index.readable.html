@@ -4784,11 +4784,12 @@ let scrapeAcc=0;
 /* F1 페라리로 벽에 박으면 "I am stupid" 무전 (사용자 녹음, assets/sounds/f1_stupid.mp3) */
 const F1STUPID="DATAURI";
 var F1SB=null,F1SBL=0,f1sEnd=0;
-function f1Stupid(){if(CARID!=='f1'||!AC||AC.state!=='running')return;
+function isFerrari(){return VEH!=='bike'&&(CARID==='f1'||CARID==='f40')}
+function f1Stupid(){if(!isFerrari()||!AC||AC.state!=='running')return;
   if(!F1SB){if(!F1SBL){F1SBL=1;AC.decodeAudioData(b64buf(F1STUPID)).then(b=>{F1SB=b;f1Stupid()}).catch(()=>{})}return}
   const t=AC.currentTime;if(t<f1sEnd+.4)return;f1sEnd=t+F1SB.duration;
   const s=AC.createBufferSource();s.buffer=F1SB;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start()}
-function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&CARID==='f1')f1Stupid();
+function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&isFerrari())f1Stupid();
   const y=groundAt(x,z,ci)+.45;
   if(vn>2.5){const k=Math.min(1,vn/13);
     clang(k);hitK=Math.min(1,Math.max(hitK,vn/16));
