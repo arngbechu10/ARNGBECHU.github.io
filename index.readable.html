@@ -4792,6 +4792,14 @@ function f1Stupid(){if(!isFerrari()||!AC||AC.state!=='running')return;
   if(!F1SB){if(!F1SBL){F1SBL=1;AC.decodeAudioData(b64buf(F1STUPID)).then(b=>{F1SB=b;f1Stupid()}).catch(()=>{})}return}
   const t=AC.currentTime;if(t<f1sEnd+.4)return;f1sEnd=t+F1SB.duration;
   const s=AC.createBufferSource();s.buffer=F1SB;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start()}
+/* F1 레드불(rb22)로 벽에 박으면 사용자가 보낸 무전 녹음 (assets/sounds/rb22_radio.mp3, 2026-12-10). 다른 차는 안 나요 */
+const RBRADIO="DATAURI";
+var RBSB=null,RBSBL=0,rbsEnd=0;
+function isRedBull(){return VEH!=='bike'&&CARID==='rb22'}
+function rbRadio(){if(!isRedBull()||!AC||AC.state!=='running')return;
+  if(!RBSB){if(!RBSBL){RBSBL=1;AC.decodeAudioData(b64buf(RBRADIO)).then(b=>{RBSB=b;rbRadio()}).catch(()=>{})}return}
+  const t=AC.currentTime;if(t<rbsEnd+.4)return;rbsEnd=t+RBSB.duration;
+  const s=AC.createBufferSource();s.buffer=RBSB;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start()}
 /* F1 벽 충돌 큰 감속 (2026-12-10 "커브 안 하고 벽에 박아서 빨리 가는 걸 막아줘"):
    F1 차는 벽·장애물에 박으면 40~80% 감속(0.3초에 한 번), 벽에 붙어 긁는 동안은 1초에 약 90%를 잃어요. 0이면 원래 계산 */
 let F1WT=0,F1HT=0,F1ST=0;
@@ -4801,7 +4809,7 @@ function f1WallK(vn,dt){if(VEH==='bike'||!isF1(CARID)||vn<=0)return 0;
   else F1ST=Math.max(F1ST,.7);                                        /* 긁는 동안도 0.7초 힘 없음 */
   if(vn>1&&Math.hypot(c.vx,c.vz)>8&&t-F1WT>7000){F1WT=t;toast('🧱 F1은 벽에 박으면 크게 느려져요! 브레이크 잡고 돌아요')}
   return k}
-function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&isFerrari())f1Stupid();
+function wallFx(x,z,nx,nz,vn,v,dt){if(vn>2)F1C.hit++;if(vn>2.5&&isFerrari())f1Stupid();if(vn>2.5&&isRedBull())rbRadio();
   const y=groundAt(x,z,ci)+.45;
   if(vn>2.5){const k=Math.min(1,vn/13);
     clang(k);hitK=Math.min(1,Math.max(hitK,vn/16));
