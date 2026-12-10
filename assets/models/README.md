@@ -26,3 +26,6 @@ supra.glb는 2026-12-09에 바퀴를 다시 나눴어요(바퀴 = 타이어+휠,
 - 사용자가 보낸 2021 CBR600RR glb(23만 면, 텍스처 49장) → 받침대 삭제, 차체 무늬를 사용자 바이크(무비스타 레이싱 컬러: 파랑·형광 연두·초록 아랫배)로 다시 칠함, 보조 텍스처(노멀 등) 빼고 재질값 직접, simplify·768px webp·draco → 634KB, 5.3만 면.
 - 크기: 길이 x축 약 2.07m(앞 = +x), 높이 1.23m. 게임 설정 `M3D.cbr={bike:true,rotY:0}`.
 - h2r.glb는 재질이 어두운 거울 금속이라 게임(`M3D.h2r.fix`)에서 검정 광택 페인트로 바꿔 보여 줘요.
+
+## w17.glb (Mercedes W17 2026, F1)
+This work is based on "2026 Mercedes W17" (https://sketchfab.com/3d-models/2026-mercedes-w17-b806f1e70aa343219e7158169549b97b) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 게임용으로 줄이고 바퀴를 나누고 타이어 글씨를 흰색으로 바꿈.
