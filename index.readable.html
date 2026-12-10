@@ -90,7 +90,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc i{font-style:italic;font-weight:900;font-size:34px;line-height:1;letter-spacing:.02em;color:#f2c230;transform:skewX(-6deg)}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}
-body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas]{max-width:46%}
+body:not(.f1) #start .cars button[data-car=f1],body:not(.f1) #start .maps button[data-map=vegas],body:not(.f1) #start .maps button[data-map=monza],body.f1 #start .cars:not(.bikes) button:not([data-car=f1]),body.f1 #start .maps button:not([data-map=vegas]):not([data-map=monza]){display:none!important}body.f1 #start .cars button[data-car=f1],body.f1 #start .maps button[data-map=vegas],body.f1 #start .maps button[data-map=monza]{max-width:46%}
 body.f1 #gg{--g:clamp(110px,22vh,320px)}@media (orientation:landscape) and (max-height:500px){body.f1 #gg{left:50%!important;top:60%!important;--g:84px!important}}
 #modes .vc b{font-size:16px;margin-top:2px}#modes .vc span{font-size:12px;color:#8d96a3}
 #modes .vc.lock .vimg{filter:grayscale(.85) brightness(.55) drop-shadow(0 8px 10px #000a)}#modes .vc.lock span{color:#ff9a8a}
@@ -787,6 +787,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-map="touge"><img src="DATAURI" alt=""><b>Midnight Touge</b><em>매우 어려움 · 산길 내리막</em></button>
       <button role="radio" aria-checked="false" data-map="kwar"><img src="DATAURI" alt=""><b>Korean War</b><em>매우 어려움 · 전쟁터</em></button>
       <button role="radio" aria-checked="false" data-map="vegas"><img src="DATAURI" alt=""><b>Las Vegas</b><em>F1 · 밤 스트립 서킷 6.2km</em></button>
+      <button role="radio" aria-checked="false" data-map="monza"><img src="DATAURI" alt=""><b>Monza</b><em>F1 · 이탈리아 고속 서킷 5.8km</em></button>
     </div>
     <div class="stages"><div class="stl" id="stList"></div><p>스테이지를 하나씩 클리어해요. 벽에 부딪혀도 되는 횟수가 10번부터 스테이지마다 1번씩 줄어요!</p></div>
     <div class="duelinfo" id="duelInfo"><div><span>나</span><b id="diMe"></b></div><div><span id="diOppN">상대</span><b id="diOpp"></b></div></div>
@@ -1592,17 +1593,7 @@ function buildVegas(){
   const wM=new THREE.MeshBasicMaterial({color:0xf4f4f4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   strip(HALF-.6,HALF-.32,.025,()=>[0,0],wM);strip(-HALF+.32,-HALF+.6,.025,()=>[0,0],wM);
   for(let k=1;k<=10;k++){const i=(N-k*2)%N,sd=k%2?-1:1,q=P3(i,sd*3.6,.03),g=new THREE.PlaneGeometry(.35,3.2);g.rotateX(-Math.PI/2);tkAdd(g,wM,q[0],q[1],q[2],-TH[i])}
-  /* --- 출발 신호등 갠트리 (출발선 앞 위, 빨간 불 5줄 × 2개, 차 쪽을 봄) --- */
-  {const i=6,q=P3(i,0,0),G=new THREE.Group(),bk=new THREE.MeshBasicMaterial({color:0x111114}),gr=new THREE.MeshBasicMaterial({color:0x2a2c33});
-   G.position.set(q[0],q[1],q[2]);G.rotation.y=-TH[i];MG.add(G);const W=WALL+.8,H=7.2;
-   [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.5,H+1,.5),gr);p.position.set(0,(H+1)/2,sd*W);G.add(p)});
-   const beam=new THREE.Mesh(new THREE.BoxGeometry(.7,.8,2*W),gr);beam.position.set(0,H+.6,0);G.add(beam);
-   const box=new THREE.Mesh(new THREE.BoxGeometry(.6,2.6,6.4),bk);box.position.set(0,H-1.1,0);G.add(box);
-   LVS.gl=[];LVS.gg=[];const lg=new THREE.CircleGeometry(.36,20);lg.rotateY(-Math.PI/2);
-   for(let k=0;k<5;k++){const z=(k-2)*1.25,m=new THREE.MeshBasicMaterial({color:0x300606});LVS.gl.push(m);
-     for(const y of[-.55,.45]){const l=new THREE.Mesh(lg,m);l.position.set(-.32,H-1.1+y,z);G.add(l)}
-     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute([-.5,H-1.15,z],3));
-     const gp=new THREE.Points(pg,new THREE.PointsMaterial({size:5,map:glowTex(255,40,20),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gp.visible=false;G.add(gp);LVS.gg.push(gp)}}
+  f1Gantry(6,P3);
   /* --- 철망 펜스 + 광고 벽 --- */
   const fenceT=tkTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(200,206,216,.32)';x.lineWidth=1.4;for(let k=-64;k<128;k+=16){x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();x.beginPath();x.moveTo(k+64,0);x.lineTo(k,64);x.stroke()}
     x.fillStyle='rgba(150,155,165,.95)';x.fillRect(0,0,4,h);x.fillRect(0,0,w,3)});fenceT.wrapS=fenceT.wrapT=THREE.RepeatWrapping;
@@ -1723,6 +1714,142 @@ function vegasFrame(dt){
 }
 /* === Las Vegas 끝 === */
 SKIES.vegas='DATAURI';
+/* ================= Autodromo Nazionale Monza 맵 (F1 전용, 맵 id monza) =================
+   이탈리아 그랑프리 몬자 서킷(약 5.8km, 코너 11개)을 공식 서킷 지도에서 따라 그린 낮 코스. "속도의 신전".
+   출발선 → 긴 메인 직선 → T1·T2 레티필로 시케인(오른쪽→왼쪽) → T3 쿠르바 그란데(긴 오른쪽) → T4·T5 로자 시케인(왼쪽→오른쪽)
+   → T6·T7 레즈모 1·2 → 세라글리오 직선(옛 고가 뱅크 다리 밑) → T8~T10 아스카리 시케인 → 뒤 직선 → T11 파라볼리카 → 결승.
+   점 MZ_CTRL = 지도 그림에서 따 온 중심선(m, 9m 간격). 시케인 두 곳은 게임용으로 조금 깊게(옆으로 34m·32m, 반지름 20m) 다시 그림 */
+const MZ_CTRL=[[771.8,524.6],[762.8,524.6],[753.8,524.7],[744.8,524.7],[735.8,524.7],[726.8,524.7],[717.8,524.7],[708.8,524.7],[699.8,524.7],[690.8,524.7],[681.8,524.7],[672.8,524.7],[663.8,524.7],[654.8,524.7],[645.8,524.7],[636.8,524.7],[627.8,524.7],[618.8,524.7],[609.8,524.7],[600.8,524.7],[591.8,524.7],[582.8,524.7],[573.8,524.7],[564.8,524.7],[555.8,524.7],[546.8,524.7],[537.8,524.7],[528.8,524.7],[519.8,524.7],[510.8,524.7],[501.8,524.7],[492.8,524.7],[483.8,524.7],[474.8,524.7],[465.8,524.7],[456.8,524.7],[447.8,524.7],[438.8,524.7],[429.8,524.7],[420.8,524.7],[411.8,524.7],[402.8,524.7],[393.8,524.7],[384.8,524.7],[375.8,524.7],[366.8,524.7],[357.8,524.7],[348.8,524.6],[339.8,524.6],[330.8,524.4],[321.8,524.1],[312.8,523.6],[303.8,523.0],[294.9,522.3],[285.9,521.5],[276.9,520.9],[267.9,520.4],[258.9,520.2],[249.9,520.0],[240.9,520.0],[231.9,519.9],[222.9,519.9],[213.9,519.9],[204.9,519.9],[195.9,519.9],[186.9,519.9],[177.9,519.9],[168.9,519.9],[159.9,519.9],[150.9,519.9],[141.9,519.9],[132.9,519.9],[123.9,519.9],[114.9,519.9],[105.9,519.9],[96.9,519.9],[87.9,519.9],[78.9,519.9],[69.9,519.9],[60.9,519.9],[51.9,519.9],[42.9,519.9],[33.9,519.9],[24.9,519.9],[15.9,519.9],[6.9,519.9],[-2.1,519.9],[-11.1,519.9],[-20.1,519.9],[-29.1,519.9],[-38.1,519.9],[-47.1,519.9],[-56.1,519.9],[-65.1,519.9],[-74.1,519.9],[-83.1,519.9],[-92.1,519.9],[-101.1,519.9],[-110.1,519.9],[-119.1,519.9],[-128.1,519.9],[-137.1,519.9],[-146.1,519.9],[-155.1,519.9],[-164.1,519.9],[-173.1,519.9],[-182.1,519.9],[-191.1,519.9],[-200.2,519.9],[-209.2,519.9],[-218.2,519.9],[-227.2,519.9],[-236.2,519.9],[-245.2,519.9],[-254.2,519.9],[-262.9,518.0],[-270.0,512.5],[-274.0,504.5],[-277.9,496.5],[-284.8,490.8],[-293.5,488.8],[-302.4,490.0],[-311.3,491.5],[-320.2,493.1],[-329.0,494.6],[-337.9,496.2],[-346.8,497.8],[-355.6,499.3],[-364.5,500.9],[-373.4,502.4],[-382.2,504.0],[-391.1,505.5],[-400.0,507.1],[-408.8,508.6],[-417.7,510.2],[-426.6,511.8],[-435.4,513.3],[-444.3,514.8],[-453.2,516.2],[-462.1,517.4],[-471.1,518.4],[-480.0,519.1],[-489.0,519.5],[-498.0,519.8],[-507.0,519.9],[-516.0,519.9],[-525.0,519.9],[-534.0,519.9],[-543.0,519.9],[-552.0,519.9],[-561.0,519.9],[-570.0,519.9],[-579.0,519.9],[-588.0,519.8],[-597.0,519.7],[-606.0,519.3],[-615.0,518.8],[-624.0,518.0],[-632.9,517.0],[-641.8,515.8],[-650.7,514.3],[-659.6,512.6],[-668.3,510.5],[-677.0,508.0],[-685.5,505.2],[-694.0,502.1],[-702.4,498.8],[-710.8,495.6],[-719.2,492.5],[-727.7,489.7],[-736.3,486.8],[-744.7,483.7],[-752.9,480.0],[-760.6,475.4],[-767.6,469.7],[-773.9,463.3],[-779.9,456.5],[-785.7,449.6],[-791.5,442.8],[-797.5,436.1],[-803.5,429.3],[-809.5,422.6],[-815.3,415.8],[-821.0,408.8],[-826.5,401.7],[-831.8,394.4],[-836.9,387.0],[-841.8,379.4],[-846.5,371.8],[-851.0,364.0],[-855.4,356.1],[-859.6,348.2],[-863.8,340.2],[-867.8,332.1],[-871.7,324.0],[-875.5,315.8],[-879.1,307.6],[-882.5,299.2],[-885.7,290.8],[-888.6,282.3],[-891.4,273.8],[-893.9,265.1],[-896.3,256.4],[-898.5,247.7],[-900.5,238.9],[-902.5,230.2],[-904.5,221.4],[-906.3,212.6],[-908.1,203.8],[-909.8,194.9],[-911.5,186.1],[-913.0,177.2],[-914.5,168.3],[-916.0,159.4],[-917.5,150.6],[-919.0,141.7],[-920.5,132.8],[-921.9,123.9],[-923.4,115.0],[-924.9,106.2],[-926.4,97.3],[-927.9,88.4],[-929.3,79.5],[-930.8,70.6],[-932.2,61.8],[-933.6,52.9],[-935.0,44.0],[-936.3,35.1],[-937.7,26.2],[-939.1,17.3],[-940.6,8.4],[-942.1,-0.5],[-943.7,-9.3],[-945.3,-18.2],[-946.9,-27.0],[-948.5,-35.9],[-950.1,-44.7],[-951.7,-53.6],[-953.3,-62.5],[-954.9,-71.3],[-956.5,-80.2],[-958.2,-89.0],[-959.8,-97.9],[-961.4,-106.7],[-963.0,-115.6],[-964.6,-124.5],[-966.2,-133.3],[-967.8,-142.2],[-969.4,-151.0],[-971.2,-159.9],[-975.6,-167.6],[-982.9,-172.7],[-991.7,-174.6],[-1000.4,-176.7],[-1007.5,-182.2],[-1011.6,-190.1],[-1014.8,-198.5],[-1018.0,-207.0],[-1021.1,-215.4],[-1024.3,-223.8],[-1027.5,-232.3],[-1030.6,-240.7],[-1033.8,-249.1],[-1036.9,-257.5],[-1040.1,-266.0],[-1043.3,-274.4],[-1046.5,-282.8],[-1049.7,-291.2],[-1052.9,-299.6],[-1056.2,-308.0],[-1059.6,-316.3],[-1063.1,-324.6],[-1066.6,-332.9],[-1070.2,-341.2],[-1073.8,-349.4],[-1077.3,-357.7],[-1080.8,-366.0],[-1084.2,-374.3],[-1087.6,-382.7],[-1091.1,-391.0],[-1094.6,-399.3],[-1098.2,-407.5],[-1101.7,-415.8],[-1105.3,-424.1],[-1108.7,-432.4],[-1112.0,-440.8],[-1115.0,-449.3],[-1117.6,-457.9],[-1119.8,-466.6],[-1121.6,-475.4],[-1122.7,-484.3],[-1123.1,-493.3],[-1122.5,-502.3],[-1120.7,-511.1],[-1117.5,-519.5],[-1113.1,-527.4],[-1107.6,-534.5],[-1101.3,-540.9],[-1094.3,-546.6],[-1086.7,-551.4],[-1078.7,-555.4],[-1070.3,-558.8],[-1061.8,-561.7],[-1053.2,-564.2],[-1044.4,-566.4],[-1035.7,-568.5],[-1026.9,-570.3],[-1018.0,-572.0],[-1009.2,-573.6],[-1000.3,-575.3],[-991.5,-576.9],[-982.6,-578.5],[-973.7,-580.1],[-964.9,-581.6],[-956.0,-583.1],[-947.1,-584.6],[-938.2,-586.1],[-929.4,-587.6],[-920.5,-589.1],[-911.6,-590.6],[-902.8,-592.2],[-893.9,-593.7],[-885.0,-595.2],[-876.1,-596.7],[-867.2,-597.9],[-858.3,-599.0],[-849.3,-599.8],[-840.3,-600.2],[-831.3,-599.9],[-822.4,-598.7],[-813.7,-596.3],[-805.6,-592.4],[-798.1,-587.5],[-791.3,-581.6],[-785.0,-575.2],[-779.2,-568.3],[-773.9,-561.0],[-768.9,-553.5],[-764.2,-545.9],[-759.5,-538.2],[-754.8,-530.5],[-750.0,-522.9],[-745.1,-515.4],[-740.1,-507.9],[-735.0,-500.4],[-730.0,-493.0],[-725.0,-485.5],[-720.0,-478.0],[-715.0,-470.5],[-710.1,-463.0],[-705.1,-455.5],[-700.1,-448.0],[-695.0,-440.6],[-689.9,-433.1],[-684.9,-425.7],[-679.9,-418.2],[-674.9,-410.7],[-669.9,-403.2],[-665.0,-395.7],[-660.1,-388.1],[-655.2,-380.6],[-650.3,-373.0],[-645.4,-365.5],[-640.4,-358.0],[-635.4,-350.5],[-630.4,-343.0],[-625.3,-335.6],[-620.2,-328.1],[-615.1,-320.8],[-609.9,-313.4],[-604.6,-306.1],[-599.2,-298.9],[-593.7,-291.8],[-588.2,-284.7],[-582.4,-277.8],[-576.6,-270.9],[-570.6,-264.2],[-564.4,-257.6],[-558.2,-251.1],[-551.9,-244.7],[-545.6,-238.3],[-539.2,-232.0],[-532.8,-225.6],[-526.5,-219.2],[-520.1,-212.9],[-513.7,-206.5],[-507.4,-200.1],[-501.0,-193.8],[-494.6,-187.4],[-488.3,-181.0],[-481.9,-174.7],[-475.5,-168.3],[-469.2,-162.0],[-462.8,-155.6],[-456.3,-149.3],[-449.9,-143.1],[-443.3,-136.9],[-436.6,-130.9],[-430.0,-124.8],[-423.2,-118.8],[-416.6,-112.8],[-410.0,-106.7],[-403.4,-100.5],[-396.9,-94.3],[-390.5,-88.0],[-384.1,-81.6],[-377.8,-75.2],[-371.4,-68.9],[-365.0,-62.5],[-358.7,-56.2],[-352.3,-49.8],[-345.9,-43.5],[-339.5,-37.2],[-333.0,-30.9],[-326.4,-24.7],[-319.8,-18.6],[-313.1,-12.6],[-306.4,-6.6],[-299.7,-0.6],[-293.1,5.5],[-286.6,11.7],[-280.1,17.9],[-273.6,24.2],[-267.3,30.6],[-260.9,36.9],[-254.5,43.3],[-248.1,49.6],[-241.8,56.0],[-235.4,62.3],[-229.0,68.7],[-222.5,74.9],[-216.0,81.2],[-209.4,87.3],[-202.8,93.3],[-196.1,99.3],[-189.4,105.4],[-182.7,111.4],[-176.1,117.5],[-169.6,123.8],[-163.1,130.0],[-156.7,136.4],[-150.4,142.7],[-144.0,149.1],[-137.6,155.4],[-131.1,161.6],[-124.4,167.6],[-117.3,173.2],[-109.8,178.1],[-101.7,182.1],[-93.1,184.8],[-84.3,186.4],[-75.3,186.8],[-66.3,186.6],[-57.3,186.1],[-48.3,185.5],[-39.3,185.0],[-30.3,184.9],[-21.3,185.2],[-12.4,186.1],[-3.6,187.8],[5.1,190.4],[13.4,193.9],[21.3,198.1],[28.8,203.1],[36.0,208.5],[42.9,214.2],[49.8,220.0],[56.7,225.8],[63.9,231.1],[71.6,235.9],[79.7,239.7],[88.3,242.5],[97.1,244.2],[106.1,245.2],[115.1,245.7],[124.1,246.2],[133.0,246.6],[142.0,247.2],[151.0,247.9],[160.0,248.7],[168.9,249.4],[177.9,249.9],[186.9,250.2],[195.9,250.4],[204.9,250.5],[213.9,250.5],[222.9,250.5],[231.9,250.5],[240.9,250.5],[249.9,250.5],[258.9,250.5],[267.9,250.5],[276.9,250.5],[285.9,250.5],[294.9,250.5],[303.9,250.5],[312.9,250.6],[321.9,250.8],[330.9,251.1],[339.9,251.6],[348.9,252.2],[357.9,253.0],[366.8,253.7],[375.8,254.3],[384.8,254.8],[393.8,255.0],[402.8,255.2],[411.8,255.2],[420.8,255.2],[429.8,255.2],[438.8,255.2],[447.8,255.2],[456.8,255.2],[465.8,255.2],[474.8,255.2],[483.8,255.3],[492.8,255.3],[501.8,255.5],[510.8,255.8],[519.8,256.3],[528.8,257.0],[537.8,257.7],[546.7,258.4],[555.7,259.0],[564.7,259.5],[573.7,259.8],[582.7,259.9],[591.7,260.0],[600.7,260.0],[609.7,260.0],[618.7,260.0],[627.7,260.0],[636.7,260.0],[645.7,260.0],[654.7,260.0],[663.7,260.0],[672.7,260.0],[681.7,260.0],[690.7,260.0],[699.7,260.0],[708.7,260.0],[717.7,260.0],[726.7,260.0],[735.7,260.0],[744.7,260.0],[753.7,260.0],[762.7,260.0],[771.7,260.0],[780.7,260.1],[789.7,260.4],[798.7,260.8],[807.7,261.3],[816.7,262.0],[825.6,262.8],[834.6,263.5],[843.6,264.0],[852.6,264.4],[861.6,264.6],[870.6,264.7],[879.6,264.7],[888.6,264.7],[897.6,264.7],[906.6,264.7],[915.6,264.7],[924.6,264.7],[933.6,264.7],[942.6,264.7],[951.6,264.7],[960.6,264.7],[969.6,264.7],[978.6,264.7],[987.6,264.8],[996.6,264.9],[1005.6,265.2],[1014.6,265.7],[1023.6,266.4],[1032.5,267.2],[1041.5,268.3],[1050.4,269.6],[1059.2,271.2],[1068.0,273.2],[1076.7,275.6],[1085.2,278.6],[1093.4,282.2],[1101.3,286.6],[1108.5,292.0],[1114.6,298.6],[1119.2,306.3],[1122.2,314.8],[1123.7,323.6],[1124.3,332.6],[1124.2,341.6],[1123.7,350.6],[1122.8,359.6],[1121.5,368.5],[1119.7,377.3],[1117.3,386.0],[1114.4,394.5],[1110.8,402.7],[1106.5,410.7],[1101.8,418.3],[1096.7,425.7],[1091.1,432.8],[1085.3,439.6],[1079.1,446.2],[1072.6,452.4],[1065.8,458.3],[1058.6,463.7],[1051.2,468.8],[1043.5,473.5],[1035.6,477.9],[1027.6,482.0],[1019.5,485.9],[1011.3,489.5],[1003.0,493.0],[994.6,496.2],[986.0,499.0],[977.3,501.4],[968.6,503.4],[959.7,505.1],[950.8,506.5],[941.9,507.8],[933.0,509.0],[924.1,510.2],[915.2,511.4],[906.3,512.7],[897.4,514.0],[888.4,515.2],[879.5,516.4],[870.6,517.5],[861.6,518.4],[852.7,519.2],[843.7,519.9],[834.7,520.7],[825.7,521.4],[816.8,522.2],[807.8,522.9],[798.8,523.6],[789.8,524.1],[780.8,524.4]];
+MAPS.monza={half:10,wall:5.5,rail:'guard',bg:0x9cc2e8,fog:[0xc4d8ea,420,3400],gnd:0x3d7431,gy:-.05,asph:0x868b95,kerb:['#e3262e','#f5f5f5'],
+  pts:()=>closedSpline(MZ_CTRL),shoulder:0x4a8838,mz:true,f1:true};
+const MZS={t:0,flags:[]};
+/* 출발 신호등 갠트리 (F1 맵 공통: 출발선 앞 위, 빨간 불 5줄 × 2개, 차 쪽을 봄) — 불 재질 LVS.gl, 빛 LVS.gg */
+function f1Gantry(i,P3){
+  const q=P3(i,0,0),G=new THREE.Group(),bk=new THREE.MeshBasicMaterial({color:0x111114}),gr=new THREE.MeshBasicMaterial({color:0x2a2c33});
+  G.position.set(q[0],q[1],q[2]);G.rotation.y=-TH[i];MG.add(G);const W=WALL+.8,H=7.2;
+  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.5,H+1,.5),gr);p.position.set(0,(H+1)/2,sd*W);G.add(p)});
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.7,.8,2*W),gr);beam.position.set(0,H+.6,0);G.add(beam);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.6,2.6,6.4),bk);box.position.set(0,H-1.1,0);G.add(box);
+  LVS.gl=[];LVS.gg=[];const lg=new THREE.CircleGeometry(.36,20);lg.rotateY(-Math.PI/2);
+  for(let k=0;k<5;k++){const z=(k-2)*1.25,m=new THREE.MeshBasicMaterial({color:0x300606});LVS.gl.push(m);
+    for(const y of[-.55,.45]){const l=new THREE.Mesh(lg,m);l.position.set(-.32,H-1.1+y,z);G.add(l)}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute([-.5,H-1.15,z],3));
+    const gp=new THREE.Points(pg,new THREE.PointsMaterial({size:5,map:glowTex(255,40,20),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gp.visible=false;G.add(gp);LVS.gg.push(gp)}
+}
+/* 코스를 따라 도로 옆 띠 (i0~i1, 옆 o0~o1) */
+function mzRibbon(i0,i1,o0,o1,y,mat,uvs){
+  const p=[],uv=[],ix=[];let n=0;
+  for(let j=i0;j<=i1;j++){const k=(j%N+N)%N,a=typeof o0==='function'?o0(k):o0,b=typeof o1==='function'?o1(k):o1,q=TP[k],t=TN[k];
+    p.push(q[0]+t[0]*a,TY[k]+y,q[1]+t[1]*a,q[0]+t[0]*b,TY[k]+y,q[1]+t[1]*b);uv.push(0,TS[k]/(uvs||8),Math.abs(b-a)/(uvs||8),TS[k]/(uvs||8));
+    if(n++)ix.push(n*2-4,n*2-3,n*2-2,n*2-3,n*2-1,n*2-2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);MG.add(new THREE.Mesh(g,mat))}
+function buildMonza(){
+  TOBS=[];TKB=new Map();MZS.t=0;MZS.flags=[];
+  let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P3=(i,lat,y)=>{const k=(i%N+N)%N,q=tkAt(k,lat);return[q[0],(TY[k]||0)+y,q[1]]};
+  const mI=d=>((Math.round(d/5760*N))%N+N)%N;   /* 코스 거리(m) → 칸 */
+  const far=(x,z,r)=>{for(let j=0;j<N;j+=2){const dx=x-TP[j][0],dz=z-TP[j][1];if(dx*dx+dz*dz<r*r)return false}return true};
+  const glowP=(pts,size,tex,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:tex||glowTex(255,255,255),transparent:true,opacity:op==null?1:op,blending:THREE.AdditiveBlending,depthWrite:false}));MG.add(p);return p};
+  /* --- 흰 가장자리 선 + 출발 그리드 + 출발선 --- */
+  const wM=new THREE.MeshBasicMaterial({color:0xf4f4f4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  strip(HALF-.6,HALF-.32,.025,()=>[0,0],wM);strip(-HALF+.32,-HALF+.6,.025,()=>[0,0],wM);
+  for(let k=1;k<=10;k++){const i=(N-k*2)%N,sd=k%2?-1:1,q=P3(i,sd*3.4,.03),g=new THREE.PlaneGeometry(.35,3.2);g.rotateX(-Math.PI/2);tkAdd(g,wM,q[0],q[1],q[2],-TH[i])}
+  f1Gantry(6,P3);
+  /* --- 코너 바깥 자갈밭 (곡률이 큰 곳) --- */
+  {const K=[];for(let i=0;i<N;i++){let d=TH[(i+4)%N]-TH[(i+N-4)%N];d=Math.atan2(Math.sin(d),Math.cos(d));K.push(d/(8*SP))}
+    const grT=tkTex(128,128,(x,w,h)=>{x.fillStyle='#c9b48a';x.fillRect(0,0,w,h);for(let k=0;k<1400;k++){const v=150+Math.random()*90|0;x.fillStyle=`rgb(${v},${v-14|0},${v-44|0})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+    grT.wrapS=grT.wrapT=THREE.RepeatWrapping;const grM=new THREE.MeshBasicMaterial({map:grT,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    let i=0;while(i<N){if(Math.abs(K[i])>1/140){let j=i;while(j<N-1&&Math.abs(K[j+1])>1/140)j++;const sg=-Math.sign(K[Math.round((i+j)/2)]);
+        const a=i-14,b=j+26;mzRibbon(a,b,sg*(HALF+1.6),sg*(WALL-.6),.015,grM,6);i=j+20}else i++}}
+  /* --- 철망 펜스 + 광고판 --- */
+  const fenceT=tkTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(90,96,104,.5)';x.lineWidth=1.4;for(let k=-64;k<128;k+=16){x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();x.beginPath();x.moveTo(k+64,0);x.lineTo(k,64);x.stroke()}
+    x.fillStyle='rgba(70,74,80,.95)';x.fillRect(0,0,4,h);x.fillRect(0,0,w,3)});fenceT.wrapS=fenceT.wrapT=THREE.RepeatWrapping;
+  const fM=new THREE.MeshBasicMaterial({map:fenceT,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  [-1,1].forEach(sd=>wallStrip(sd*(WALL+.9),3.6,fM,2.6,0,N,1.1));
+  const ADS=[['MONZA','#c8101e','#ffffff'],['GRAN PREMIO D\'ITALIA','#0b0b0f','#ffd400'],['ARNGBECHU','#0a2a5a','#4de1ff'],['TEMPIO DELLA VELOCITÀ','#ffffff','#c8101e'],['FORZA TIFOSI','#ffd400','#111111'],['AUTODROMO 5.8 KM','#14532d','#ffffff']];
+  const adT=tkTex(2048,64,(x,w,h)=>{const pw=w/ADS.length;ADS.forEach(([t,bg,fg],k)=>{x.fillStyle=bg;x.fillRect(k*pw,0,pw,h);x.fillStyle=fg;x.font='900 '+(t.length>16?30:40)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,k*pw+pw/2,h/2+2);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(k*pw,0,3,h)})});
+  adT.wrapS=THREE.RepeatWrapping;
+  [THREE.FrontSide,THREE.BackSide].forEach(s=>{const m=new THREE.MeshBasicMaterial({map:adT,side:s});wallStrip(WALL+.75,1.1,m,s===THREE.FrontSide?-96:96,0,N,0);wallStrip(-WALL-.75,1.1,m,s===THREE.FrontSide?96:-96,0,N,0)});
+  /* --- 관중석 (티포시: 빨간 옷이 많음) --- */
+  const crowdT=tkTex(256,256,(x,w,h)=>{x.fillStyle='#3a3f48';x.fillRect(0,0,w,h);const pal=['#c8101e','#d8141f','#e0201a','#ff2a2a','#ffd400','#ffffff','#1e8a3c','#2a3a7a','#e8c8a8','#b00f18'];
+    for(let r=0;r<16;r++)for(let k=0;k<32;k++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(k*8+1,r*16+4,6,9);x.fillStyle='#e9c9a9';x.fillRect(k*8+2,r*16+1,4,3)}});
+  crowdT.wrapS=crowdT.wrapT=THREE.RepeatWrapping;
+  const crowdM=new THREE.MeshBasicMaterial({map:crowdT,side:THREE.DoubleSide}),standW=tkM(0x9aa0a8,{side:THREE.DoubleSide}),roofM=tkM(0xd8dce2,{side:THREE.DoubleSide}),roofU=tkM(0x6a7078,{side:THREE.DoubleSide});
+  const flagT=tkTex(96,64,(x,w,h)=>{['#14904a','#f4f4f4','#d01c24'].forEach((c2,k)=>{x.fillStyle=c2;x.fillRect(k*w/3,0,w/3,h)})}),flagM=new THREE.MeshBasicMaterial({map:flagT,side:THREE.DoubleSide});
+  const redFlagM=tkM(0xd8141f,{side:THREE.DoubleSide}),poleM=tkM(0xd0d4da);
+  const stand=(i0,i1,sd,o0,depth,hgt,roof)=>{for(let i=i0;i<i1;i+=5){const j=Math.min(i+5,i1),A=P3(i,sd*o0,2.2),B=P3(j,sd*o0,2.2),C=P3(j,sd*(o0+depth),hgt),D=P3(i,sd*(o0+depth),hgt),len=Math.abs(TS[(j%N+N)%N]-TS[(i%N+N)%N])||5*SP;
+      lvQuad(A,B,C,D,crowdM,len/14,Math.hypot(depth,hgt)/8);lvQuad(P3(i,sd*o0,0),P3(j,sd*o0,0),B,A,standW,1,1);lvQuad(D,C,P3(j,sd*(o0+depth),0),P3(i,sd*(o0+depth),0),standW,1,1);
+      if(roof){const r=hgt+7;lvQuad(P3(i,sd*(o0-2),r),P3(j,sd*(o0-2),r),P3(j,sd*(o0+depth+1),r+3),P3(i,sd*(o0+depth+1),r+3),roofM,1,1);
+        if(((i-i0)/5|0)%3===0){const b=P3(i,sd*(o0+depth+1),0);tkAdd(new THREE.BoxGeometry(.6,r+3,.6),roofU,b[0],(r+3)/2,b[2],0)}}
+      if(((i-i0)/5|0)%4===1){const f=P3(i,sd*(o0+depth*.5),hgt*.5+2.4);tkAdd(new THREE.CylinderGeometry(.05,.05,3.2,4),poleM,f[0],f[1]+1.2,f[2],0);const fg=new THREE.PlaneGeometry(1.8,1.1);fg.translate(.9,0,0);tkAdd(fg,rnd()<.5?flagM:redFlagM,f[0],f[1]+2.3,f[2],rnd()*6)}}};
+  /* 메인 직선: 안쪽 큰 관중석(지붕), 바깥 피트 건물 + 그 뒤 관중석 */
+  const sA=mI(5480),sB=mI(5760)+N,sC=mI(380);
+  stand(sA,sB+mI(380),1,WALL+8,30,22,true);
+  {const garT=tkTex(512,128,(x,w,h)=>{x.fillStyle='#e7e9ec';x.fillRect(0,0,w,h);for(let k=0;k<4;k++){x.fillStyle='#20242c';x.fillRect(10+k*128,40,108,h-40);
+      x.fillStyle=['#c8101e','#0a6cff','#ff8a00','#14b37d'][k];x.fillRect(10+k*128,40,108,8)}x.fillStyle='#1b1e24';x.font='800 22px system-ui,sans-serif';x.fillText('PIT LANE · MONZA',14,26)});
+    garT.wrapS=THREE.RepeatWrapping;const garM=new THREE.MeshBasicMaterial({map:garT,side:THREE.DoubleSide}),upT=winTex(311),upM=tkM(0xffffff,{map:upT,side:THREE.DoubleSide});
+    const a=mI(5420),b=mI(5760)+mI(300)+N,o=-(WALL+12);
+    for(let i=a;i<b;i+=6){const j=Math.min(i+6,b),len=6*SP;lvQuad(P3(i,o,0),P3(j,o,0),P3(j,o,10),P3(i,o,10),garM,len/26,1);
+      lvQuad(P3(i,o-4,10),P3(j,o-4,10),P3(j,o-4,18),P3(i,o-4,18),upM,len/14,1);
+      lvQuad(P3(i,o,10),P3(j,o,10),P3(j,o-24,10),P3(i,o-24,10),roofU,1,1);lvQuad(P3(i,o-4,18),P3(j,o-4,18),P3(j,o-24,18),P3(i,o-24,18),roofM,1,1);lvQuad(P3(i,o-24,0),P3(j,o-24,0),P3(j,o-24,18),P3(i,o-24,18),roofU,1,1)}
+    stand(a+6,b-6,-1,WALL+38,22,24,true)}
+  /* 시상대: 피트 건물에서 트랙 위로 튀어나온 발코니 (몬자 명물) */
+  {const i=(N-14)%N,G=new THREE.Group(),q=P3(i,0,0);G.position.set(q[0],q[1],q[2]);G.rotation.y=-TH[i];MG.add(G);
+    const L=2*WALL+14,off=-(WALL+12)/2-1,y=13;
+    const podT=tkTex(512,64,(x,w,h)=>{['#14904a','#f4f4f4','#d01c24'].forEach((c2,k)=>{x.fillStyle=c2;x.fillRect(0,k*h/3,w,h/3)});x.fillStyle='#111';x.font='900 30px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('PODIO · MONZA',w/2,h/2+2)});
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(9,1.6,L),[tkM(0xdfe3e8),tkM(0xdfe3e8),tkM(0xf2f4f6),tkM(0x9aa0a8),new THREE.MeshBasicMaterial({map:podT}),new THREE.MeshBasicMaterial({map:podT})]);deck.position.set(0,y,-L/2+WALL+2);G.add(deck);
+    [[0,3],[-2.4,2],[2.4,1.4]].forEach(([z,hh],k)=>{const s=new THREE.Mesh(new THREE.BoxGeometry(2.2,hh,2.2),tkM([0xffd34a,0xd6dbe2,0xd08a4a][k]));s.position.set(0,y+.8+hh/2,z-L/2+WALL+2+L*.35);G.add(s)});
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,L),tkM(0xffffff));rail.position.set(-4.4,y+1.4,-L/2+WALL+2);G.add(rail);
+    const pl=new THREE.Mesh(new THREE.BoxGeometry(.8,y,.8),tkM(0xbfc4ca));pl.position.set(0,y/2,WALL+2.5);G.add(pl)}
+  /* 다른 관중석: 레티필로 바깥, 쿠르바 그란데, 레즈모, 아스카리, 파라볼리카 바깥 */
+  [[1040,-1,26,16],[1200,1,20,12],[2560,-1,20,12],[2950,-1,18,10],[4100,1,24,14],[4200,-1,20,12],[5300,-1,30,18],[5420,1,22,14]].forEach(([d,sd,depth,h])=>{const i=mI(d);stand(i-22,i+22,sd,WALL+9,depth,h,true)});
+  /* --- 옛 고가 뱅크(소프라엘레바타) 다리: 세라글리오 직선 위를 가로지르는 경사진 콘크리트 곡선 --- */
+  {const i=mI(3480),h=TH[i],dx=Math.cos(h),dz=Math.sin(h),R=330,cx=TP[i][0]+dx*R,cz=TP[i][1]+dz*R,a0=Math.atan2(TP[i][1]-cz,TP[i][0]-cx);
+    const conT=tkTex(256,64,(x,w,h2)=>{x.fillStyle='#b8b6ae';x.fillRect(0,0,w,h2);for(let k=0;k<400;k++){const v=150+Math.random()*60|0;x.fillStyle=`rgba(${v},${v},${v-6},.6)`;x.fillRect(Math.random()*w,Math.random()*h2,3,2)}
+      x.fillStyle='rgba(60,58,54,.35)';for(let k=0;k<w;k+=32)x.fillRect(k,0,2,h2);x.fillStyle='#8f8c84';x.fillRect(0,h2-6,w,6)});conT.wrapS=THREE.RepeatWrapping;
+    const deckM=new THREE.MeshBasicMaterial({map:conT,side:THREE.DoubleSide}),undM=tkM(0x7e7b74,{side:THREE.DoubleSide}),pilM=tkM(0x9d9a92);
+    const pos=[],uv=[],ix=[],pu=[],pv=[],px=[];const SEG=90,W=16;
+    for(let s=0;s<=SEG;s++){const a=a0+(s/SEG-.5)*1.5,ca=Math.cos(a),sa=Math.sin(a),d=Math.abs(s/SEG-.5)*2,y=9.5+d*2;
+      /* 안쪽 가장자리 낮게, 바깥 높게 (가파른 뱅크) */
+      const ix0=cx+ca*(R-W/2),iz0=cz+sa*(R-W/2),ox=cx+ca*(R+W/2),oz=cz+sa*(R+W/2);
+      pos.push(ix0,y,iz0,ox,y+7.5,oz);uv.push(s*1.2,0,s*1.2,1);pu.push(ix0,y-1.2,iz0,ox,y+6.3,oz);
+      if(s){const k=s*2;ix.push(k-2,k-1,k,k-1,k+1,k)}
+      if(s%6===3){for(const r of[R-W/2+1.5,R+W/2-1.5]){const x=cx+ca*r,z=cz+sa*r;if(far(x,z,WALL+2.5)){const top=r<R?y:y+6.3;tkAdd(new THREE.BoxGeometry(1.4,top,1.4),pilM,x,top/2,z,-a)}}}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);MG.add(new THREE.Mesh(g,deckM));
+    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pu,3));g2.setIndex(ix);MG.add(new THREE.Mesh(g2,undM));
+    /* 다리 앞 큰 글씨 판 */
+    const sT=tkTex(512,64,(x,w,h2)=>{x.fillStyle='#c8101e';x.fillRect(0,0,w,h2);x.fillStyle='#fff';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MONZA · SOPRAELEVATA',w/2,h2/2+2)});
+    const q=P3(i,0,0),sg=new THREE.Mesh(new THREE.PlaneGeometry(2*WALL,2.4),new THREE.MeshBasicMaterial({map:sT,side:THREE.DoubleSide}));sg.position.set(q[0]-dx*(W/2+.3),9.5-1.6,q[2]-dz*(W/2+.3));sg.rotation.y=-h-Math.PI/2;MG.add(sg)}
+  /* --- 몬자 공원 숲 (나무) --- */
+  {let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;TP.forEach(p=>{bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);bz0=Math.min(bz0,p[1]);bz1=Math.max(bz1,p[1])});
+    const crownM=new THREE.MeshBasicMaterial({vertexColors:true}),trunkM=tkM(0x4a3a2a);
+    const keep=[[mI(5560),mI(300)+N,110]];   /* 메인 직선 관중석·피트 주변은 비움 */
+    const busy=(x,z)=>{for(const [a,b,r] of keep)for(let j=a;j<=b;j+=4){const k=j%N,dx=x-TP[k][0],dz=z-TP[k][1];if(dx*dx+dz*dz<r*r)return true}return false};
+    let cnt=0;
+    for(let gx=bx0-320;gx<bx1+320;gx+=28)for(let gz=bz0-320;gz<bz1+320;gz+=28){
+      if(rnd()<.35)continue;const x=gx+(rnd()-.5)*20,z=gz+(rnd()-.5)*20;
+      if(!far(x,z,WALL+10)||busy(x,z))continue;
+      const tall=rnd()<.3,h=tall?14+rnd()*8:8+rnd()*6,r=tall?2.2+rnd():3.4+rnd()*2.2,g=.75+rnd()*.35;
+      const col=new THREE.Color(.16*g,(.36+rnd()*.12)*g,.14*g);
+      tkAdd(new THREE.CylinderGeometry(.25,.4,h*.45,5),trunkM,x,h*.22,z,0);
+      if(tall){const cg=new THREE.ConeGeometry(r,h*.85,7);tkAdd(cg,crownM,x,h*.55,z,rnd()*3,col)}
+      else{const cg=new THREE.IcosahedronGeometry(r,0);cg.scale(1,.85,1);tkAdd(cg,crownM,x,h*.62,z,rnd()*3,col);if(rnd()<.5){const c2=new THREE.IcosahedronGeometry(r*.75,0);tkAdd(c2,crownM,x+r*.5,h*.5,z+r*.3,0,col.clone().multiplyScalar(.9))}}
+      cnt++}
+    MZS.trees=cnt}
+  /* --- 이탈리아 국기 깃대 (메인 직선 안쪽) --- */
+  for(let d=5500;d<5760+260;d+=40){const i=mI(d%5760),b=P3(i,WALL+4,0);tkAdd(new THREE.CylinderGeometry(.08,.1,9,5),poleM,b[0],4.5,b[2],0);const fg=new THREE.PlaneGeometry(2.6,1.6);fg.translate(1.3,0,0);tkAdd(fg,flagM,b[0],8.1,b[2],-TH[i])}
+  /* --- 파라볼리카 바깥 큰 MONZA 간판 --- */
+  {const i=mI(5150),q=P3(i,-(WALL+30),0),t=tkTex(512,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#c8101e';x.fillRect(0,0,w,14);x.fillStyle='#14904a';x.fillRect(0,h-14,w,14);
+      x.fillStyle='#111';x.font='900 78px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MONZA',w/2,h/2+3)});
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(26,6.5),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));s.position.set(q[0],12,q[2]);s.rotation.y=-TH[i]+Math.PI/2;MG.add(s);
+    [-1,1].forEach(e=>tkAdd(new THREE.BoxGeometry(.6,9,.6),poleM,q[0]+Math.cos(TH[i])*e*10,4.5,q[2]+Math.sin(TH[i])*e*10,0))}
+  F1C.zs=lvCorners();lvCornerViz();
+  tkFlush();
+}
+function monzaFrame(dt){f1cTick(dt);MZS.t+=dt}
+/* === Monza 끝 === */
+SKIES.monza='DATAURI';
 
 
 /* ================= Pyongyang 맵 =================
@@ -3833,7 +3960,7 @@ function setMap(id){
   strip(HALF,HALF+1.4,.02,(i,s)=>[TS[i]/4,s],kerbM);
   strip(-HALF-1.4,-HALF,.02,(i,s)=>[TS[i]/4,s],kerbM);}
   const dashT=mkTex(8,64,(x)=>{x.fillStyle='#fff';x.fillRect(0,0,8,26)});
-  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw&&!D.lv){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
+  if(!D.touge&&!D.coast&&!D.jp&&!D.vc&&!D.kw&&!D.lv&&!D.mz){const dM=new THREE.MeshBasicMaterial({map:dashT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});strip(-.18,.18,.03,(i,s)=>[s,TS[i]/8],dM);if(D.py)[-4.5,4.5].forEach(l=>strip(l-.14,l+.14,.03,(i,s)=>[s,TS[i]/8],dM))}
   /* 바리케이드 */
   if(BR)buildBridge();
   if(D.rail){
@@ -3852,7 +3979,7 @@ function setMap(id){
   if(D.lamps)buildLamps(D.lamps);
   if(D.tokyo)buildTokyo();
   if(D.ny)buildNY();
-  F1C.zs=[];if(D.lv)buildVegas();
+  F1C.zs=[];if(D.lv)buildVegas();if(D.mz)buildMonza();
   if(D.py)buildPyongyang();
   if(D.kw)buildKW();
   if(D.touge)buildTouge();
@@ -3873,7 +4000,7 @@ function setMap(id){
   $('msg').textContent='한 바퀴를 완주하면 올릴 수 있어요.';
   if(SKM)skidClear();reset();mmSetup();
   document.querySelectorAll('.maps button').forEach(b=>b.setAttribute('aria-checked',b.dataset.map===id));
-  if(MODE==='lap'&&id!=='vegas'){try{localStorage.setItem('drift-map',id)}catch(e){}}
+  if(MODE==='lap'&&!D.f1){try{localStorage.setItem('drift-map',id)}catch(e){}}else if(MODE==='lap'&&D.f1){try{localStorage.setItem('drift-f1map',id)}catch(e){}}
 }
 
 /* 헤드라이트 빛 번짐 */
@@ -4276,7 +4403,7 @@ function mmSetup(){
   if(MAPID==='practice')mmPractice();
 }
 mmSetup();addEventListener('resize',mmSetup);
-let _m0='seoul';try{_m0=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(_m0==='kwar'&&!KW_OK||_m0==='vegas')_m0='seoul';
+let _m0='seoul';try{_m0=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(_m0==='kwar'&&!KW_OK||(MAPS[_m0]&&MAPS[_m0].f1))_m0='seoul';
 setMap(_m0);
 function drawMap(){
   mg.clearRect(0,0,mw,mh);mg.drawImage(mbase,0,0);if(MODE==='duel')drawOppMM();
@@ -4642,7 +4769,7 @@ function loop(now){
   lcTick(dt);if(MODE==='duel'){duelFrame(dt,now)}else if(MODE==='lap'||MODE==='bike')ghostFrame(dt,now);else ghostOff();
   if(MODE==='practice'&&started)pracFrame(dt);
   selfFrame(dt);
-  if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
+  if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='monza')monzaFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
   camY+=((AIR?cy:(TY[ci]||0))-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):(TSL[ci]||0))-camP)*Math.min(1,dt*3);
@@ -4657,7 +4784,7 @@ function loop(now){
   const fov=62+20*nitroK+7*SPD.k-4*clamp(DMG.jp,0,1.5);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
   drawFx(dt);
   sky.position.set(cam.position.x,cam.position.y+SKY_Y-1.15,cam.position.z);if(WATERT)WATERT.offset.x+=dt*.012;
-  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
+  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
   drawMap();
   {const C=CARS[CARID],deg=steer*(C.wdeg||130);wheelEl.style.transform='translate(-50%,-50%) rotate('+deg.toFixed(1)+'deg)';if(C.arm)armFrame(C.arm,deg);if(F1TY.on)tyreFrame(dt)}
   if(started)R.render(S,cam);
@@ -4909,7 +5036,7 @@ const HDR={apikey:KEY,'Content-Type':'application/json'};
 /* RICH: scores 표에 map / mode / stage 열이 있으면 true, 없으면 false (처음엔 모름) */
 var RICH=null;
 var MODE='lap',HOLD=false,DEAD=false,PLAYER='';
-const MAPLABEL={vegas:'Las Vegas (F1)',seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
+const MAPLABEL={vegas:'Las Vegas (F1)',monza:'Monza (F1)',seoul:'Seoul',mountain:'Mountain Pass',xmas:'Christmas',tokyo:'Tokyo Neon',ny:'New York',pyongyang:'North Korea',kwar:'Korean War',touge:'Midnight Touge',coast:'Coastal Cliff Highway',jtouge:'Japan Touge',volcano:'Volcano Escape',ship:'Cargo Ship',alps:'Alps',canyon:'Red Canyon'};
 const HARD_STAGES=['xmas','seoul','mountain','ship','alps','canyon']; /* 쉬운 순서. 새 맵은 이 배열 뒤에 이름만 추가하면 다음 스테이지가 돼요 */
 /* 스테이지마다 허용 충돌 횟수가 줄어들어요: 1스테이지 10번 → 2스테이지 9번 → 3스테이지 8번 …
    (맵이 6개가 되면 10·9·8·7·6·5번). 시작 횟수는 HARD_FIRST, 최소는 HARD_MIN. 충돌 횟수는 스테이지마다 새로 세요. */
@@ -4924,7 +5051,7 @@ function boardUrl(){
   return SB+'?select=name,lap_ms'+dsel()+'&mode=eq.lap&map=eq.'+LBMAP+'&order=lap_ms.asc&limit=200';
 }
 /* 개인 랩타임 순위표는 맵마다 따로. 위쪽 탭으로 다른 맵 순위도 볼 수 있어요 (m을 안 주면 지금 맵) */
-const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar','vegas'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
+const LB_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','kwar','vegas','monza'],BIKE_MAPS=['coast','jtouge','volcano'],BMLABEL={coast:'🏍️ Coast',jtouge:'🏍️ Japan Touge',volcano:'🏍️ Volcano'};
 let LBMAP='seoul';
 function lbTabs(){
   const row=$('lbTabs');if(!row.children.length)LB_MAPS.forEach(id=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.map=id;b.textContent=MAPLABEL[id];b.onclick=()=>loadBoard(id);row.append(b)});
@@ -5142,8 +5269,8 @@ function applyMode(){
   VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(F1ON?'f1':CARID==='f1'?carSaved():CARID);
   $('nit').querySelector('span').textContent=VEH==='bike'?'드리프트 충전':'니트로';
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
-  if(F1ON)setMap('vegas');else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
-  else{let m='seoul';try{m=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(m==='kwar'&&!KW_OK||m==='vegas')m='seoul';setMap(MAPLABEL[m]?m:'seoul')}
+  if(F1ON){let m='vegas';try{m=localStorage.getItem('drift-f1map')||'vegas'}catch(e){}setMap(MAPS[m]&&MAPS[m].f1?m:'vegas')}else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
+  else{let m='seoul';try{m=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(m==='kwar'&&!KW_OK||(MAPS[m]&&MAPS[m].f1))m='seoul';setMap(MAPLABEL[m]?m:'seoul')}
   $('name').value=PLAYER;loadBoard();
 }
 /* 오토바이 맵 고르기 (drift-bmap) */
@@ -5569,7 +5696,7 @@ function m3dPrep(id,scene){
 /* 조명: 모델(빛을 받는 재질)에만 영향. 맵마다 밝기, 하늘 사진으로 반사 */
 const m3dHemi=new THREE.HemisphereLight(0xdfe8ff,0x2a2630,1),m3dSun=new THREE.DirectionalLight(0xffffff,1);
 m3dSun.position.set(.6,1,.35);S.add(m3dHemi);S.add(m3dSun);
-const M3L={vegas:[1,.85],seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
+const M3L={vegas:[1,.85],monza:[1.15,1.1],seoul:[.85,.75],xmas:[.95,.7],tokyo:[.8,.65],ny:[.85,.7],pyongyang:[1.05,.95],touge:[.7,.6],mountain:[1.15,1.25]};
 let m3dPM=null;const m3dEnv={};
 function m3dEnvFor(id){
   if(m3dEnv[id]!==undefined)return m3dEnv[id];
