@@ -677,6 +677,10 @@ body[data-mode=replay] #sec{display:none}
 @keyframes ccb{from{opacity:.65}to{opacity:1}}body[data-mode=replay] #cc,body.tp #cc.x{display:none}
 @media (orientation:landscape) and (max-height:500px){#cc{top:44px;padding:3px 8px;gap:2px;min-width:0;background:#0b0d14b3}#cc b{font-size:11px}#cc li{font-size:9.5px;padding:1px 6px}#cc em{font-size:10px}#cc:not(.perfect):not(.good):not(.miss) em{display:none}#cc.perfect b{font-size:14px}}
 body.f1 #ds,body.truck #ds{display:none!important}body.truck #nit,body.truck .pad button[data-k=nitro],body.truck #gg{display:none!important}#trc{position:absolute;left:28.06%;top:60.33%;width:22.22%;height:20%;display:none}body.truck #trc{display:block}#trh{display:none;position:fixed;left:10px;top:158px;width:210px;box-sizing:border-box;padding:7px 10px 8px;border-radius:10px;background:#0b0d14cc;border:1px solid #3a4250;pointer-events:none;font-size:12px;color:#9ec9ff;text-shadow:0 1px 3px #000}body.truck #trh{display:block}body.tp.truck #trh{top:158px}#trh .t1{display:flex;align-items:center;gap:10px;margin-bottom:5px}#trh .t1 b{font-size:20px;color:#7fe08a;font-weight:900;min-width:44px}#trh .t1 i{font-style:normal;font-weight:800;padding:2px 8px;border-radius:6px;border:1px solid #2c3a48;color:#4a5a6a}#trh .t1 i.on{background:#16a34a;border-color:#3ae06a;color:#fff}#trh .t2{display:flex;align-items:center;gap:8px}#trh .t2 span{white-space:nowrap}#trh .bb{flex:1;height:8px;border-radius:4px;background:#1a2430;overflow:hidden}#trh .bb i{display:block;height:100%;width:8%;background:#4ac8ff}#trw{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:30;display:none;padding:8px 18px;border-radius:10px;font-weight:900;font-size:clamp(16px,2.4vw,24px);color:#fff;pointer-events:none;text-shadow:0 2px 6px #000;white-space:nowrap}#trw.on{display:block}#trw.hot{background:#c2410cd0}#trw.tip{background:#d8202ad8;animation:trBl .45s infinite alternate}@keyframes trBl{to{opacity:.5}}@media (max-width:760px){#trh{width:150px;top:118px}}@media (orientation:landscape) and (max-height:500px){#trh{left:max(8px,env(safe-area-inset-left));top:86px;width:150px;padding:3px 8px;font-size:10px}#trh .t1{margin-bottom:2px}#trh .t1 b{font-size:15px}#trw{top:70px;font-size:13px;padding:5px 12px}}body.f1 .pad button[data-k=hand]{visibility:hidden}
+/* 일시정지 (모든 모드, 1vs1만 빼고) */
+#pzBtn{position:fixed;right:112px;top:118px;z-index:6;padding:6px 12px;font-size:13px;cursor:pointer;display:none}body.pzok #pzBtn{display:block}#pz{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;background:#05070cb8;backdrop-filter:blur(3px)}#pz.on{display:flex}#pz .pzb{width:min(360px,86vw);padding:20px 22px 16px;border-radius:18px;background:#121620f2;border:2px solid #f2c230;text-align:center;color:#e8ecf4;box-shadow:0 14px 50px #000b}#pz h2{margin:0 0 4px;font-size:26px;color:#ffd84a;letter-spacing:1px}#pz p{margin:0 0 14px;font-size:13px;color:#aab4c4}#pz button{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;border:1px solid #3a4560;background:#1c2232;color:#fff;font:800 16px system-ui;cursor:pointer}#pz button:hover{border-color:#f2c230}#pz button.go{background:linear-gradient(#ffd84a,#f2a31c);color:#1a1200;border:0;font-size:18px}#pz button[hidden]{display:none}#pz small{display:block;margin-top:8px;font-size:11px;color:#8a94a6}#pz small b{color:#ffd84a}@media (orientation:landscape) and (max-height:500px){#pzBtn{top:112px;right:calc(max(8px,env(safe-area-inset-right)) + 80px);padding:4px 9px;font-size:11px}#pz .pzb{padding:10px 16px 8px}#pz h2{font-size:18px}#pz p{margin-bottom:6px}#pz button{margin:5px 0;padding:7px;font-size:13px}#pz small{display:none}}
+/* 트럭 전복 경고등: 넘어갈 쪽 화면 가장자리가 빨갛게 (trTipLights) */
+.trtl{position:fixed;top:0;bottom:0;left:0;width:18vw;z-index:24;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,16,16,.85),rgba(255,40,30,.35) 40%,rgba(255,40,30,0));display:flex;align-items:center;justify-content:flex-start;transition:opacity .08s}.trtl.r{left:auto;right:0;justify-content:flex-end;background:linear-gradient(270deg,rgba(255,16,16,.85),rgba(255,40,30,.35) 40%,rgba(255,40,30,0))}.trtl b{margin:0 12px;padding:6px 10px;border-radius:8px;background:#000a;color:#fff;font:900 clamp(13px,1.6vw,18px) system-ui;white-space:nowrap;text-shadow:0 1px 3px #000}.trtl.bl{animation:trBl .22s infinite alternate}@media (orientation:landscape) and (max-height:500px){.trtl b{font-size:11px;padding:3px 6px;margin:0 6px}}
 /* 트럭 조작법: 홈 상자 #trGuide · 운전 중 카드 #trg · 버튼 #trgBtn */
 #trGuide{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#2a1d06,#3a2a08);border:1px solid #f2b51c;color:#ffe9b0;font-size:13px;line-height:1.5}body.truck #trGuide{display:block}#trGuide h3,#trg h3{margin:0 0 6px;font-size:15px;color:#ffd24a}#trGuide ol,#trg ol{margin:0;padding-left:20px}#trGuide li,#trg li{margin:3px 0;display:list-item!important;list-style:decimal;text-align:left}#trGuide li *,#trg li *{display:inline!important;writing-mode:horizontal-tb}#trGuide kbd,#trg kbd{padding:0 5px!important}#trGuide b,#trg b{color:#fff}#trGuide kbd,#trg kbd{display:inline-block;padding:0 6px;border-radius:5px;background:#000a;border:1px solid #f2b51c88;font:inherit;font-weight:800;color:#ffd24a}
 #trg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:none;width:min(560px,90vw);max-height:84vh;overflow:auto;box-sizing:border-box;padding:16px 18px 12px;border-radius:16px;background:#151006ee;border:2px solid #f2b51c;color:#ffe9b0;font-size:14px;line-height:1.55;box-shadow:0 10px 40px #000a}#trg.on{display:block}#trg .x{display:block;margin:10px auto 0;padding:7px 22px;border-radius:10px;border:0;background:#f2b51c;color:#1a1200;font-weight:900;font-size:14px;cursor:pointer}#trg .bar{height:3px;margin-top:8px;background:#f2b51c55;border-radius:2px;overflow:hidden}#trg .bar i{display:block;height:100%;width:100%;background:#f2b51c;transform-origin:left}#trg.auto .bar i{animation:trgBar 10s linear forwards}@keyframes trgBar{to{transform:scaleX(0)}}#trg:not(.auto) .bar{display:none}
@@ -773,7 +777,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
 <canvas id="mm"></canvas>
 <div id="bk"><img id="bkimg" src="DATAURI" alt=""><div id="bdash"><div id="bdRpm"><s></s></div><b id="bdSpd">0<small>km/h</small></b><i id="bdGear">N</i></div></div>
 <div id="bdrift"><b>DRIFT</b><span id="bdA"></span></div>
-<div id="nit"><span>니트로</span><div class="nb"><i id="nbar"></i></div></div><div id="trh"><div class="t1"><b id="trG">N</b><i id="trRet">리타더</i></div><div class="t2"><span>브레이크 온도</span><div class="bb"><i id="trBT"></i></div></div></div><div id="trw"></div>
+<div id="nit"><span>니트로</span><div class="nb"><i id="nbar"></i></div></div><div id="trh"><div class="t1"><b id="trG">N</b><i id="trRet">리타더</i></div><div class="t2"><span>브레이크 온도</span><div class="bb"><i id="trBT"></i></div></div></div><div id="trw"></div><div id="trL" class="trtl"><b></b></div><div id="trR" class="trtl r"><b></b></div>
 <div class="hud" id="tl">
   <div><b id="cur">0:00.000</b><span>현재 랩</span></div>
   <div><b id="last">-</b><span>직전 랩</span></div>
@@ -781,7 +785,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
   <div id="ghc"><b id="ghd">-</b><span id="ghs">👻 1등</span></div>
 </div>
 <div class="hud" id="tr"><div id="bar"><i id="rpm"></i></div><div id="snd" style="font-size:12px;margin-top:6px;color:#cdd7e6"></div></div>
-<button id="bt">순위표 (L)</button>
+<button id="bt">순위표 (L)</button><button id="pzBtn" type="button" title="일시정지 (P)">⏸ 일시정지</button><div id="pz" role="dialog" aria-label="일시정지"><div class="pzb"><h2>⏸ 일시정지</h2><p>잠깐 멈췄어요. 시간도 멈춰 있어요!</p><button type="button" id="pzGo" class="go">▶ 계속하기</button><button type="button" id="pzAgain">↻ 처음부터 다시</button><button type="button" id="pzExit">← 나가기</button><small>컴퓨터: <b>P</b> 키로 멈추고 · 다시 <b>P</b>나 <b>Esc</b>로 계속</small></div></div>
 <button id="back" type="button">← 나가기</button>
 <button id="again" type="button">↻ 다시하기</button><button id="trgBtn" type="button">❓ 트럭 조작법</button><div id="trg" role="dialog" aria-label="트럭 조작법"><h3>🚛 트럭 운전 방법</h3><ol><li><b>가속 · 브레이크 · 핸들</b>은 자동차와 같아요. 기어는 <b>자동</b>이에요.</li><li><b>리타더</b> = <kbd class="trk">Space</kbd> (폰·태블릿: <kbd>리타더</kbd> 버튼). 엔진으로 속도를 줄여서 <b>브레이크가 안 뜨거워져요</b>. 내리막에선 리타더를 <b>꾹 누르고</b> 가요!</li><li>브레이크를 오래 밟으면 왼쪽 <b>브레이크 온도</b>가 빨개지고 브레이크가 <b>잘 안 들어요</b>. 그땐 리타더로 줄이고, 브레이크는 <b>짧게 끊어서</b> 밟아요.</li><li><b>커브 앞 노란 표지판 속도</b>까지 미리 줄여요. 커브에서 너무 빠르면 <b>트럭이 넘어져요</b>.</li><li>공사 구간(콘)은 반대 차로로 비켜 가고, <b>마주 오는 차</b>를 조심해요. 브레이크가 안 들으면 산 쪽 <b>자갈 긴급제동시설</b>로 들어가요.</li></ol><div class="bar"><i></i></div><button class="x" type="button">알겠어요 ✓</button></div><button id="ghBtn" type="button" aria-pressed="true">👻 고스트</button><button id="camBtn" type="button" aria-pressed="false" title="시점 바꾸기 (V)">🎥 3인칭</button>
 <div id="tph" aria-hidden="true"><b id="tpSpd">0</b><span>km/h</span><i id="tpGear">N</i></div>
@@ -3024,7 +3028,7 @@ function coastFrame(dt){if(CO_SEA){CO_SEA.offset.x+=dt*.004;CO_SEA.offset.y+=dt*
    구간 위치(터널·다리·공사·탈출로)는 꼭짓점 기준 거리로 smTY에서 계산(SMS.tun 등 = [시작 칸, 끝 칸]).
    차량 통행: 앞에 느린 차(우리 차로 +3.75m), 마주 오는 차(-3.75m). 부딪히면 크게 느려지고 차는 비상등 켜고 멈춤.
    좌표: 길은 북(-z)에서 남(+z)으로, 바다는 동쪽(+x, 진행 방향 왼쪽). 옆 위치 lat: +는 TN 쪽 = 산, -는 바다 쪽 (SM_SEA=-1). */
-const SM_W=[[-320,-1960,0,305],[-322,-1720,170,296],[-250,-1560,120,284],[-140,-1480,44,276],[-250,-1380,44,266],[-170,-1290,110,256],[-115,-1140,150,242],[-165,-990,170,226],[-205,-760,240,210],[-120,-560,140,198],[20,-455,150,186],[95,-280,190,174],[60,-80,170,160],[-35,70,130,146],[-75,430,46,108],[62,540,60,96],[75,720,140,80],[-25,880,130,64],[-85,1010,50,62],[40,1130,60,64],[132,1186,38,53],[58,1262,36,36],[162,1322,40,21],[215,1385,0,14],[240,1530,0,12]];   /* 2026-12-11: 마지막 꼭짓점 19~22 = 마지막 급경사 S자 내리막 (평균 약 13%) */
+const SM_W=[[-320,-1960,0,305],[-322,-1720,170,296],[-250,-1560,120,284],[-140,-1480,44,276],[-250,-1380,44,266],[-170,-1290,110,256],[-115,-1140,150,242],[-165,-990,170,226],[-205,-760,240,210],[-120,-560,140,198],[20,-455,150,186],[95,-280,190,174],[60,-80,170,160],[-35,70,130,146],[-75,430,46,108],[62,540,60,96],[75,720,140,82],[-25,880,130,80],[-85,1010,50,80],[40,1130,60,82],[132,1186,38,72],[58,1262,36,62],[162,1322,40,54],[215,1385,70,48],[256,1760,0,7],[262,1850,0,6]];   /* 2026-12-11: 마지막 꼭짓점 19~22 = 마지막 급경사 S자 내리막 → 꼭짓점 23~24 바다까지 쭉 뻗은 긴 직선 내리막(약 375m, 11%) */
 const SM_SEA=-1,SM_RAMPW=17,SM_REST=[-300,-232,-2012,-1888];   /* 탈출로 바깥 벽 위치, 휴게소 [x0,x1,z0,z1] */
 var SMS={sea:null,zt:null,secs:null,A:null,cars:[],pool:[],t:0,hits:0,hitT:0,rampT:0},WALLP=null;   /* WALLP: 산 쪽(+)만 벽 위치가 다를 때 (긴급제동시설) */
 const smIn=(i,R)=>!!R&&i>=R[0]&&i<=R[1];
@@ -3084,9 +3088,9 @@ function smDetail(){const t=tkTex(256,256,(x,w,h)=>{x.fillStyle='#dedad4';x.fill
   for(let k=0;k<600;k++){x.strokeStyle='rgba(70,95,55,'+(.15+Math.random()*.25)+')';x.lineWidth=1;const a=Math.random()*w,b=Math.random()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+(Math.random()-.5)*4,b-2-Math.random()*5);x.stroke()}});
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
 MAPS.sunset={half:7.5,wall:1.8,open:true,laps:1,truck:true,sm:true,sea:true,terrain:true,tcell:10,treeN:3400,treeD:340,te0:12,tw:15,tbase:smBase,tmod:smMod,tcut:smCut,prep:smPrep,tdetail:smDetail,
-  tbox:[-1250,600,-3200,1900],treeOk:(x,z)=>{const [a0,a1,b0,b1]=SM_REST;if(x>a0-14&&x<a1+10&&z>b0-14&&z<b1+14)return false;return !(z<-1900&&Math.abs(x-SM_W[0][0])<HALF+20)},
+  tbox:[-1250,600,-3200,2080],treeOk:(x,z)=>{const [a0,a1,b0,b1]=SM_REST;if(x>a0-14&&x<a1+10&&z>b0-14&&z<b1+14)return false;return !(z<-1900&&Math.abs(x-SM_W[0][0])<HALF+20)},
   grass:[[.25,.27,.17],[.31,.33,.2]],rock:[.55,.46,.43],night:[1.06,.9,.88],bg:0xa07888,fog:[0xa47c88,280,2700],gnd:0x2a2440,gy:-60,asph:0x50525c,kerb:['#5e6068','#53555c'],
-  pts:smPts,tyFn:smTY,finXZ:[215,1385],shoulder:0x56575f,guideScale:1.5};
+  pts:smPts,tyFn:smTY,finXZ:[256,1760],shoulder:0x56575f,guideScale:1.5};
 SKIES.sunset='DATAURI';
 function buildSunset(){
   TKB=new Map();const L=SM_SEA,M=-SM_SEA,[t0,t1]=SMS.tun,[v0,v1]=SMS.via,[g0,g1]=SMS.gorge,[r0,r1]=SMS.ramp,[w0,w1]=SMS.rw;   /* L: 바다 쪽 부호, M: 산 쪽 부호 */
@@ -3250,8 +3254,9 @@ function buildSunset(){
     [SMS.A[4]+12,SMS.A[6]-30,SMS.A[16]-20].forEach(i=>sign(clamp(i,2,N-3),M*(WP(i)+1.3),1.6,1.6,wt,1.8));
     /* 마지막 급경사: 큰 경고판 2개 + 빨강 줄무늬 */
     const fd=(t1,t2)=>tkM(0xffffff,{map:tkTex(256,128,(x,w,h)=>{x.fillStyle='#d8261c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.fillRect(8,8,w-16,h-16);x.fillStyle='#d8261c';x.textAlign='center';x.font='900 38px system-ui';x.fillText(t1,w/2,54);x.fillStyle='#111';x.font='800 24px system-ui';x.fillText(t2,w/2,98)}),side:THREE.DoubleSide});
-    sign(clamp(SMS.A[18]+20,2,N-3),M*(WP(SMS.A[18]+20)+1.6),3.6,1.8,fd('⚠ 급경사 14%','마지막 S자 내리막 · 리타더!'),2.4);
-    sign(clamp(SMS.A[19]-8,2,N-3),L*(WALL+1.8),3.6,1.8,fd('FINAL DESCENT','속도 줄이고 저단으로'),2.4)}
+    sign(clamp(SMS.A[18]+20,2,N-3),M*(WP(SMS.A[18]+20)+1.6),3.6,1.8,fd('⚠ 급경사 S자','마지막 내리막 · 리타더!'),2.4);
+    sign(clamp(SMS.A[19]-8,2,N-3),L*(WALL+1.8),3.6,1.8,fd('FINAL DESCENT','속도 줄이고 저단으로'),2.4);
+    sign(clamp(SMS.A[23]-14,2,N-3),M*(WP(SMS.A[23]-14)+1.6),3.6,1.8,fd('⚠ 긴 직선 내리막 11%','바다까지 쭉! 리타더 켜고'),2.4)}
   /* ---------- 길가 초록 표지판 (머리 위 구조물 없이 땅에) ---------- */
   {const sg=(t1,t2)=>new THREE.MeshBasicMaterial({map:tkTex(256,128,(x,w,h)=>{x.fillStyle='#1c7a43';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#fff';x.font='700 28px system-ui';x.fillText(t1,16,52);x.fillText(t2,16,102)}),side:THREE.DoubleSide});
     [[SMS.A[1]+10,'↓ Sunset Tunnel 1.2km','Harbor Town 3.8km'],[SMS.A[9],'↓ Ocean Bridge','Harbor Town 2.5km'],[SMS.A[15]+30,'↓ Canyon Bridge','Harbor Town 1km']].forEach(([i,a,b])=>sign(clamp(i,2,N-3),M*(WP(i)+2),4.2,2.1,sg(a,b),2.4))}
@@ -4662,7 +4667,7 @@ beam.rotation.x=-Math.PI/2;beam.rotation.order='YXZ';S.add(beam);
 /* ---------- 입력 ---------- */
 const keys={left:0,right:0,gas:0,brake:0,hand:0};
 /* 키보드 키 설정 (컴퓨터): 동작마다 키 2개까지, 홈 조작법에서 눌러서 바꿔요 (localStorage drift-keys) */
-const KB_DEF={gas:['ArrowUp','w'],brake:['ArrowDown','s'],left:['ArrowLeft','a'],right:['ArrowRight','d'],hand:[' '],nitro:['n','Shift'],reset:['r'],board:['l'],view:['v']};
+const KB_DEF={gas:['ArrowUp','w'],brake:['ArrowDown','s'],left:['ArrowLeft','a'],right:['ArrowRight','d'],hand:[' '],nitro:['n','Shift'],reset:['r'],board:['l'],view:['v'],pause:['p']};
 let KB=JSON.parse(JSON.stringify(KB_DEF));try{const o=JSON.parse(localStorage.getItem('drift-keys')||'null');if(o)for(const k in KB_DEF)if(Array.isArray(o[k]))KB[k]=o[k].filter(x=>typeof x==='string').slice(0,2)}catch(e){}
 let map={};const kbBuild=()=>{map={};for(const a in KB)for(const k of KB[a])map[k]=a};kbBuild();
 const kNorm=k=>k.length>1?k:k.toLowerCase();
@@ -4670,12 +4675,13 @@ const kn=e=>{const a=map[kNorm(e.key)];return a==='gas'||a==='brake'||a==='left'
 const kLabel=k=>({' ':'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Control:'Ctrl',Escape:'Esc'})[k]||(k.length===1?k.toUpperCase():k);
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||!started)return;
+  {const a=map[kNorm(e.key)];if(a==='pause'){if(!e.repeat)pzSet(!PAUSE.on);e.preventDefault();return}if(PAUSE.on)return}
   const k=kn(e);if(k){keys[k]=1;e.preventDefault()}
   const act=map[kNorm(e.key)];if(act==='nitro'&&!e.repeat){fireNitro();e.preventDefault()}if(act==='reset'&&(MODE==='lap'||MODE==='practice'||MODE==='bike')){reset();if(MODE!=='practice')soloCount()}if(act==='board'&&MODE!=='duel')$('lbp').classList.toggle('on');if(act==='view'&&!e.repeat)camToggle();
 });
 addEventListener('keyup',e=>{const k=kn(e);if(k)keys[k]=0});
 /* 홈 조작법(컴퓨터) 목록: 키 칸을 누르고 → 원하는 키를 누르면 바뀌어요. 다른 동작에 쓰던 키면 거기서 빠져요. Esc는 취소 */
-const KB_ROWS=[['gas','가속'],['brake','브레이크'],['left','핸들 왼쪽'],['right','핸들 오른쪽'],['hand','핸드브레이크 (드리프트)','뒷브레이크 (드리프트 · 니트로 충전)'],['nitro','니트로 (한 바퀴에 한 번)','니트로 (게이지가 꽉 차면)'],['view','시점 바꾸기 (1인칭 ↔ 3인칭)'],['reset','처음부터 다시'],['board','순위표 열기']];
+const KB_ROWS=[['gas','가속'],['brake','브레이크'],['left','핸들 왼쪽'],['right','핸들 오른쪽'],['hand','핸드브레이크 (드리프트)','뒷브레이크 (드리프트 · 니트로 충전)'],['nitro','니트로 (한 바퀴에 한 번)','니트로 (게이지가 꽉 차면)'],['view','시점 바꾸기 (1인칭 ↔ 3인칭)'],['reset','처음부터 다시'],['board','순위표 열기'],['pause','일시정지 / 계속']];
 let KBW=null;
 function kbUI(){const ul=$('gPc');ul.textContent='';
   KB_ROWS.forEach(([a,t,tb])=>{const li=document.createElement('li'),kk=document.createElement('span');kk.className='kk';
@@ -4871,9 +4877,9 @@ const trOn=()=>VEH!=='bike'&&isTruck(CARID);
 function trLong(vf,dt){
   const T=TRS,kmh=vf*3.6;NIT.ready=false;NIT.on=false;
   if(T.sh>0)T.sh-=dt;
-  else if(T.g<11&&kmh>TR_GE[T.g+1]*(keys.gas?.95:1.02)){T.g++;T.sh=keys.gas?.42:.2}
+  else if(T.g<11&&kmh>TR_GE[T.g+1]*(keys.gas?.95:1.02)){T.g++;T.sh=keys.gas?.3:.2}
   else if(T.g>0&&kmh<TR_GE[T.g]*.72){T.g--;T.sh=.22}
-  if(keys.gas){vf+=(T.sh>0?.5:5.4*Math.max(0,1-vf/36)*Math.min(1,.55+vf/14))*dt*(LC.spin>0?.12:1);if(lapStart===null)lapStart=performance.now()}
+  if(keys.gas){vf+=(T.sh>0?.6:7.2*Math.max(0,1-vf/42)*Math.min(1,.6+vf/14))*dt*(LC.spin>0?.12:1);if(lapStart===null)lapStart=performance.now()}
   else if(vf>2)vf-=(.2+.3*(1-T.g/11))*dt;   /* 엔진 브레이크 */
   T.ret+=((keys.hand?1:0)-T.ret)*Math.min(1,dt*(keys.hand?3.5:7));
   if(vf>1)vf-=3.2*T.ret*Math.min(1,vf/12)*dt;   /* 리타더: 열이 안 나요 */
@@ -4910,10 +4916,14 @@ function trRollStep(dt){
     $('stgT').textContent='전복!';$('stgS').textContent='조금 뒤에서 다시 출발해요 · 코너 앞에서 미리 줄여요';$('stg').classList.add('on');clearTimeout(trRollStep.t);trRollStep.t=setTimeout(()=>$('stg').classList.remove('on'),1600);
   }
 }
+/* 전복 경고등: k(0~1) 세기, sd 넘어갈 쪽(-1 왼쪽, 1 오른쪽: 오른쪽으로 돌면 바깥인 왼쪽), p 위험 %, bl 깜빡임(전복이 쌓이는 중) */
+function trTipLights(k,sd,p,bl){const L=$('trL'),Rr=$('trR');if(!L)return;const on=sd<0?L:Rr,off=sd<0?Rr:L;off.style.opacity=0;on.style.opacity=k.toFixed(2);if(!k){on.classList.remove('bl');return}
+  on.classList.toggle('bl',!!bl);const t=(sd<0?'◀ ':'')+'전복 위험 '+p+'%'+(sd>0?' ▶':'');const b=on.firstChild;if(b.textContent!==t)b.textContent=t}
 /* 매 프레임: 운전석 출렁임, 경고, 계기판, 브레이크 연기 */
 function trFrame(dt){
   const T=TRS,v=Math.hypot(c.vx,c.vz),vf=c.vx*Math.cos(c.h)+c.vz*Math.sin(c.h),idt=1/Math.max(dt,1e-3);
-  if(!started||HOLD||!trOn()){$('trw').className='';return}
+  if(!started||HOLD||!trOn()){$('trw').className='';trTipLights(0,0,0);return}
+  {const la=Math.abs(T.latS),r=v>6&&T.rol<=0?la/TR_TIP:0;let k=clamp((r-.68)/.32,0,1);if(T.tip>.02&&T.rol<=0)k=Math.max(k,.75);trTipLights(k,T.latS>0?-1:1,T.rol>0?0:Math.min(99,Math.round(Math.max(r*80,T.tip*100))),T.tip>.02)}
   T.ax+=((vf-T.pv)*idt-T.ax)*Math.min(1,dt*5);T.pv=vf;T.d+=v*dt;
   /* 캡 서스펜션: 늦게 따라오고 살짝 되튐 */
   T.rv+=((clamp(-T.latS*.0095,-.075,.075)-T.roll)*26-T.rv*4.2)*dt;T.roll+=T.rv*dt;
@@ -5593,6 +5603,8 @@ const wheelEl=$('wheel');let t0=performance.now(),FRAME=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min((now-t0)/1000,.05);t0=now;FRAME++;
+  {const ok=pzOK();if(ok!==PAUSE.ok){PAUSE.ok=ok;document.body.classList.toggle('pzok',ok)}}
+  if(PAUSE.on){if(started)R.render(S,cam);return}   /* 일시정지: 그림만 그대로, 물리·타이머·소리 멈춤 */
   if(started&&!HOLD&&!DEAD)step(dt);
   if(RP)rpTick(dt);else if((MODE==='lap'||MODE==='bike')&&started&&!HOLD&&lapStart!==null)recTick();
   drive(dt);fxTick(dt);
@@ -7861,7 +7873,7 @@ $('phReset').onclick=e=>{e.preventDefault();reset()};
 
 
 /* ---------- 운전 중 나가기 버튼: 차 선택(홈) 화면으로 ---------- */
-function goBack(){trgHide();
+function goBack(){trgHide();if(PAUSE.on)pzSet(false);
   if(RP){rpStop();return}
   if(!started)return;
   if(MODE==='duel'){if(!confirm('대결을 그만두고 방에서 나갈까요?'))return;showModes();return}
@@ -7875,6 +7887,23 @@ function goBack(){trgHide();
 }
 $('back').onclick=e=>{e.preventDefault();goBack()};
 /* 다시하기: 개인 랩타임(자동차·오토바이)에서 출발선으로 돌아가 처음부터 (R 키와 같아요) */
+/* ---------- 일시정지 (1vs1 말고 모든 모드) ----------
+   ⏸ 버튼·P 키 → 물리·타이머·소리를 멈추고(loop가 그림만 그림), 계속하면 멈춘 시간만큼 lapStart를 밀어 기록에 안 들어가요.
+   탭이 숨겨지면(폰에서 다른 앱) 자동으로 멈춤. 카운트다운 중·1vs1·실패 화면에선 안 됨. */
+var PAUSE={on:false,t:0,ok:false};
+function pzOK(){return started&&MODE!=='duel'&&!(window.CDN&&CDN.on)&&!DEAD&&!FALL}
+function pzSet(on){
+  if(on===PAUSE.on)return;if(on&&!pzOK())return;PAUSE.on=on;
+  for(const k in keys)keys[k]=0;document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+  if(on){PAUSE.t=performance.now();try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}$('pzAgain').hidden=!(MODE==='lap'||MODE==='bike'||MODE==='practice');$('pz').classList.add('on')}
+  else{const d=performance.now()-PAUSE.t;if(lapStart!==null)lapStart+=d;try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}$('pz').classList.remove('on');t0=performance.now()}
+  document.body.classList.toggle('paused',on)}
+$('pzBtn').onclick=e=>{e.preventDefault();e.currentTarget.blur();pzSet(!PAUSE.on)};
+$('pzGo').onclick=()=>pzSet(false);
+$('pzAgain').onclick=()=>{pzSet(false);for(const k in keys)keys[k]=0;reset();if(MODE!=='practice')soloCount()};
+$('pzExit').onclick=()=>{pzSet(false);goBack()};
+addEventListener('keydown',e=>{if(PAUSE.on&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();pzSet(false)}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&pzOK())pzSet(true)});
 /* 트럭 조작법 카드: 트럭으로 시작할 때 10초 보여 주고(누르면 닫힘), 운전 중 ❓ 버튼으로 다시 열기 */
 const TRG={t:0};
 function trgKey(){const k=KB.hand&&KB.hand[0];document.querySelectorAll('kbd.trk').forEach(e=>e.textContent=k!=null?kLabel(k):'Space')}
