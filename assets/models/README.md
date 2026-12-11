@@ -35,3 +35,9 @@ This work is based on "2026 Redbull RB22" (https://sketchfab.com/3d-models/2026-
 
 ## xcient.glb (트럭 · Hyundai XCIENT 대용, 2026-12-11)
 This work is based on "Truck" (https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa) by ROY (https://sketchfab.com/roy.gearloft.in), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 애니메이션 빼고 길이 14m(8x4 박스 트럭), 바퀴 8개 분리(WHEEL_FL/FR/FL2/FR2/RL/RR/RL2/RR2, 반지름 .61), 짐칸 어둡게·캡 파랑, draco 161KB.
+
+## battle.glb (BATTLE CAR, 추격전 모드, 2026-12-11)
+사용자가 보낸 USDZ(장갑차). 출처·라이선스 정보가 파일에 없어서 **출처 모름** — 사용자가 원본 출처를 알면 여기에 적어 주세요. 길이 5.0m로 맞추고 앞 +z, 바퀴 4개 분리(WHEEL_FL/FR/RL/RR), 2.3만 면, webp 텍스처, draco 649KB (scratchpad `bc/usd2glb.py` → `f1/build_mcl.mjs`).
+
+## police.glb (경찰차, 추격전 모드 AI, 2026-12-11)
+This work is based on "Los Angeles Police Department car" (https://sketchfab.com/3d-models/los-angeles-police-department-car-795fa0620bc44db8afcb06720a4dadd7) by Mateusz Woliński (https://sketchfab.com/jeandiz), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 길이 5.2m, 앞 +z, 바퀴 4개 분리, 24만 → 3.4만 면, 경광등 말고는 발광 끔, webp 1024, draco 348KB (scratchpad `pc/build.mjs`).
