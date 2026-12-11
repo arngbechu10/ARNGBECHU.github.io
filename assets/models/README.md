@@ -32,3 +32,6 @@ This work is based on "2026 Mercedes W17" (https://sketchfab.com/3d-models/2026-
 
 ## rb22.glb (Red Bull RB22 2026, F1)
 This work is based on "2026 Redbull RB22" (https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 게임용으로 줄이고 바퀴를 나누고 타이어 글씨를 사진처럼 노란색으로 바꿈.
+
+## xcient.glb (트럭 · Hyundai XCIENT 대용, 2026-12-11)
+This work is based on "Truck" (https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa) by ROY (https://sketchfab.com/roy.gearloft.in), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 애니메이션 빼고 길이 14m(8x4 박스 트럭), 바퀴 8개 분리(WHEEL_FL/FR/FL2/FR2/RL/RR/RL2/RR2, 반지름 .61), 짐칸 어둡게·캡 파랑, draco 161KB.
