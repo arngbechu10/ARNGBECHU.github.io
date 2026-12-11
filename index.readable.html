@@ -924,7 +924,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
   </div></div>
   <div class="mname" id="mStepV" hidden>
     <span class="mchip" id="mvMode"></span>
-    <p class="vq">무엇으로 달릴까요? 🏁</p><div class="vcards"><button type="button" class="vc car" data-veh="car"><img class="vimg" alt=""><i>CAR</i><b>🏎️ 자동차</b><span>슈퍼카 6대 · 맵 7개 · 드리프트</span></button><button type="button" class="vc bike lock" data-veh="bike"><img class="vimg" alt=""><em class="vbadge" id="vbBadge">COMING SOON</em><i>BIKE</i><b>🏍️ 오토바이</b><span id="vbSub">관리자만 🔒</span></button><button type="button" class="vc f1" data-veh="f1" hidden><img class="vimg" alt=""><em class="vbadge f1b">NEW</em><i>F1</i><b>🏁 F1 머신</b><span>Ferrari F1 · Las Vegas 밤 서킷</span></button><button type="button" class="vc truck" data-veh="truck" hidden><img class="vimg" alt=""><em class="vbadge trb">NEW</em><i>TRUCK</i><b>🚛 트럭</b><span>Hyundai XCIENT · 노을 산길 내리막</span></button></div>
+    <p class="vq">무엇으로 달릴까요? 🏁</p><div class="vcards"><button type="button" class="vc car" data-veh="car"><img class="vimg" alt=""><i>CAR</i><b>🏎️ 자동차</b><span>슈퍼카 6대 · 맵 7개 · 드리프트</span></button><button type="button" class="vc bike lock" data-veh="bike"><img class="vimg" alt=""><em class="vbadge" id="vbBadge">COMING SOON</em><i>BIKE</i><b>🏍️ 오토바이</b><span id="vbSub">관리자만 🔒</span></button><button type="button" class="vc f1" data-veh="f1" hidden><img class="vimg" alt=""><i>F1</i><b>🏁 F1 머신</b><span>Ferrari F1 · Las Vegas 밤 서킷</span></button><button type="button" class="vc truck" data-veh="truck" hidden><img class="vimg" alt=""><em class="vbadge trb">NEW</em><i>TRUCK</i><b>🚛 트럭</b><span>Hyundai XCIENT · 노을 산길 내리막</span></button></div>
     <form id="mvPw" hidden autocomplete="off"><label for="mvPwIn">준비 중이에요. 관리자 비밀번호</label><input id="mvPwIn" type="password" maxlength="40" autocomplete="off"><p class="hint" id="mvHint"></p><div class="mrow"><button type="button" class="mbtn ghost" id="mvPwX">취소</button><button type="submit" class="mbtn play">열기</button></div></form>
     <div class="mrow" id="mvRow"><button type="button" class="mbtn ghost" id="mvBack">뒤로</button></div>
   </div>
@@ -6158,7 +6158,7 @@ function vehPick(m){
   const vi=document.querySelectorAll('#modes .vimg');vi[0].src=CARS.gtr.hero;vi[1].src=BIKES.h2r.hero;vi[2].src=CARS.f1.hero;vi[3].src=CARS.xcient.hero;
   document.querySelector('#modes .vc.f1').hidden=m!=='lap';document.querySelector('#modes .vc.truck').hidden=m!=='lap';document.querySelector('#modes .vcards').classList.toggle('four',m==='lap');$('mStepV').classList.toggle('wide',m==='lap');
   const bc=document.querySelector('#modes .vc.bike');bc.classList.remove('lock');
-  $('vbBadge').textContent='NEW';
+  $('vbBadge').hidden=true;   /* 2026-12-11 NEW 배지 없앰 */
   $('vbSub').textContent=m==='practice'?'H2R · CBR600RR로 드리프트 연습 🛞':m==='duel'?'H2R · CBR600RR로 1vs1 🏁':'Ninja H2R · CBR600RR · 맵 3개 🌊';
 }
 document.querySelectorAll('#modes .vc').forEach(b=>b.onclick=()=>{
