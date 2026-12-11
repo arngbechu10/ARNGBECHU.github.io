@@ -4869,7 +4869,7 @@ function f1cDone(z){
    · 운전석이 코너·브레이크에서 출렁이고(캡 서스펜션), 길 요철에 위아래로 흔들려요.
    · 계기판: 사진 속 현대 계기판 자리에 진짜 계기판처럼 속도·RPM·기어·리타더·브레이크 온도를 그려요(#trc). */
 const TR_GE=[0,9,15,22,30,38,47,57,68,80,93,108,160];   /* 12단: 각 단의 위 끝 속도 (km/h) */
-const TR_TIP=5.6;   /* 이 옆 가속도(m/s²)를 넘으면 전복 위험이 쌓여요 (TR_A 6.4보다 낮음) */
+const TR_TIP=6.8;   /* 이 옆 가속도(m/s²)를 넘으면 전복 위험이 쌓여요 (TR_A보다 낮음; 2026-12-11 널널하게 5.6→6.8) */
 var TRS={g:0,sh:0,bp:0,bt:.08,ret:0,tip:0,latS:0,ax:0,pv:0,roll:0,rv:0,pit:0,pitV:0,by:0,d:0,rol:0,rs:1,rz:0,rpm:650,hint:0,hotT:0,dt:0,smk:0,thud:0};
 function trReset(){if(!TRS)return;Object.assign(TRS,{g:0,sh:0,bp:0,bt:.08,ret:0,tip:0,latS:0,ax:0,pv:0,roll:0,rv:0,pit:0,pitV:0,by:0,rol:0,rz:0,rpm:650,hotT:0,thud:0});$('trw').className=''}
 const trOn=()=>VEH!=='bike'&&isTruck(CARID);
@@ -4894,9 +4894,9 @@ function trLong(vf,dt){
 /* 회전: 낮은 속도에선 큰 차라 회전 반지름이 커요(약 9m). 옆 가속이 크면 전복 위험 */
 function trTurn(w0,speed,dt){
   const T=TRS;let w=w0;const lat=Math.abs(w)*speed;
-  if(speed>3&&lat>TR_A){const ex=lat-TR_A;w*=TR_A/lat;F1C.us=Math.min(1,ex/TR_A)}else F1C.us=0;
+  let ex=0;if(speed>3&&lat>TR_A){ex=lat-TR_A;w*=TR_A/lat;F1C.us=Math.min(1,ex/TR_A)}else F1C.us=0;
   const la=Math.abs(w)*speed;T.latS=w*speed;
-  if(la>TR_TIP&&speed>6)T.tip+=(la-TR_TIP)*.4*dt;else T.tip=Math.max(0,T.tip-1.2*dt);   /* 2026-12-11 쉽게: 덜 넘어짐 */
+  if(la>TR_TIP&&speed>6)T.tip+=(la-TR_TIP)*.22*dt;else T.tip=Math.max(0,T.tip-1.6*dt);   /* 2026-12-11 널널하게: 그립 한계(TR_A)에서 약 6초 버텨야 넘어짐, 너무 빠르면 먼저 바깥으로 밀림(언더스티어), 풀면 빨리 풀림 */
   if(T.tip>=1)trRollover(w>0?1:-1);
   return w;
 }
@@ -4923,7 +4923,7 @@ function trTipLights(k,sd,p,bl){const L=$('trL'),Rr=$('trR');if(!L)return;const 
 function trFrame(dt){
   const T=TRS,v=Math.hypot(c.vx,c.vz),vf=c.vx*Math.cos(c.h)+c.vz*Math.sin(c.h),idt=1/Math.max(dt,1e-3);
   if(!started||HOLD||!trOn()){$('trw').className='';trTipLights(0,0,0);return}
-  {const la=Math.abs(T.latS),r=v>6&&T.rol<=0?la/TR_TIP:0;let k=clamp((r-.68)/.32,0,1);if(T.tip>.02&&T.rol<=0)k=Math.max(k,.75);trTipLights(k,T.latS>0?-1:1,T.rol>0?0:Math.min(99,Math.round(Math.max(r*80,T.tip*100))),T.tip>.02)}
+  {const la=Math.abs(T.latS),r=v>6&&T.rol<=0?la/TR_TIP:0;let k=clamp((r-.8)/.2,0,1);if(T.tip>.02&&T.rol<=0)k=Math.max(k,.75);trTipLights(k,T.latS>0?-1:1,T.rol>0?0:Math.min(99,Math.round(Math.max(r*80,T.tip*100))),T.tip>.02)}
   T.ax+=((vf-T.pv)*idt-T.ax)*Math.min(1,dt*5);T.pv=vf;T.d+=v*dt;
   /* 캡 서스펜션: 늦게 따라오고 살짝 되튐 */
   T.rv+=((clamp(-T.latS*.0095,-.075,.075)-T.roll)*26-T.rv*4.2)*dt;T.roll+=T.rv*dt;
@@ -5013,7 +5013,7 @@ function trDress(body){
   add(new THREE.BoxGeometry(2.2,.18,.12),S({map:bt}),0,.5,-6.95);for(const s of[-1,1])add(new THREE.BoxGeometry(.1,.5,.1),met,s*.7,.72,-6.93);
   {const pl=tkTex(128,64,(x,w,h)=>{x.fillStyle='#f4f4f4';x.fillRect(0,0,w,h);x.strokeStyle='#222';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#111';x.font='800 20px system-ui';x.textAlign='center';x.fillText('경기 98사',w/2,26);x.font='900 22px system-ui';x.fillText('3412',w/2,52)});
     add(new THREE.PlaneGeometry(.52,.26),S({map:pl}),0,.78,-7.03,Math.PI)}}
-const TR_A=6.4;   /* 트럭 그립 한계 옆 가속도 (m/s²): 반지름 100m 커브는 약 90km/h까지 */
+const TR_A=7.6;   /* 트럭 그립 한계 옆 가속도 (m/s²): 반지름 100m 커브는 약 99km/h까지 (2026-12-11 6.4→7.6) */
 function step(dt){if(F1C.ht>0)F1C.ht-=dt;
   if(FALL){fallStep(dt);return}
   if(TRS.rol>0){trRollStep(dt);return}
