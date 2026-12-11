@@ -3522,7 +3522,7 @@ function chPrep(){
   R.pad=CT_PAD.map(([p,lat])=>({i:chI(...p),lat}));
   /* 지름길: 입구(코스 가장자리) → 밖으로 → 안쪽 점들 → 출구. 꺾인 선을 부드럽게(Chaikin) 하고 3m마다 */
   WALLP=new Float32Array(N).fill(WALL);WALLN=new Float32Array(N).fill(WALL);
-  R.sc=CT_SC.map(d=>{
+  R.sc=CT_SC.concat(chElevSC()).map(d=>{
     const iA=chI(...d.a),iB=chI(...d.b),dirTo=(i,p)=>{const q=TP[i];return Math.sign((p[0]-q[0])*TN[i][0]+(p[1]-q[1])*TN[i][1])||1};
     const sa=dirTo(iA,d.pts[0]),sb=dirTo(iB,d.pts[d.pts.length-1]);
     const A0=tkAt(iA,sa*HALF),A1=tkAt(iA,sa*(WALL+12)),A2=tkAt(iA,sa*(WALL+26)),B2=tkAt(iB,sb*(WALL+26)),B1=tkAt(iB,sb*(WALL+12)),B0=tkAt(iB,sb*HALF);
@@ -3540,9 +3540,38 @@ function chPrep(){
       sc.ramps.push(chRampMake(pts[k0],Math.atan2(t[k0][1],t[k0][0]),n[k0],CH_RAMP.L,2.3,d.hw-.3,-1));
       const c0=pts[kk],c1=pts[Math.round(g1/L*M)];sc.cc=[(c0[0]+c1[0])/2,(c0[1]+c1[1])/2];sc.ct=t[kk]}
     if(d.oil)d.oil.forEach(([x,z])=>sc.oil.push({x,z,r:4.2}));
+    if(d.elev)chElevY(sc);
     return sc});
   /* 지름길 근처엔 교통이 들어오지 않게 (입구 옆 차로는 그대로) */
 }
+/* 달리는 램프 길: 고가도로 꼭대기 근처 옆 → 밖으로 → 한 바퀴 빙글 내려감(아래층 위를 지나감) → 땅에서 고가도로 옆을 나란히 → 고가도로 끝 뒤에서 본 도로로 합류 */
+function chElevSC(){const out=[],E=WALL+1.6,mine=[];CHS.egc=new Uint8Array(N);
+  CH_EZ.forEach((Z,q)=>{let cnt=0;[[.4,q%2?1:-1],[.5,q%2?-1:1],[.33,q%2?-1:1],[.45,q%2?1:-1],[.58,q%2?-1:1],[.3,q%2?1:-1]].forEach(([u,sd])=>{if(cnt>=2)return;
+    const iA=(Z.i0+Math.round(Z.n*u))%N,Y0=TY[iA],iB=[10,5,16,22,28].map(d=>(Z.i1+d)%N).find(i=>!TY[i]&&!chFeatNear(i,9)&&!CT_SC.some(d=>[d.a,d.b].some(p=>Math.hypot(p[0]-TP[i][0],p[1]-TP[i][1])<70)));if(iB==null||Y0<10||chFeatNear(iA,10))return;
+    const R=Math.max(30,Y0*1.15),L0=E+40,pts=[],ys=[];
+    [[3,E+32],[6,L0-3],[9,L0]].forEach(([dj,l])=>{pts.push(tkAt((iA+dj)%N,sd*l));ys.push(Y0)});
+    const k0=(iA+9)%N,P=pts[2],C=tkAt(k0,sd*(L0+R)),a0=Math.atan2(P[1]-C[1],P[0]-C[0]),dir=(-Math.sin(a0)*Math.cos(TH[k0])+Math.cos(a0)*Math.sin(TH[k0]))>0?1:-1;
+    for(let m=1;m<=60;m++){const t=m/60,a=a0+dir*t*Math.PI*2;pts.push([C[0]+Math.cos(a)*R,C[1]+Math.sin(a)*R]);const tt=Math.min(1,t*1.1);ys.push(Y0*(1-(.7*tt+.3*chSS(tt))))}
+    for(let i=(k0+3)%N;chWd((iB-8+N)%N-i)>=0;i=(i+3)%N){pts.push(tkAt(i,sd*L0));ys.push(0)}
+    if(chWd(iB-iA)<20)return;
+    const bad=pts.some(p=>{for(let i=0;i<N;i++){const d=Math.hypot(p[0]-TP[i][0],p[1]-TP[i][1]);if(d<(TY[i]>0||chWd(i-iB)>-3&&chWd(i-iB)<3?E+9:WALL+22))return true}
+      for(const s of CT_SC)for(const r of s.pts.concat([s.a,s.b]))if(Math.hypot(p[0]-r[0],p[1]-r[1])<50)return true;
+      for(const o of mine)for(const r of o)if(Math.hypot(p[0]-r[0],p[1]-r[1])<22)return true;return false});
+    if(bad)return;mine.push(pts);cnt++;
+    for(let k=-2;k<=2;k++)CHS.egc[(iA+k+N)%N]|=sd>0?1:2;
+    out.push({name:Z.nm+' RAMP',a:TP[iA].slice(),b:TP[iB].slice(),hw:5.2,pts,ys,elev:{Y0}})})});
+  return out}
+/* 램프 높이: 만든 점 높이를 앞으로만 따라가며 맞추고(빙글 겹친 곳 헷갈리지 않게) 부드럽게 */
+function chElevY(sc){const d=sc.d,G=[[...tkAt(sc.iA,0)],...d.pts],GY=[TY[sc.iA],...d.ys],y=[];let gi=0;
+  for(let k=0;k<=sc.M;k++){const p=sc.pts[k];let bj=gi,bd=1e18;for(let j=gi;j<Math.min(G.length,gi+6);j++){const e=(p[0]-G[j][0])**2+(p[1]-G[j][1])**2;if(e<bd){bd=e;bj=j}}gi=bj;
+    y.push(sc.u[k]>sc.L-40?0:GY[gi])}
+  for(let it=0;it<12;it++)for(let k=1;k<sc.M;k++)y[k]=(y[k-1]+y[k]*2+y[k+1])/4;
+  y[0]=TY[sc.iA];sc.y=y;sc.sl=y.map((v,k)=>(y[Math.min(sc.M,k+1)]-y[Math.max(0,k-1)])/((sc.u[Math.min(sc.M,k+1)]-sc.u[Math.max(0,k-1)])||1))}
+/* 램프 높이·경사 (내 차) */
+function chPGA(){return MAPID==='city'&&CHS.scI?CHS.scY||0:groundAt(c.x,c.z,ci)}
+function chPY(){return MAPID==='city'?(CHS.scI?CHS.scY||0:groundAt(c.x,c.z,ci)):(TY[ci]||0)}
+function chPSL(){return MAPID==='city'&&CHS.scI?(CHS.scSL||0)*Math.cos(c.h-(CHS.scTH||0)):(TSL[ci]||0)}
+function chPSL2(){return MAPID==='city'&&CHS.scI?(CHS.scSL||0)*Math.cos(c.h-(CHS.scTH||0)):(TSL[ci]||0)*Math.cos(c.h-(TH[ci]||0))}
 function chRampMake(o,h,n,L,H,hw,i){return{x:o[0],z:o[1],tx:Math.cos(h),tz:Math.sin(h),nx:n[0],nz:n[1],L,H,hw,i}}
 /* 차로 앞 dist 미터 안에 막힌 곳이 있으면 그 거리 */
 function chBlkAhead(s,dir,slot,dist){const b=1<<slot,n=Math.ceil(dist/SP),i0=Math.floor(s);for(let j=0;j<=n;j++){const i=((i0+dir*j)%N+N)%N;if(CHS.blk[i]&b)return j*SP}return 1e9}
@@ -3556,12 +3585,15 @@ function chSCProj(sc,x,z,k0,wide){
 function chSC(dt){
   if(!CHS.R||!CHS.R.sc)return false;
   if(!CHS.scI){
-    for(const sc of CHS.R.sc){for(const end of[0,1]){const i=end?sc.iB:sc.iA,sg=end?sc.sb:sc.sa;if(Math.abs(chWd(ci-i))>sc.gapA+3)continue;
+    for(const sc of CHS.R.sc){for(const end of[0,1]){if(end&&sc.d.elev)continue;const i=end?sc.iB:sc.iA,sg=end?sc.sb:sc.sa;   /* 램프는 위에서만 들어감 (한 방향) */if(Math.abs(chWd(ci-i))>sc.gapA+3)continue;
         const lat=(c.x-TP[i][0])*TN[i][0]+(c.z-TP[i][1])*TN[i][1];if(lat*sg<WALL-.3)continue;
         const p=chSCProj(sc,c.x,c.z,end?sc.M:0,true);if(Math.abs(p.l)<sc.hw[p.k]+2&&(end?p.u>sc.L-45:p.u<45)){CHS.scI=sc;sc.k=p.k;break}}
       if(CHS.scI)break}
-    if(!CHS.scI)return false;
-    const sc=CHS.scI;if(!NIT.on&&!NIT.ready){NITG=1;NIT.ready=true}if(!sc.seen){sc.seen=1;toast('🏃 지름길 '+sc.d.name+'! 니트로 가득 충전 · 좁으니 조심'+(sc.canal?' · 운하는 100km/h 넘게 점프':''))}else chPop('SHORTCUT! NITRO FULL')}
+    if(!CHS.scI){   /* 램프 입구·출구 벽 틈: 램프로 안 들어가면 보이지 않는 벽 (고가도로 밖 허공·언덕으로 못 나감) */
+      const g=CHS.R.sc.find(s=>s.d.elev&&(Math.abs(chWd(ci-s.iA))<=s.gapA+1||Math.abs(chWd(ci-s.iB))<=s.gapA+1));
+      if(g){const lat=(c.x-TP[ci][0])*TN[ci][0]+(c.z-TP[ci][1])*TN[ci][1],W=WALL+.3;if(Math.abs(lat)>W){const n=TN[ci],sg=lat>0?1:-1,over=Math.abs(lat)-W;c.x-=n[0]*sg*over;c.z-=n[1]*sg*over;const vn=c.vx*n[0]*sg+c.vz*n[1]*sg;if(vn>0){c.vx-=n[0]*sg*vn*1.3;c.vz-=n[1]*sg*vn*1.3;wallFx(c.x+n[0]*sg,c.z+n[1]*sg,-n[0]*sg,-n[1]*sg,vn,Math.hypot(c.vx,c.vz),dt)}}}
+      return false}
+    const sc=CHS.scI;if(!NIT.on&&!NIT.ready){NITG=1;NIT.ready=true}if(!sc.seen){sc.seen=1;toast(sc.d.elev?'🌀 '+sc.d.name+'! 니트로 가득 · 빙글빙글 내리막':'🏃 지름길 '+sc.d.name+'! 니트로 가득 충전 · 좁으니 조심'+(sc.canal?' · 운하는 100km/h 넘게 점프':''))}else chPop('SHORTCUT! NITRO FULL')}
   chSCTrack(dt,false);
   if(!CHS.scI)return false;
   tobsCollide();chSurf(dt);
@@ -3569,6 +3601,7 @@ function chSC(dt){
   return true}
 function chSCTrack(dt,air){
   const sc=CHS.scI,p=chSCProj(sc,c.x,c.z,sc.k);sc.k=p.k;CHS.scU=p.u;
+  if(sc.y){const k=p.k,sl=sc.sl[k];CHS.scY=sc.y[k]+sl*(p.u-sc.u[k]);CHS.scSL=sl;CHS.scTH=Math.atan2(sc.t[k][1],sc.t[k][0]);if(!air){const a=-9.8*sl*.6*dt;c.vx+=sc.t[k][0]*a;c.vz+=sc.t[k][1]*a}}else{CHS.scY=0;CHS.scSL=0}
   if(!air&&(p.u<36||p.u>sc.L-36)){const end=p.u>sc.L/2,i=end?sc.iB:sc.iA,sg=end?sc.sb:sc.sa,lat=(c.x-TP[i][0])*TN[i][0]+(c.z-TP[i][1])*TN[i][1];
     if(lat*sg<WALL-2){CHS.scI=null;const ni=nearest(c.x,c.z,i,14);prog+=chWd(ni-ci);if(prog<0)prog=0;ci=ni;return}}
   /* 골목 벽 */
@@ -3785,7 +3818,7 @@ function chBuildFeatures(glowP,rnd){
   {const sM=tkM(0x2a2c30),kM=tkM(0xb8bcc4);R.spike.forEach(s=>{for(let l=s.lo+.3;l<s.hi-.2;l+=.55){const p=tkAt(s.i,l);tkAdd(new THREE.BoxGeometry(.5,.05,.55),sM,p[0],.03,p[1],-TH[s.i]);tkAdd(new THREE.ConeGeometry(.06,.18,4),kM,p[0],.13,p[1],0)}
     const a=tkAt(s.i,s.lo-.3),b=tkAt(s.i,s.hi+.3);red.push(a[0],.3,a[1],b[0],.3,b[1]);sign(6,s.i,WALL+1)})}
   /* --- 지름길 --- */
-  R.sc.forEach(sc=>chBuildSC(sc,rnd,glowP,cone,obs,sign));
+  R.sc.forEach(sc=>{if(!sc.d.elev)chBuildSC(sc,rnd,glowP,cone,obs,sign)});
   glowP(amber,null,2.2,glowTex(255,170,40));CHS.fx.amber=amber.length;
   CHS.fx.redP=glowP(red,null,1.8,glowTex(255,50,40));CHS.fx.blueP=glowP(blue,null,4,glowTex(60,220,255),.8);
   /* 운하 구멍이 있는 땅 (원래 땅 판은 숨김) */
@@ -3915,8 +3948,8 @@ function chTerrAt(x,z){
   const n=chNoise(x+3000,z-1200);let h=64*Math.pow(n,1.35)-6;const rg=1-Math.abs(Math.sin(x*.021+Math.sin(z*.013)*2.2)),rg2=1-Math.abs(Math.sin(z*.034-Math.cos(x*.017)*1.7));h+=rg*rg*14*n+rg2*rg2*rg2*9;
   h=Math.floor(h/4.5)*4.5+chSS((h%4.5)/4.5*2.2-.6)*4.5;   /* 바위 계단(층)·절벽 */
   let allow=1e9;for(let i=0;i<N;i+=2){const dx=x-TP[i][0],dq=z-TP[i][1],d2=dx*dx+dq*dq;if(d2>8100)continue;const d=Math.sqrt(d2),up=TY[i]>0;allow=Math.min(allow,(up?TY[i]-5.5:-.3)+Math.max(0,d-(up?WALL+5:WALL+10))*.85)}
-  for(let k=0;k<CH_DR.length;k+=6){const p=CH_DR[k],d=Math.hypot(x-p[0],z-p[2]);if(d<90)allow=Math.min(allow,p[1]-4.5+Math.max(0,d-9)*.85)}
-  if(CHS.R)for(const sc of CHS.R.sc)for(let k=0;k<=sc.M;k+=3){const p=sc.pts[k],d=Math.hypot(x-p[0],z-p[1]);if(d<90)allow=Math.min(allow,-.3+Math.max(0,d-sc.hw[k]-14)*.85)}
+  for(let k=0;k<CH_DR.length;k+=4){const p=CH_DR[k],d=Math.hypot(x-p[0],z-p[2]);if(d<90)allow=Math.min(allow,p[1]-4.5+Math.max(0,d-11)*.85)}
+  if(CHS.R)for(const sc of CHS.R.sc)if(!sc.d.elev)for(let k=0;k<=sc.M;k+=3){const p=sc.pts[k],d=Math.hypot(x-p[0],z-p[1]);if(d<90)allow=Math.min(allow,-.3+Math.max(0,d-sc.hw[k]-14)*.85)}
   return Math.max(-.3,Math.min(h,allow))*fade-.3*(1-fade)}
 /* 고가도로 그리기 (buildCity 끝, TK_YF 끈 뒤: y는 그대로) */
 function chBuildElev(rnd,glowP){if(!CH_EZ.length)return;
@@ -3929,37 +3962,38 @@ function chBuildElev(rnd,glowP){if(!CH_EZ.length)return;
   const flat=(o1,o2,i0,i1,yf,mat)=>{const p=[],ix=[],n=chWd(i1-i0);if(n<1)return;for(let j=0;j<=n;j++){const k=(i0+j)%N,a=tkAt(k,o1),b=tkAt(k,o2);p.push(a[0],yf(k),a[1],b[0],yf(k),b[1])}
     for(let j=0;j<n;j++){const k=j*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);tkAdd(g,mat,0,0,0,0)};
   const E=WALL+1.6,OPEN=6;
-  /* 장식 램프: 고가도로 옆에서 갈라져 빙글 돌며 땅까지 내려가는 2차로 길 (기둥 위). 다른 길·지름길과 겹치면 안 만듦 */
-  CH_DR=[];const ramps=[];
-  CH_EZ.forEach((Z,q)=>{[[.42,q%2?1:-1],[.62,q%2?-1:1],[.27,q%2?-1:1]].forEach(([u,sd],w)=>{if(Z.n<60&&w===2)return;const k=(Z.i0+Math.round(Z.n*u))%N,y0=TY[k]-.3;if(y0<8)return;
-      const Rr=40+w*6,C=tkAt(k,sd*(E+6+Rr)),a0=Math.atan2(TP[k][1]-C[1],TP[k][0]-C[0]),dir=(w%2?1:-1)*sd*(TH[k]-a0>0?1:-1)||1,sw=4.4+w*.9,L=Rr*sw,M=Math.ceil(L/4),pts=[];
-      for(let m=0;m<=M;m++){const t=m/M,a=a0+dir*t*sw,y=y0*Math.pow(1-t,1.15);pts.push([C[0]+Math.cos(a)*Rr,y,C[1]+Math.sin(a)*Rr])}
-      const bad=pts.some((p,m)=>{for(let i=0;i<N;i+=2){const d=Math.hypot(p[0]-TP[i][0],p[2]-TP[i][1]);if(d<(TY[i]>0?(m<3?E-2:E+7):WALL+24))return true}
-        for(const sc of CHS.R.sc)for(let kk=0;kk<=sc.M;kk+=4){const s=sc.pts[kk];if(Math.hypot(p[0]-s[0],p[2]-s[1])<sc.hw[kk]+22)return true}
-        for(const o of ramps)for(const r of o)if(Math.hypot(p[0]-r[0],p[2]-r[2])<14&&Math.abs(p[1]-r[1])<7)return true;return false});
-      if(!bad){ramps.push(pts);CH_DR.push(...pts)}})});
+  /* 달리는 램프 (2026-12-11 "램프 도로도 달릴 수 있게"): 지름길(R.sc)처럼 들어가는 길. chElevSC가 만들고 높이 sc.y. 지형은 그 밑으로 (CH_DR) */
+  const ramps=CHS.R.sc.filter(sc=>sc.d.elev);CH_DR=[];ramps.forEach(sc=>sc.pts.forEach((p,k)=>CH_DR.push([p[0],sc.y[k],p[1]])));
   CHS.dramps=ramps.length;
-  {const asM=tkM(0x34363e,{side:THREE.DoubleSide}),lnM=tkM(0xe8b830,{side:THREE.DoubleSide}),hl=[],tl=[];
-    ramps.forEach(P=>{const M=P.length-1,nrm=P.map((p,m)=>{const a=P[Math.max(0,m-1)],b=P[Math.min(M,m+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l]});
-      const rib=(o1,o2,yo,mat)=>{const p=[],ix=[];P.forEach((q,m)=>{const n=nrm[m];p.push(q[0]+n[0]*o1,q[1]+yo,q[2]+n[1]*o1,q[0]+n[0]*o2,q[1]+yo,q[2]+n[1]*o2)});for(let m=0;m<M;m++){const k=m*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}
-        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);tkAdd(g,mat,0,0,0,0)};
-      const wallR=(o,y1,y2,mat)=>{const p=[],ix=[];P.forEach((q,m)=>{const n=nrm[m];p.push(q[0]+n[0]*o,q[1]+y1,q[2]+n[1]*o,q[0]+n[0]*o,q[1]+y2,q[2]+n[1]*o)});for(let m=0;m<M;m++){const k=m*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}
-        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);tkAdd(g,mat,0,0,0,0)};
-      rib(-5,5,.05,asM);rib(-.15,.15,.08,lnM);rib(-5.6,5.6,-1.3,undM);
-      for(const sd of[-1,1]){wallR(sd*5.6,-1.3,.15,fasM);wallR(sd*5.3,.15,1.1,conM);wallR(sd*5.6,.15,1.1,conM);rib(sd*5.3,sd*5.6,1.1,con2)}
-      for(let m=3;m<M;m+=7){const q=P[m];if(q[1]<4)continue;const g=Math.max(-.3,chTerrAt(q[0],q[2])),L=q[1]-1.3-g;if(L<1)continue;tkAdd(new THREE.CylinderGeometry(.9,1.15,L,8),fasM,q[0],g+L/2,q[2],0);tkAdd(new THREE.BoxGeometry(2.4,.9,9),con2,q[0],q[1]-1.75,q[2],-Math.atan2(nrm[m][1],nrm[m][0])+Math.PI/2)}
-      for(let m=0;m<=M;m+=3)for(const sd of[-1,1]){const q=P[m],n=nrm[m];edge.push(q[0]+n[0]*sd*5.45,q[1]+1.3,q[2]+n[1]*sd*5.45)}
-      for(let m=2;m<M;m+=5){if(rnd()<.45)continue;const q=P[m],n=nrm[m],sd=rnd()<.5?-1:1,a=P[Math.min(M,m+1)],tx=a[0]-q[0],tz=a[2]-q[2],tlen=Math.hypot(tx,tz)||1;
-        for(const e of[-.7,.7])(sd>0?hl:tl).push(q[0]+n[0]*(sd*2.5+e)+tx/tlen*sd*2.2,q[1]+.7,q[2]+n[1]*(sd*2.5+e)+tz/tlen*sd*2.2)}});
-    if(hl.length)glowP(hl,null,1.3,glowTex(255,246,220));if(tl.length)glowP(tl,null,1.1,glowTex(255,40,30))}
+  {const asM=tkM(0x34363e,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),lnM=tkM(0xe8b830,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),wlM=tkM(0xf2f2f2,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    ramps.forEach(sc=>{const P=sc.pts,Y=sc.y,NN=sc.n,HW=sc.hw,M=sc.M;
+      const geo=(f)=>{const p=[],ix=[];for(let k=0;k<=M;k++){const[a,b]=f(k);p.push(...a,...b)}for(let k=0;k<M;k++){const q=k*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);return g};
+      const at=(k,l,y)=>[P[k][0]+NN[k][0]*l,Y[k]+y,P[k][1]+NN[k][1]*l];
+      const rib=(o1,o2,y,mat)=>tkAdd(geo(k=>[at(k,o1(k),y),at(k,o2(k),y)]),mat,0,0,0,0);
+      const wal=(o,y1,y2,mat)=>tkAdd(geo(k=>[at(k,o(k),y1),at(k,o(k),y2)]),mat,0,0,0,0);
+      rib(k=>-HW[k],k=>HW[k],.04,asM);rib(()=>-.15,()=>.15,.06,lnM);for(const sd of[-1,1])rib(k=>sd*(HW[k]-.7),k=>sd*(HW[k]-.5),.06,wlM);
+      /* 높은 곳: 밑면·옆면·난간 (땅 높이면 난간만 낮게) */
+      rib(k=>-HW[k]-.6,k=>HW[k]+.6,-1.3,undM);
+      for(const sd of[-1,1]){wal(k=>sd*(HW[k]+.6),-1.3,.15,fasM);wal(k=>sd*(HW[k]+.3),.15,1.1,conM);wal(k=>sd*(HW[k]+.6),.15,1.1,conM);rib(k=>sd*(HW[k]+.3),k=>sd*(HW[k]+.6),1.1,con2)}
+      for(let k=0;k<=M;k+=4)for(const sd of[-1,1]){const q=at(k,sd*(HW[k]+.45),1.3);edge.push(...q)}
+      for(let k=4;k<M;k+=9){if(Y[k]<4)continue;const q=P[k];
+        if(ramps.some(o=>o.pts.some((r,m)=>Math.abs(r[0]-q[0])<9&&Math.abs(r[1]-q[1])<9&&o.y[m]<Y[k]-3)))continue;   /* 밑에 다른 길(빙글 돈 아래층) */
+        const g=Math.max(-.3,chTerrAt(q[0],q[1])),L=Y[k]-1.3-g;if(L<1)continue;tkAdd(new THREE.CylinderGeometry(.9,1.15,L,8),fasM,q[0],g+L/2,q[1],0);tkAdd(new THREE.BoxGeometry(2.4,.9,2*HW[k]+1),con2,q[0],Y[k]-1.75,q[1],-Math.atan2(sc.t[k][1],sc.t[k][0]))}
+      /* 들어가는 곳 표지판 (고가도로 위, 램프 60m 앞) */
+      {const i=(sc.iA-7+N)%N,h=TY[i],t=tkTex(512,160,(x,w,hh)=>{x.fillStyle='#0f6b3a';x.fillRect(0,0,w,hh);x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(8,8,w-16,hh-16);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 50px system-ui,sans-serif';x.fillText((sc.sa>0?'RAMP ➘':'➘ RAMP'),w/2,54);x.font='800 30px system-ui,sans-serif';x.fillStyle='#ffd24a';x.fillText('빙글빙글 내리막 · 니트로 가득',w/2,116)});
+        const m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.8),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));const b=tkAt(i,sc.sa*(HALF-3));m.position.set(b[0],h+8.6,b[1]);m.rotation.y=-TH[i]-Math.PI/2;MG.add(m);
+        const pp=tkAt(i,sc.sa*(WALL+.6));tkAdd(new THREE.BoxGeometry(.5,10.4,.5),con2,pp[0],h+5.2,pp[1],0);const am=tkAt(i,sc.sa*((WALL+.6+HALF-3)/2));tkAdd(new THREE.BoxGeometry(.4,.4,WALL+3.6-HALF),con2,am[0],h+10.1,am[1],-TH[i])}
+      /* 고가도로 위 틈 메우기 (램프 입구 옆, 인도 자리) */
+      {const sd=sc.sa;flat(sd*HALF,sd*E,(sc.iA-sc.gapA+N)%N,(sc.iA+sc.gapA)%N,k=>TY[k]+.02,con2)}})}
   CH_EZ.forEach((Z,q)=>{const{i0,i1,n}=Z;
     /* 열린 구간(높이 6m 넘음): 상판 아래 + 기둥 / 나머지는 땅까지 옹벽 */
     let a=-1,b=-1;for(let j=0;j<=n;j++){const k=(i0+j)%N;if(TY[k]>=OPEN){if(a<0)a=k;b=k}}
     for(const sd of[-1,1]){
       band(sd*E,i0,i1,k=>TY[k]>=OPEN?TY[k]-1.8:-.3,k=>TY[k]+.2,fasM);   /* 옆면 (낮은 곳은 옹벽) */
-      band(sd*(E-.01),i0,i1,k=>TY[k]+.2,k=>TY[k]+1.25,conM);band(sd*(E-.35),i0,i1,k=>TY[k]+.2,k=>TY[k]+1.25,conM);flat(sd*(E-.35),sd*E,i0,i1,k=>TY[k]+1.25,con2);   /* 콘크리트 난간 */
-      band(sd*(E-.18),i0,i1,k=>TY[k]+1.5,k=>TY[k]+1.62,railM);   /* 위 철제 난간 */
-      for(let j=0;j<=n;j+=3){const k=(i0+j)%N,p=tkAt(k,sd*(E-.18));edge.push(p[0],TY[k]+1.75,p[1])}}
+      const cut=k=>CHS.egc&&(CHS.egc[k]&(sd>0?1:2)),runs=[];let r0=-1;for(let j=0;j<=n+1;j++){const k=(i0+j)%N;if(j<=n&&!cut(k)){if(r0<0)r0=k}else if(r0>=0){runs.push([r0,(i0+j-1)%N]);r0=-1}}   /* 램프 입구는 난간 없음 */
+      runs.forEach(([a0,a1])=>{band(sd*(E-.01),a0,a1,k=>TY[k]+.2,k=>TY[k]+1.25,conM);band(sd*(E-.35),a0,a1,k=>TY[k]+.2,k=>TY[k]+1.25,conM);flat(sd*(E-.35),sd*E,a0,a1,k=>TY[k]+1.25,con2);   /* 콘크리트 난간 */
+        band(sd*(E-.18),a0,a1,k=>TY[k]+1.5,k=>TY[k]+1.62,railM)});   /* 위 철제 난간 */
+      for(let j=0;j<=n;j+=3){const k=(i0+j)%N;if(cut(k))continue;const p=tkAt(k,sd*(E-.18));edge.push(p[0],TY[k]+1.75,p[1])}}
     if(a>=0){
       flat(-E,E,a,b,k=>TY[k]-1.8,undM);   /* 상판 밑면 */
       for(const l of[-15,-5,5,15])band(l,a,b,k=>TY[k]-3.2,k=>TY[k]-1.8,undM);   /* 거더 */
@@ -4381,7 +4415,7 @@ function cityFrame(dt){
 /* 확장 요소 움직임: 부스터 화살표 흐름, 소화전 물줄기, 공사 화살표 깜빡임, 바리케이드 경찰차 경광등·모델, 운하 물결 */
 /* 뒷골목 안: 어둡게(안개·하늘), 깜빡이는 등, 맨홀 증기 */
 function chAlleyFrame(dt,t){const X=CHS.fx;
-  const want=CHS.scI?1:0;CHS.dk=(CHS.dk||0)+(want-(CHS.dk||0))*Math.min(1,dt*2.2);const k=CHS.dk,D=MAPS.city;
+  const want=CHS.scI&&!CHS.scI.d.elev?1:0;CHS.dk=(CHS.dk||0)+(want-(CHS.dk||0))*Math.min(1,dt*2.2);const k=CHS.dk,D=MAPS.city;
   if(S.fog&&(k>.001||CHS.dkOn)){CHS.dkOn=k>.001;S.fog.color.setHex(D.fog[0]).lerp(_chDark,k*.9);S.fog.near=D.fog[1]*(1-k)+6*k;S.fog.far=D.fog[2]*(1-k)+125*k;S.background.copy(S.fog.color);skyMat.opacity=1-.85*k}
   if(X.alleyFl)X.alleyFl.forEach((p,q)=>{const f=Math.sin(t*23+q*7)+Math.sin(t*3.1+q)*1.3;p.material.opacity=f>1.2?.05:.8});
   if(X.steam&&CHS.scI&&Math.random()<dt*6){for(const [x,z] of X.steam)if(Math.abs(x-c.x)+Math.abs(z-c.z)<110&&Math.random()<.35)chSmoke(x,.6,z,.22)}}
@@ -6420,7 +6454,7 @@ function dmgStep(dt){
   DMG.imp=Math.max(0,DMG.imp-dt*1.6);
   /* 많이 부서지면 보닛에서 연기 */
   if(DMG.heavy>=3&&started&&!HOLD&&!DEAD&&VEH!=='bike'){DMG.smk+=dt*(2+Math.min(6,DMG.heavy-2)*1.2);
-    while(DMG.smk>1){DMG.smk--;const fx=Math.cos(c.h),fz=Math.sin(c.h);puff(c.x+fx*1.7+(Math.random()-.5)*.5,groundAt(c.x,c.z,ci)+.95,c.z+fz*1.7+(Math.random()-.5)*.5,c.vx*.6,c.vz*.6)}}
+    while(DMG.smk>1){DMG.smk--;const fx=Math.cos(c.h),fz=Math.sin(c.h);puff(c.x+fx*1.7+(Math.random()-.5)*.5,chPGA()+.95,c.z+fz*1.7+(Math.random()-.5)*.5,c.vx*.6,c.vz*.6)}}
 }
 
 /* --- 속도감: 빠를수록 속도선·카메라 떨림·시야 넓어짐 (니트로는 더 세게) --- */
@@ -6579,7 +6613,7 @@ function loop(now){
   if(MAPID==='vegas')vegasFrame(dt);else if(MAPID==='city')cityFrame(dt);else if(MAPID==='monza')monzaFrame(dt);else if(MAPID==='monaco')monacoFrame(dt);else if(MAPID==='tokyo')tokyoFrame(dt);else if(MAPID==='ny')nyFrame(dt);else if(MAPID==='alps')alpsFrame(dt);else if(MAPID==='pyongyang')pyFrame(dt);else if(MAPID==='kwar')kwFrame(dt);else if(MAPID==='coast')coastFrame(dt);else if(MAPID==='jtouge')jpFrame(dt);else if(MAPID==='volcano')vcFrame(dt);else if(MAPID==='sunset')smFrame(dt);
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx;
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
-  camY+=((AIR?cy:(TY[ci]||0))-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):(TSL[ci]||0))-camP)*Math.min(1,dt*3);
+  camY+=((AIR?cy:chPY())-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):chPSL())-camP)*Math.min(1,dt*3);
   const bk=VEH==='bike',f1c=!bk&&isF1(CARID),trc=!bk&&isTruck(CARID),lo=bk?Math.sin(LEAN)*.8:f1c?0:trc?-.62:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
   cam.position.set(c.x+rx*lo+fx*(trc?5.3:.15),camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:trc?2.75:1.15)+bump,c.z+rz*lo+fz*(trc?5.3:.15));
   cam.rotation.set(-.15+Math.atan(camP)*Math.cos(c.h-TH[ci]),-c.h-Math.PI/2,bk?CROLL:-clamp((c.vx*rx+c.vz*rz)*.01,-.06,.06));
@@ -8227,8 +8261,8 @@ function selfFrame(dt){
   /* 순간이동(다시하기·추락 후 다시 출발)이면 흔들림 계산을 새로 */
   if(TPV.snap||Math.hypot(c.x-TPV.px,c.z-TPV.pz)>25){TPV.ph=c.h;TPV.pv=Math.hypot(c.vx,c.vz);TPV.yawR=0;TPV.acc=0;TPV.roll=TPV.rollV=TPV.pit=TPV.pitV=TPV.lean=0}
   TPV.px=c.x;TPV.pz=c.z;
-  const v=Math.hypot(c.vx,c.vz),gy=AIR?cy:groundAt(c.x,c.z,ci),idt=1/Math.max(dt,1e-3);
-  SELF.position.set(c.x,gy,c.z);SELF.rotation.set(0,-c.h,AIR?0:Math.atan((TSL[ci]||0)*Math.cos(c.h-(TH[ci]||0))));
+  const v=Math.hypot(c.vx,c.vz),gy=AIR?cy:chPGA(),idt=1/Math.max(dt,1e-3);
+  SELF.position.set(c.x,gy,c.z);SELF.rotation.set(0,-c.h,AIR?0:Math.atan(chPSL2()));
   const sh=SELF.userData.sh;sh.visible=!AIR;sh.scale.set(M.len*1.2,M.bike?1.2:2.8,1);
   /* 빛·반사는 맵에 맞게 */
   const L=M3L[MAPID]||[1,1];m3dHemi.intensity=L[0];m3dSun.intensity=L[1];const env=m3dEnvFor(MAPID);if(S.environment!==env)S.environment=env;
@@ -8263,8 +8297,8 @@ function tpCam(dt){
   const bk=VEH==='bike',v=Math.hypot(c.vx,c.vz);
   let hd=c.h;if(v>3&&!AIR)hd=c.h+wrapA(Math.atan2(c.vz,c.vx)-c.h)*.6;   /* 드리프트하면 진행 방향 쪽으로 */
   if(TPV.snap)TPV.h=hd;TPV.h+=wrapA(hd-TPV.h)*Math.min(1,dt*4.5);
-  const trk=!bk&&isTruck(CARID),Dd=(bk?3.2:trk?15.5:4.6)+Math.min(v,70)*(trk?.04:.012),H=bk?1.6:trk?6.6:1.8,gy=AIR?cy:groundAt(c.x,c.z,ci);
-  const x=c.x-Math.cos(TPV.h)*Dd,z=c.z-Math.sin(TPV.h)*Dd,ty=Math.max(gy,AIR?gy:groundAt(x,z,ci))+H;
+  const trk=!bk&&isTruck(CARID),Dd=(bk?3.2:trk?15.5:4.6)+Math.min(v,70)*(trk?.04:.012),H=bk?1.6:trk?6.6:1.8,gy=AIR?cy:chPGA();
+  const x=c.x-Math.cos(TPV.h)*Dd,z=c.z-Math.sin(TPV.h)*Dd,ty=Math.max(gy,AIR||MAPID==='city'&&CHS.scI?gy:groundAt(x,z,ci))+H;
   if(TPV.snap){TPV.y=ty;TPV.snap=false}TPV.y+=(ty-TPV.y)*Math.min(1,dt*6);
   cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*(trk?8:4),gy+(bk?1.1:trk?1.6:.85),c.z+Math.sin(TPV.h)*(trk?16:4));
 }
@@ -8552,6 +8586,7 @@ function oppSample(now){
 /* 그 자리의 도로 높이 (코스 선 위에 투영해서 정확히) */
 function groundAt(x,z,ci){
   let bi=ci,bd=1e18;for(let k=-40;k<=40;k++){const i=(ci+k+N)%N,dx=x-TP[i][0],dz=z-TP[i][1],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}
+  if(MAPID==='city'&&CH_DR.length&&Math.abs((x-TP[bi][0])*TN[bi][0]+(z-TP[bi][1])*TN[bi][1])>WALL+.5){let rb=-1,rd=64;for(let k=0;k<CH_DR.length;k++){const p=CH_DR[k],d=(x-p[0])**2+(z-p[2])**2;if(d<rd){rd=d;rb=k}}if(rb>=0)return CH_DR[rb][1]}   /* 고가도로 램프 위 (고스트·리플레이) */
   const seg=(i,j)=>{const ax=TP[j][0]-TP[i][0],az=TP[j][1]-TP[i][1],l=ax*ax+az*az||1;return((x-TP[i][0])*ax+(z-TP[i][1])*az)/l};
   const n=(bi+1)%N,p=(bi+N-1)%N;let t=seg(bi,n);
   if(t>=0)return TY[bi]+(TY[n]-TY[bi])*Math.min(t,1);
