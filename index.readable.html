@@ -4339,7 +4339,8 @@ function chBoomSnd(vol){if(!AC||AC.state!=='running')return;const now=AC.current
   const n=AC.createBufferSource();n.buffer=CH_NB;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,now);f.frequency.exponentialRampToValueAtTime(180,now+1.4);
   const ng=AC.createGain();ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(1,now+.01);ng.gain.exponentialRampToValueAtTime(.001,now+1.7);n.connect(f);f.connect(ng);ng.connect(out);n.start(now,Math.random());n.stop(now+1.8)}
 /* 차끼리 부딪히는 소리 (짧은 쿵·찌그러짐) */
-function chCrunch(k,v){if(!AC||AC.state!=='running'||v<.08)return;const dp=Math.hypot(k.x-c.x,k.z-c.z);if(dp>140)return;const now=AC.currentTime;if(now-(chCrunch.t||0)<.07)return;chCrunch.t=now;
+function chCrunch(k,v){if(!AC||AC.state!=='running'||v<.08)return;const dp=Math.hypot(k.x-c.x,k.z-c.z);if(dp>140)return;const now=AC.currentTime;if(now-(chCrunch.t||0)<.09)return;chCrunch.t=now;
+  crashLoad();if(crashPlay(v*.9,v*.5*(1-dp/140)**1.5))return;
   const sr=AC.sampleRate;if(!CH_NB){CH_NB=AC.createBuffer(1,sr*2,sr);const d=CH_NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const n=AC.createBufferSource();n.buffer=CH_NB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=600+Math.random()*900;f.Q.value=.9;const g=AC.createGain();g.gain.setValueAtTime(v*.55*(1-dp/140),now);g.gain.exponentialRampToValueAtTime(.001,now+.28);
   n.connect(f);f.connect(g);g.connect(AC.destination);n.start(now,Math.random()*1.5);n.stop(now+.3)}
@@ -6116,7 +6117,7 @@ const ENG="DATAURI",LAU="DATAURI";
 const b64buf=u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
 async function initAudio(){
   try{
-    AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+    AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();crashLoad();
     const VC=VEH==='bike'?BIKES[BIKEID]:CARS[CARID],[buf,lb,skb]=await Promise.all([VC.engine||ENG,VC.launch||LAU,SKIDSND].map(u=>AC.decodeAudioData(b64buf(u))));
     const e=AC.createBufferSource();e.buffer=buf;e.loop=true;
     const f=AC.createBiquadFilter();f.type='lowpass';const g=AC.createGain();g.gain.value=0;
@@ -6355,8 +6356,18 @@ function noiseBurst(out,t,type,f,Q,a,att,len,rate){
   const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+len);
   s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.2);s.stop(t+len+.05);
 }
+/* 충돌 소리 = 사용자 실제 사고 녹음(assets/sounds/original/crash_rec1·2.mp3)에서 잘라 섞은 3가지 (2026-12-11): 살짝 / 보통 / 세게 */
+const CRASH_S="DATAURI";
+const CRASH_M="DATAURI";
+const CRASH_L="DATAURI";
+var CRB=null,CRBL=0;
+function crashLoad(){if(CRBL||!AC)return;CRBL=1;Promise.all([CRASH_S,CRASH_M,CRASH_L].map(u=>AC.decodeAudioData(b64buf(u)))).then(b=>{CRB=b}).catch(()=>{CRBL=0})}
+/* k: 0~1 세기, vol: 소리 크기 */
+function crashPlay(k,vol){if(!CRB)return false;const s=AC.createBufferSource();s.buffer=CRB[k>.75?2:k>.42?1:0];s.playbackRate.value=.9+Math.random()*.2;
+  const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(AC.destination);s.start();return true}
 function clang(k){
   if(!AC||AC.state!=='running')return;const now=performance.now();if(now-lastClang<200)return;lastClang=now;
+  crashLoad();if(crashPlay(k,Math.min(.85,.25+.55*k)))return;   /* 녹음을 아직 못 읽었으면 아래 합성 소리 */
   const t=AC.currentTime,sr=AC.sampleRate;
   if(!CLB){const n=sr*.6|0;CLB=AC.createBuffer(1,n,sr);const d=CLB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
   const out=AC.createGain();out.gain.value=Math.min(1,.3+.7*k);out.connect(AC.destination);
