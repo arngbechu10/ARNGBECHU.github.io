@@ -49,3 +49,6 @@ This work is based on "Off-Road Dodge Challenger SRT Demon SDC" (https://sketchf
 
 ## vortex.glb (VORTEX X, 추격전 세 번째 배틀카, 2026-12-12)
 사용자가 보낸 USDZ("future_car"), **출처·라이선스 모름**. 길이 5.1m, 앞 +z, 바닥판 뺌, 바퀴 쌍을 노드 4개(`WHEEL_FL/FR/RL/RR`)로 나눔, 차체 색 어둡게, 약 4.6만 면, webp, draco 491KB (scratchpad `fc/usd2glb.py` → `f1/build_mcl.mjs`).
+
+## raptor1.glb · raptor2.glb · trex1.glb · trex2.glb · shadow.glb (정글 탈출 맵 공룡, 2026-12-12)
+사용자가 보낸 USDZ 5개(Sketchfab에서 받은 것으로 보이지만 파일에 작가·라이선스 정보가 없어서 **출처 모름** — 사용자가 원본 출처를 알면 여기에 적어 주세요). 원래 파일 이름: Raptor_Delta(초록 랩터) → `raptor1`, Photogrammetry 랩터(갈색) → `raptor2`, TYRANNO → `trex1`, rexy → `trex2`, 검은 랩터(indoraptor) → `shadow`(게임 안 이름은 지어낸 "검은 랩터 (SHADOW RAPTOR)", 작은 장식 공·상자 뺌). 애니메이션·뼈는 빼고 제자리 자세로 굳힘(scratchpad `jg/usd2gltf.py`, `STATIC=1`), 앞 +z, 발 y=0, 길이 랩터 3.8m·검은 랩터 7m·티라노 12m, simplify·webp·draco(`jg/build.mjs`) 57~417KB. 달리는 다리는 게임 셰이더(`jgDinoMat`)가 움직임.
