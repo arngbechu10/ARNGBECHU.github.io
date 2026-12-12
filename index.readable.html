@@ -3600,7 +3600,7 @@ function chSC(dt){
     if(!CHS.scI){   /* 램프 입구·출구 벽 틈: 램프로 안 들어가면 보이지 않는 벽 (고가도로 밖 허공·언덕으로 못 나감) */
       const g=CHS.R.sc.find(s=>s.d.elev&&(Math.abs(chWd(ci-s.iA))<=s.gapA+1||Math.abs(chWd(ci-s.iB))<=s.gapA+1));
       if(g){const lat=(c.x-TP[ci][0])*TN[ci][0]+(c.z-TP[ci][1])*TN[ci][1],W=WALL+.3;if(Math.abs(lat)>W){const n=TN[ci],sg=lat>0?1:-1,over=Math.abs(lat)-W;c.x-=n[0]*sg*over;c.z-=n[1]*sg*over;const vn=c.vx*n[0]*sg+c.vz*n[1]*sg;if(vn>0){c.vx-=n[0]*sg*vn*1.3;c.vz-=n[1]*sg*vn*1.3;wallFx(c.x+n[0]*sg,c.z+n[1]*sg,-n[0]*sg,-n[1]*sg,vn,Math.hypot(c.vx,c.vz),dt)}}}
-      return false}
+      chGapWall(dt);return false}
     const sc=CHS.scI;if(!NIT.on&&!NIT.ready){NITG=1;NIT.ready=true}if(!sc.seen){sc.seen=1;toast(sc.d.elev?'🌀 '+sc.d.name+'! 니트로 가득 · 빙글빙글 내리막':'🏃 지름길 '+sc.d.name+'! 니트로 가득 충전 · 좁으니 조심'+(sc.canal?' · 운하는 100km/h 넘게 점프':''))}else chPop('SHORTCUT! NITRO FULL')}
   chSCTrack(dt,false);
   if(!CHS.scI)return false;
@@ -3608,6 +3608,15 @@ function chSC(dt){
   if(!AIR)chRampCheck(CHS.scI.ramps);
   chCatch(dt);   /* 램프는 경찰이 따라와요 */
   return true}
+/* 지름길 입구 벽 틈: 틈(코스 칸 ±gapA, 약 ±30m)이 골목 입구(±CH_MOUTH)보다 넓어서 옆으로 건물을 뚫고 나가던 버그 → 입구 밖은 보이지 않는 벽 (화단도 그려 둠) */
+const CH_MOUTH=13;
+function chGapWall(dt){const R=CHS.R;if(!R||!R.sc)return;
+  for(const sc of R.sc){if(sc.d.elev)continue;for(const end of[0,1]){const i=end?sc.iB:sc.iA,sg=end?sc.sb:sc.sa;if(Math.abs(chWd(ci-i))>sc.gapA+1)continue;
+    const al=(c.x-TP[i][0])*Math.cos(TH[i])+(c.z-TP[i][1])*Math.sin(TH[i]);if(Math.abs(al)<CH_MOUTH-1)continue;
+    const n=TN[ci],lat=(c.x-TP[ci][0])*n[0]+(c.z-TP[ci][1])*n[1];if(lat*sg<=WALL)continue;
+    const over=lat*sg-WALL;c.x-=n[0]*sg*over;c.z-=n[1]*sg*over;const vn=c.vx*n[0]*sg+c.vz*n[1]*sg;
+    if(vn>0){c.vx-=n[0]*sg*vn*1.3;c.vz-=n[1]*sg*vn*1.3;wallFx(c.x+n[0]*sg,c.z+n[1]*sg,-n[0]*sg,-n[1]*sg,vn,Math.hypot(c.vx,c.vz),dt)}
+    side=lat-sg*over;dist=Math.abs(side);return}}}
 function chSCTrack(dt,air){
   const sc=CHS.scI,p=chSCProj(sc,c.x,c.z,sc.k);sc.k=p.k;CHS.scU=p.u;
   if(sc.y){const k=p.k,sl=sc.sl[k];CHS.scY=sc.y[k]+sl*(p.u-sc.u[k]);CHS.scSL=sl;CHS.scTH=Math.atan2(sc.t[k][1],sc.t[k][0]);if(!air){const a=-9.8*sl*.6*dt;c.vx+=sc.t[k][0]*a;c.vz+=sc.t[k][1]*a}}else{CHS.scY=0;CHS.scSL=0}
@@ -3637,7 +3646,7 @@ function chAir(dt){
   {const w=steer*.45*dt,sp=Math.hypot(c.vx,c.vz),a=Math.atan2(c.vz,c.vx)+w*.5;c.h+=w;c.vx=Math.cos(a)*sp;c.vz=Math.sin(a)*sp}
   c.x+=c.vx*dt;c.z+=c.vz*dt;cvy-=12.5*dt;cy+=cvy*dt;
   const r=CHS.ramp;if(r){const dx=c.x-r.x,dz=c.z-r.z,a=dx*r.tx+dz*r.tz,l=dx*r.nx+dz*r.nz;if(a>=0&&a<=r.L&&Math.abs(l)<r.hw+.4){const y=r.H*a/r.L;if(cy<y){cy=y;cvy=Math.max(cvy,(c.vx*r.tx+c.vz*r.tz)*r.H/r.L)}}else if(a>r.L||a<-1)CHS.ramp=null}
-  if(CHS.scI)chSCTrack(dt,true);else{const ni=nearest(c.x,c.z,ci,70);prog+=chWd(ni-ci);if(prog<0)prog=0;ci=ni;
+  if(CHS.scI)chSCTrack(dt,true);else{const ni=nearest(c.x,c.z,ci,70);prog+=chWd(ni-ci);if(prog<0)prog=0;ci=ni;chGapWall(dt);
     const WL=side>0?WALLP[ci]:WALLN[ci];if(Math.abs(side)>WL-.95&&WL<50){const n=TN[ci],sg=side>0?1:-1,over=Math.abs(side)-WL+.95;c.x-=n[0]*sg*over;c.z-=n[1]*sg*over;const vn=c.vx*n[0]*sg+c.vz*n[1]*sg;if(vn>0){c.vx-=n[0]*sg*vn*1.3;c.vz-=n[1]*sg*vn*1.3;wallFx(c.x+n[0]*sg,c.z+n[1]*sg,-n[0]*sg,-n[1]*sg,vn,Math.hypot(c.vx,c.vz),dt)}}}
   const over=chOverCanal();
   if(over){if(cy<-2.3)chSplash('🌊 운하에 빠졌어요! 지름길 입구에서 다시');return}
@@ -3838,6 +3847,7 @@ function chBuildFeatures(glowP,rnd){
 /* 지름길 하나 그리기: 바닥·벽(골목 건물 / 공원 울타리)·장애물·운하 */
 function chBuildSC(sc,rnd,glowP,cone,obs,sign){
   const d=sc.d,P=sc.pts,M=sc.M,cn=sc.canal,inGap=k=>cn&&sc.u[k]>cn[0]&&sc.u[k]<cn[1];
+  const plGapM=tkM(0x2f6a34),gapWM=tkM(0x17171c);
   const rib=(fo,y,mat,uvs,skip)=>{const p=[],uv=[],ix=[];let v=0;for(let k=0;k<=M;k++){const n=sc.n[k],[o1,o2]=fo(k);p.push(P[k][0]+n[0]*o1,y,P[k][1]+n[1]*o1,P[k][0]+n[0]*o2,y,P[k][1]+n[1]*o2);uv.push(0,sc.u[k]/uvs,1,sc.u[k]/uvs);
       if(k<M&&!(skip&&(skip(k)||skip(k+1)))){const q=k*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);MG.add(new THREE.Mesh(g,mat))};
@@ -3909,7 +3919,10 @@ function chBuildSC(sc,rnd,glowP,cone,obs,sign){
   }
   /* 입구 표지판 (도로 쪽) + 입구 양옆 빛 기둥 */
   sign(4,sc.iA,sc.sa*(WALL+1),75);
-  for(const [i,s] of[[sc.iA,sc.sa],[sc.iB,sc.sb]])for(const e of[-1,1]){const p=tkAt((i+e*sc.gapA+N)%N,s*(WALL+.6));tkAdd(new THREE.BoxGeometry(.6,3,.6),tkM(0xffc400),p[0],1.5,p[1],0)}
+  for(const [i,s] of[[sc.iA,sc.sa],[sc.iB,sc.sb]])for(const e of[-1,1]){const p=tkAt(i,s*(WALL+.6),e*(CH_MOUTH+.4));tkAdd(new THREE.BoxGeometry(.6,3,.6),tkM(0xffc400),p[0],1.5,p[1],0);
+    /* 입구 옆 벽 틈 메우기: 화단 + 뒤 건물 벽 (보이지 않는 벽 chGapWall과 같은 자리) */
+    const a0=CH_MOUTH+.7,a1=sc.gapA*SP+SP*.6;for(let a=a0;a<a1;a+=4){const l=Math.min(4,a1-a),q=tkAt(i,s*(WALL+.3),e*(a+l/2)),h=-TH[i];
+      tkAdd(new THREE.BoxGeometry(l+.05,.95,.9),plGapM,q[0],.48,q[1],h);const r=tkAt(i,s*(WALL+4),e*(a+l/2));tkAdd(new THREE.BoxGeometry(l+.05,9,6),gapWM,r[0],4.5,r[1],h)}}
   /* 운하: 물·돌벽·난간·끊어진 다리 */
   if(cn){const [cx,cz]=sc.cc,t=sc.ct,n=[-t[1],t[0]],A=17,B=95,ang=Math.atan2(t[1],t[0]);
     const wt=tkTex(128,128,(x,w,h)=>{x.fillStyle='#0e2a3e';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,190,230,.35)';x.lineWidth=2;for(let k=0;k<30;k++){x.beginPath();const px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);x.lineTo(px+10+Math.random()*16,py);x.stroke()}});wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(3,12);CHS.fx.canal=wt;
