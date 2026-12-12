@@ -12,7 +12,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 button,a,label,select,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef;font:14px/1.4 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}body[data-car=demon] .cab{transform:translate(-54%,24%)}
+.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}body[data-car=demon] .cab{transform:translateX(-54%) scale(.8);transform-origin:50% 100%}
 .cab img{position:absolute}
 #cabin{inset:0;width:100%;height:100%}#tyre{position:absolute;inset:0;width:100%;height:100%;display:none}
 #wheel{left:69.5%;top:88%;width:20%;transform:translate(-50%,-50%)}.cab .arm{display:none;position:absolute;transform:translate(-50%,-50%)}.cab.arms .arm{display:block}
@@ -515,7 +515,7 @@ body[data-mode=duel] #tl>div:nth-child(3){display:none}
   #tr{right:max(8px,env(safe-area-inset-right))}#bar{width:80px}#snd{font-size:10px!important;margin-top:3px!important}
   #bt{top:44px;right:max(8px,env(safe-area-inset-right));padding:4px 9px;font-size:11px}
   #lbp{top:78px;right:max(8px,env(safe-area-inset-right));max-height:calc(100vh - 88px);overflow:auto;padding:10px}
-  .cab{height:135%;bottom:auto;top:-14%;transform:translateX(-54%)}body[data-car=demon] .cab{transform:translate(-54%,22%)}body[data-car=demon] #gg{top:49%!important}
+  .cab{height:135%;bottom:auto;top:-14%;transform:translateX(-54%)}
   #gg{top:66%!important;left:54%!important;--g:clamp(96px,32vh,150px)}
   #start .cta{position:sticky;bottom:-12px;z-index:3;padding:8px 10px 12px;margin-top:auto;background:linear-gradient(0deg,#090a16 55%,#090a1600)}
 }
@@ -3741,6 +3741,9 @@ function chKeep(cuts){if(!cuts.length)return[[0,N]];const cs=cuts.map(([a,b])=>[
   return out}
 function chCuts(sd,tun){const R=CHS.R,c=[];R.sc.forEach(sc=>{if(sc.sa===sd)c.push([sc.iA-sc.gapA,sc.iA+sc.gapA]);if(sc.sb===sd)c.push([sc.iB-sc.gapA,sc.iB+sc.gapA])});if(tun)R.tun.forEach(t=>c.push([t.i0,t.i1]));return c}
 function chInTun(i,pad){return CHS.R.tun.some(t=>chIn(i,(t.i0-(pad||0)+N)%N,(t.i1+(pad||0))%N))}
+/* 다른 구간(겹친 층·가까운 길) 도로 위인지: 가로등이 빙글 도는 고가도로 밑·위 다른 길 한가운데에 서지 않게 (2026-12-12) */
+function chOnOtherRoad(x,z,i,m){m=m||2;for(let j=0;j<N;j+=1){if(Math.abs(chWd(j-i))<12)continue;const q=TP[j],dx=x-q[0],dz=z-q[1];if(dx*dx+dz*dz>(HALF+m+SP)**2)continue;
+  if(Math.abs(dx*TN[j][0]+dz*TN[j][1])<HALF+m&&Math.abs(dx*Math.cos(TH[j])+dz*Math.sin(TH[j]))<SP)return true}return false}
 function chNearGap(i,pad){return CHS.R.sc.some(sc=>Math.abs(chWd(i-sc.iA))<pad||Math.abs(chWd(i-sc.iB))<pad)}
 /* 표지판 그림 모음 (512×256 칸 8개) */
 function chSignTex(){
@@ -4154,7 +4157,7 @@ function buildCity(){
   /* --- 가로등 (밝은 흰빛, 30m마다 양쪽) + 도로 빛 웅덩이 --- */
   {const poleM=tkM(0x3c3f48),headM=tkM(0xfff6e0,{fog:false}),poolM=new THREE.MeshBasicMaterial({map:glowTex(255,236,200),transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
     const heads=[],nl=Math.floor(TLEN/30);
-    for(let k=0;k<nl;k++){const i=Math.floor(k/nl*N);if(chInTun(i,2)||chNearGap(i,4))continue;for(const sd of[-1,1]){const b=tkAt(i,sd*(HALF+1.2),sd*7);
+    for(let k=0;k<nl;k++){const i=Math.floor(k/nl*N);if(chInTun(i,2)||chNearGap(i,4))continue;for(const sd of[-1,1]){const b=tkAt(i,sd*(HALF+1.2),sd*7);if(chOnOtherRoad(b[0],b[1],i)||chOnOtherRoad(...tkAt(i,sd*(HALF-1.4),sd*7),i))continue;
       tkAdd(new THREE.CylinderGeometry(.14,.2,11,6),poleM,b[0],5.5,b[1],0);const h=tkAt(i,sd*(HALF-1.4),sd*7);tkAdd(new THREE.BoxGeometry(1.4,.25,.5),headM,h[0],10.9,h[1],-TH[i]);heads.push(h[0],10.7,h[1]);
       const p=tkAt(i,sd*(HALF-4.5),sd*7),g=new THREE.PlaneGeometry(20,16);g.rotateX(-Math.PI/2);if(Math.abs(TSL[i]||0)<.025)tkAdd(g,poolM,p[0],.04,p[1],-TH[i])}}
     glowP(heads,null,5,glowTex(255,240,210))}
@@ -6978,7 +6981,7 @@ CARS.battle={name:'BATTLE CAR',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'
 CARS.demon={name:'TRACK DEMON',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:44.33,wy:90.06,ww:62.39,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.375,w:[0.0781,0.4813],e:[-0.2599,0.7066],wR:[0.8594,0.4813],eR:[1.1311,0.7832]},gx:71,gy:52,engine:CARS.chal.engine,launch:CARS.chal.launch,
   chPM:5.2,chBox:[2.6,1.32],stat:{spd:3,push:5,grip:4},chPol:{cap:62,trail:[14,.95],mul:{acc:.85,lat:.8,alat:.9},add:{n0:1,nmax:1}}};
 /* VORTEX X (추격전 세 번째 차, 2026-12-12): 사용자 USDZ(출처 모름) → assets/models/vortex.glb. 배틀카 중 제일 빠르지만(최고 약 340km/h) 가볍고 낮아서 차를 제일 못 밀어요 */
-CARS.vortex={name:'VORTEX X',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:50.2,wy:77.72,ww:53.56,wdeg:36,wk:.56,arm:{ef:.85,L:'DATAURI',R:'DATAURI',k:1.4194,w:[0.1403,0.5403],e:[-0.1818,0.8088],wR:[0.8613,0.5403],eR:[1.1834,0.8088]},gx:71,gy:52,engine:CARS.chal.engine,launch:CARS.chal.launch,
+CARS.vortex={name:'VORTEX X',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:49.62,wy:62.66,ww:49.06,wdeg:32,wk:.63,arm:{ef:.86,L:'DATAURI',R:'DATAURI',k:2.0732,w:[0.122,0.5024],e:[-0.1328,0.6912],wR:[0.8902,0.5024],eR:[1.1444,0.6921]},gx:82,gy:46,engine:CARS.chal.engine,launch:CARS.chal.launch,
   chPM:1.4,chBox:[2.55,1.1],stat:{spd:5,push:1,grip:3},chPol:{mul:{lat:1.25,acc:1.15,alat:1.05}}};
 CARS.battle.chPM=CH_PM;CARS.battle.chBox=[2.5,1.05];CARS.battle.stat={spd:4,push:2,grip:3};CARS.battle.chPol={mul:{lat:1.15,acc:1.05}};
 function chSaved(){let c='battle';try{c=localStorage.getItem('drift-chcar')||'battle'}catch(e){}return isChase(c)?c:'battle'}
