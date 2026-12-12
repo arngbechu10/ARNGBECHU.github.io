@@ -12,7 +12,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 button,a,label,select,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef;font:14px/1.4 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}
+.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}body[data-car=demon] .cab{transform:translate(-54%,24%)}
 .cab img{position:absolute}
 #cabin{inset:0;width:100%;height:100%}#tyre{position:absolute;inset:0;width:100%;height:100%;display:none}
 #wheel{left:69.5%;top:88%;width:20%;transform:translate(-50%,-50%)}.cab .arm{display:none;position:absolute;transform:translate(-50%,-50%)}.cab.arms .arm{display:block}
@@ -515,7 +515,7 @@ body[data-mode=duel] #tl>div:nth-child(3){display:none}
   #tr{right:max(8px,env(safe-area-inset-right))}#bar{width:80px}#snd{font-size:10px!important;margin-top:3px!important}
   #bt{top:44px;right:max(8px,env(safe-area-inset-right));padding:4px 9px;font-size:11px}
   #lbp{top:78px;right:max(8px,env(safe-area-inset-right));max-height:calc(100vh - 88px);overflow:auto;padding:10px}
-  .cab{height:135%;bottom:auto;top:-14%;transform:translateX(-54%)}
+  .cab{height:135%;bottom:auto;top:-14%;transform:translateX(-54%)}body[data-car=demon] .cab{transform:translate(-54%,22%)}body[data-car=demon] #gg{top:49%!important}
   #gg{top:66%!important;left:54%!important;--g:clamp(96px,32vh,150px)}
   #start .cta{position:sticky;bottom:-12px;z-index:3;padding:8px 10px 12px;margin-top:auto;background:linear-gradient(0deg,#090a16 55%,#090a1600)}
 }
@@ -6759,7 +6759,7 @@ function loop(now){
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
   camY+=((AIR?cy:chPY())-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):chPSL())-camP)*Math.min(1,dt*3);
   const bk=VEH==='bike',f1c=!bk&&isF1(CARID),trc=!bk&&isTruck(CARID),lo=bk?Math.sin(LEAN)*.8:f1c?0:trc?-.62:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
-  cam.position.set(c.x+rx*lo+fx*(trc?5.3:.15),camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:trc?2.75:1.15)+bump,c.z+rz*lo+fz*(trc?5.3:.15));
+  cam.position.set(c.x+rx*lo+fx*(trc?5.3:.15),camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:trc?2.75:CARID==='demon'?1.75:1.15)+bump,c.z+rz*lo+fz*(trc?5.3:.15));
   cam.rotation.set(-.15+Math.atan(camP)*Math.cos(c.h-TH[ci]),-c.h-Math.PI/2,bk?CROLL:-clamp((c.vx*rx+c.vz*rz)*.01,-.06,.06));
   if(trc&&!TPV.on)trCam();if(TPV.on)tpCam(dt);
   if(nitroK>0){cam.position.x+=(Math.random()-.5)*.035*nitroK;cam.position.y+=(Math.random()-.5)*.03*nitroK;cam.rotation.z+=(Math.random()-.5)*.006*nitroK}
@@ -6973,7 +6973,7 @@ function isTruck(id){return!!(CARS[id]&&CARS[id].truck)}
 CARS.battle={name:'BATTLE CAR',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:42.32,wy:87.83,ww:34.61,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.8857,w:[0.06,0.52],e:[-0.4246,0.8229],wR:[0.8886,0.5086],eR:[1.364,0.8255]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch};
 /* TRACK DEMON (추격전 두 번째 차, 2026-12-12): 사용자 zip의 Sketchfab "Off-Road Dodge Challenger SRT Demon SDC"(SDC PERFORMANCE, CC-BY-4.0) → assets/models/demon.glb, 헤드라이트는 빨강.
    차마다 성능이 달라요: BATTLE CAR = 빠름·밀치기 약함 / TRACK DEMON = 느림(최고 약 255km/h)·궤도 바퀴라 밀치기 아주 셈. chPM(무게), chBox(충돌 상자 반길이·반폭), chPol(경찰 AI 차이) */
-CARS.demon={name:'TRACK DEMON',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:44.33,wy:90.06,ww:62.39,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.375,w:[0.0781,0.4813],e:[-0.2599,0.7066],wR:[0.8594,0.4813],eR:[1.1311,0.7832]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch,
+CARS.demon={name:'TRACK DEMON',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:44.33,wy:90.06,ww:62.39,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.375,w:[0.0781,0.4813],e:[-0.2599,0.7066],wR:[0.8594,0.4813],eR:[1.1311,0.7832]},gx:71,gy:52,engine:CARS.chal.engine,launch:CARS.chal.launch,
   chPM:5.2,chBox:[2.6,1.32],stat:{spd:3,push:5,grip:4},chPol:{cap:62,trail:[14,.95],mul:{acc:.85,lat:.8,alat:.9},add:{n0:1,nmax:1}}};
 CARS.battle.chPM=CH_PM;CARS.battle.chBox=[2.5,1.05];CARS.battle.stat={spd:5,push:2,grip:3};CARS.battle.chPol={mul:{lat:1.15,acc:1.05}};
 function chSaved(){let c='battle';try{c=localStorage.getItem('drift-chcar')||'battle'}catch(e){}return isChase(c)?c:'battle'}
@@ -7037,7 +7037,7 @@ function tyreFrame(dt){if(!F1TY.on||!F1TY.cv||TPV.on)return;
     ox.setTransform(1,0,0,1,0,0);ox.globalAlpha=1;ox.globalCompositeOperation='destination-in';ox.drawImage(q.img,0,0);
     X.drawImage(O,x0,y0)})}
 function setCar(id,anim){
-  const C=CARS[id];if(!C)return;CARID=id;
+  const C=CARS[id];if(!C)return;CARID=id;document.body.dataset.car=id;
   $('cabin').src=C.cabin;$('wheel').src=C.wheel;
   const w=$('wheel').style;w.left=C.wx+'%';w.top=C.wy+'%';w.width=C.ww+'%';armSet(C);tyreSet(id==='f1');document.querySelectorAll('.pad button[data-k=hand]').forEach(b=>b.textContent=C.truck?'리타더':'드리프트');
   $('gg').style.left=C.gx+'%';$('gg').style.top=C.gy+'%';
@@ -8469,10 +8469,10 @@ function tpCam(dt){
   const bk=VEH==='bike',v=Math.hypot(c.vx,c.vz);
   let hd=c.h;if(v>3&&!AIR)hd=c.h+wrapA(Math.atan2(c.vz,c.vx)-c.h)*.6;   /* 드리프트하면 진행 방향 쪽으로 */
   if(TPV.snap)TPV.h=hd;TPV.h+=wrapA(hd-TPV.h)*Math.min(1,dt*4.5);
-  const trk=!bk&&isTruck(CARID),Dd=(bk?3.2:trk?15.5:4.6)+Math.min(v,70)*(trk?.04:.012),H=bk?1.6:trk?6.6:1.8,gy=AIR?cy:chPGA();
+  let trk=!bk&&isTruck(CARID),Dd=(bk?3.2:trk?15.5:4.6)+Math.min(v,70)*(trk?.04:.012),H=bk?1.6:trk?6.6:1.8,gy=AIR?cy:chPGA();const DMN=!bk&&CARID==='demon';if(DMN){Dd=7.2+Math.min(v,70)*.016;H=3.1}   /* TRACK DEMON: 키가 커서 더 멀고 높게 (차 전체+도로) */
   const x=c.x-Math.cos(TPV.h)*Dd,z=c.z-Math.sin(TPV.h)*Dd,ty=Math.max(gy,AIR||MAPID==='city'&&CHS.scI?gy:groundAt(x,z,ci))+H;
   if(TPV.snap){TPV.y=ty;TPV.snap=false}TPV.y+=(ty-TPV.y)*Math.min(1,dt*6);
-  cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*(trk?8:4),gy+(bk?1.1:trk?1.6:.85),c.z+Math.sin(TPV.h)*(trk?16:4));
+  cam.position.set(x,TPV.y,z);cam.lookAt(c.x+Math.cos(TPV.h)*(trk?8:DMN?6:4),gy+(bk?1.1:trk?1.6:DMN?1:.85),c.z+Math.sin(TPV.h)*(trk?16:DMN?6:4));
 }
 
 /* --- 로비 화면 --- */
