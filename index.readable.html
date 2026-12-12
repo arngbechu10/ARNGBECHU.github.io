@@ -12,7 +12,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 button,a,label,select,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef;font:14px/1.4 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}body[data-car=demon] .cab{transform:translateX(-54%) scale(.8);transform-origin:50% 100%}
+.cab{position:fixed;bottom:0;left:50%;height:100%;aspect-ratio:3/1;transform:translateX(-54%);pointer-events:none}body[data-car=demon] .cab{transform:translateX(-54%) scale(.8);transform-origin:50% 100%}body[data-car=vortex] .cab{transform:translateX(-54%) scale(.7);transform-origin:50% 100%}
 .cab img{position:absolute}
 #cabin{inset:0;width:100%;height:100%}#tyre{position:absolute;inset:0;width:100%;height:100%;display:none}
 #wheel{left:69.5%;top:88%;width:20%;transform:translate(-50%,-50%)}.cab .arm{display:none;position:absolute;transform:translate(-50%,-50%)}.cab.arms .arm{display:block}
@@ -3499,7 +3499,9 @@ function isChase(id){return!!(CARS[id]&&CARS[id].chase)}
 function chMap(){const D=MAPS[MAPID];return!!(D&&D.chase)}   /* 추격전 맵(Aurora City, Jungle Escape) */
 function JG(){return MAPID==='jungle'}
 /* 경찰 AI 차이: 난이도 값에 차마다 배수(mul)·더하기(add)·최고 속도 한계(cap, m/s)를 붙임. TRACK DEMON은 경찰이 더 많지만 이 차 최고 속도보다 느림 → 그냥 달리면 못 잡음 */
-function chD(){const D=CH_DIFF[CHS.diff],m=CARS[CARID]&&CARS[CARID].chPol;if(!m)return D;const o=Object.assign({},D);
+function chD(){const o=chD0();if(!JG())return o;const q=Object.assign({},CARID==='demon'?o:CH_DIFF[CHS.diff]);   /* 정글: 차별 공룡 보정은 TRACK DEMON(느리게 따라옴)만 */
+  q.n0=CHS.diff===0?1:2;q.nmax=2;return q}   /* 정글: 쫓아오는 공룡은 2마리까지 */
+function chD0(){const D=CH_DIFF[CHS.diff],m=CARS[CARID]&&CARS[CARID].chPol;if(!m)return D;const o=Object.assign({},D);
   if(m.mul)for(const k in m.mul)o[k]=D[k]*m.mul[k];if(m.add)for(const k in m.add)o[k]=D[k]+m.add[k];if(m.cap){o.vmax=Math.min(o.vmax,m.cap);o.cap=m.cap}if(m.trail)o.trail=m.trail;return o}
 const chWd=a=>{a%=N;if(a>N/2)a-=N;if(a<-N/2)a+=N;return a};   /* 칸 차이를 -N/2~N/2로 (한 바퀴 이어짐) */
 function chPlayerS(){if(CHS.scI)return CHS.scS;const h=TH[ci]||0;return ci+((c.x-TP[ci][0])*Math.cos(h)+(c.z-TP[ci][1])*Math.sin(h))/SP}
@@ -3641,27 +3643,29 @@ function chSCTrack(dt,air){
   const f=clamp(p.u/sc.L,0,1),span=chWd(sc.iB-sc.iA),ni=((sc.iA+Math.round(span*f))%N+N)%N;CHS.scS=((sc.iA+span*f)%N+N)%N;
   prog+=chWd(ni-ci);if(prog<0)prog=0;ci=ni;side=p.l;dist=Math.abs(p.l);
   /* 운하: 땅이 없음 → 떨어짐 */
-  if(sc.canal&&!air&&p.u>sc.canal[0]&&p.u<sc.canal[1]){AIR=true;CHS.air=true;CHS.airT=0;CHS.ramp=null;cy=0;cvy=0}}
+  if(sc.canal&&!air&&p.u>sc.canal[0]&&p.u<sc.canal[1]){AIR=true;CHS.air=true;CHS.airT=0;CHS.ramp=null;cy=CHS.scY||0;cvy=0}}
 function chOverCanal(){const sc=CHS.scI;return!!(sc&&sc.canal&&CHS.scU>sc.canal[0]-.5&&CHS.scU<sc.canal[1]+.5)}
 /* ---------- 점프대 ---------- */
 function chRampCheck(list){
   for(const r of list){const dx=c.x-r.x,dz=c.z-r.z;if(dx*dx+dz*dz>(r.L+8)**2)continue;const a=dx*r.tx+dz*r.tz,l=dx*r.nx+dz*r.nz,vf=c.vx*r.tx+c.vz*r.tz;
     if(Math.abs(l)>r.hw+.5)continue;
-    if(a>-.6&&a<r.L&&vf>3){AIR=true;CHS.air=true;CHS.airT=0;CHS.ramp=r;cy=r.H*Math.max(0,a)/r.L;cvy=vf*r.H/r.L;return true}
+    if(a>-.6&&a<r.L&&vf>3){AIR=true;CHS.air=true;CHS.airT=0;CHS.ramp=r;CHS.rampY=chPGA();cy=CHS.rampY+r.H*Math.max(0,a)/r.L;cvy=vf*r.H/r.L;return true}
     if(a>=r.L&&a<r.L+2.4&&vf<0){c.x+=r.tx*(r.L+2.4-a);c.z+=r.tz*(r.L+2.4-a);c.vx-=r.tx*vf*1.3;c.vz-=r.tz*vf*1.3;wallFx(c.x-r.tx*2,c.z-r.tz*2,r.tx,r.tz,-vf,Math.hypot(c.vx,c.vz),0);hitK=Math.max(hitK,Math.min(1,-vf/14))}}
   return false}
 function chAir(dt){
   CHS.airT+=dt;steer+=(((keys.right?1:0)-(keys.left?1:0))-steer)*Math.min(1,dt*5);
   {const w=steer*.45*dt,sp=Math.hypot(c.vx,c.vz),a=Math.atan2(c.vz,c.vx)+w*.5;c.h+=w;c.vx=Math.cos(a)*sp;c.vz=Math.sin(a)*sp}
   c.x+=c.vx*dt;c.z+=c.vz*dt;cvy-=12.5*dt;cy+=cvy*dt;
-  const r=CHS.ramp;if(r){const dx=c.x-r.x,dz=c.z-r.z,a=dx*r.tx+dz*r.tz,l=dx*r.nx+dz*r.nz;if(a>=0&&a<=r.L&&Math.abs(l)<r.hw+.4){const y=r.H*a/r.L;if(cy<y){cy=y;cvy=Math.max(cvy,(c.vx*r.tx+c.vz*r.tz)*r.H/r.L)}}else if(a>r.L||a<-1)CHS.ramp=null}
+  const r=CHS.ramp;if(r){const dx=c.x-r.x,dz=c.z-r.z,a=dx*r.tx+dz*r.tz,l=dx*r.nx+dz*r.nz;if(a>=0&&a<=r.L&&Math.abs(l)<r.hw+.4){const y=(CHS.rampY||0)+r.H*a/r.L;if(cy<y){cy=y;cvy=Math.max(cvy,(c.vx*r.tx+c.vz*r.tz)*r.H/r.L)}}else if(a>r.L||a<-1)CHS.ramp=null}
   if(CHS.scI)chSCTrack(dt,true);else{const ni=nearest(c.x,c.z,ci,70);prog+=chWd(ni-ci);if(prog<0)prog=0;ci=ni;chGapWall(dt);
     const WL=side>0?WALLP[ci]:WALLN[ci];if(Math.abs(side)>WL-.95&&WL<50){const n=TN[ci],sg=side>0?1:-1,over=Math.abs(side)-WL+.95;c.x-=n[0]*sg*over;c.z-=n[1]*sg*over;const vn=c.vx*n[0]*sg+c.vz*n[1]*sg;if(vn>0){c.vx-=n[0]*sg*vn*1.3;c.vz-=n[1]*sg*vn*1.3;wallFx(c.x+n[0]*sg,c.z+n[1]*sg,-n[0]*sg,-n[1]*sg,vn,Math.hypot(c.vx,c.vz),dt)}}}
   if(JG()&&jgGap(ci)&&cy<=.15){jgSplash();return}
+  /* 땅 높이 (점프 높이 cy는 절대 높이: 정글처럼 높은 길에서도 땅 밑으로 안 빠지게) */
+  const gnd=CHS.scI?CHS.scY||0:(JG()&&jgGap(ci)?-99:groundAt(c.x,c.z,ci));
   const over=chOverCanal();
-  if(over){if(cy<-2.3)chSplash('🌊 운하에 빠졌어요! 지름길 입구에서 다시');return}
-  if(cy<-.45&&CHS.scI&&CHS.scI.canal){chSplash('🌊 운하 벽에 부딪혀 빠졌어요! 더 빨리 점프!');return}
-  if(cy<=0&&!CHS.ramp){const imp=-cvy;AIR=false;CHS.air=false;cy=0;cvy=0;hitK=Math.min(1,Math.max(hitK,imp/13));thump(Math.min(1,imp/11));c.vx*=.95;c.vz*=.95;
+  if(over){if(cy-gnd<-2.3)chSplash('🌊 운하에 빠졌어요! 지름길 입구에서 다시');return}
+  if(cy-gnd<-.45&&CHS.scI&&CHS.scI.canal){chSplash('🌊 운하 벽에 부딪혀 빠졌어요! 더 빨리 점프!');return}
+  if(cy<=gnd&&!CHS.ramp){const imp=-cvy;AIR=false;CHS.air=false;cy=gnd;cvy=0;hitK=Math.min(1,Math.max(hitK,imp/13));thump(Math.min(1,imp/11));c.vx*=.95;c.vz*=.95;
     {let d=Math.atan2(c.vz,c.vx)-c.h;d=Math.atan2(Math.sin(d),Math.cos(d));c.h+=d*.5}
     if(CHS.airT>.9){chPop('BIG AIR! '+CHS.airT.toFixed(1)+'s');if(!NIT.on&&!NIT.ready){NITG=Math.min(1,NITG+.12);if(NITG>=1)NIT.ready=true}}}}
 /* 운하에 빠짐 → 가라앉았다가 입구 도로에서 다시 (시간은 계속 흘러요) */
@@ -3672,8 +3676,8 @@ function chSplash(msg){
 function chSinkStep(dt){
   CHS.sink-=dt;c.vx*=Math.exp(-(CHS.sinkMin?1.2:3)*dt);c.vz*=Math.exp(-(CHS.sinkMin?1.2:3)*dt);c.x+=c.vx*dt;c.z+=c.vz*dt;cvy=CHS.sinkMin?(cy>CHS.sinkMin+1.5?cvy-12.5*dt:Math.max(cvy-4*dt,-2)):Math.max(cvy-4*dt,-2.5);cy=Math.max(CHS.sinkMin?CHS.sinkMin-2:-4.6,cy+cvy*dt);if(CHS.sinkMin&&!CHS.sinkSp&&cy<CHS.sinkMin+.3){CHS.sinkSp=1;jgSplashFx()}
   if(CHS.sink>0)return;
-  const sc=CHS.sinkSc||CHS.R.sc[0],i=CHS.sinkI!=null?CHS.sinkI:(sc.iA-3+N)%N,o=tkAt(i,CHS.sinkI!=null?5.4:sc.sa*9);CHS.sinkI=null;CHS.sinkMin=0;CHS.sinkSp=0;CHS.scI=null;AIR=false;CHS.air=false;cy=0;cvy=0;camY=0;
-  prog+=chWd(i-ci);if(prog<0)prog=0;ci=i;c.x=o[0];c.z=o[1];c.h=TH[i];c.vx=c.vz=0;steer=0;CHS.shield=2.5;
+  const sc=CHS.sinkSc||CHS.R.sc[0],i=CHS.sinkI!=null?CHS.sinkI:(sc.iA-3+N)%N,o=tkAt(i,CHS.sinkI!=null?5.4:sc.sa*9);CHS.sinkI=null;CHS.sinkMin=0;CHS.sinkSp=0;CHS.scI=null;AIR=false;CHS.air=false;cvy=0;
+  prog+=chWd(i-ci);if(prog<0)prog=0;ci=i;c.x=o[0];c.z=o[1];cy=camY=TY[i]||0;c.h=TH[i];c.vx=c.vz=0;steer=0;CHS.shield=2.5;
   const el=document.getElementById('chfx');if(el){el.classList.remove('water');el.style.opacity='0'}}
 /* ---------- 바닥: 물웅덩이(감속)·기름(미끄러움)·스파이크(펑크)·부스터 ---------- */
 function chSurf(dt){
@@ -3703,7 +3707,7 @@ function chWaterSnd(v){if(!AC||AC.state!=='running')return;const now=AC.currentT
   n.connect(f);f.connect(g);g.connect(AC.destination);n.start(now,Math.random()*1.5);n.stop(now+.4)}
 function chSpikeSnd(){if(!AC||AC.state!=='running')return;const now=AC.currentTime;for(let q=0;q<4;q++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=180+q*90;g.gain.setValueAtTime(.12,now+q*.05);g.gain.exponentialRampToValueAtTime(.001,now+q*.05+.12);o.connect(g);g.connect(AC.destination);o.start(now+q*.05);o.stop(now+q*.05+.14)}chWaterSnd(.6)}
 /* ---------- 경찰에 닿으면 체포 = 게임 종료 ---------- */
-function chObb(x,z,h,hl,hw){const fx=Math.cos(c.h),fz=Math.sin(c.h),dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>100)return false;
+function chObb(x,z,h,hl,hw){const fx=Math.cos(c.h),fz=Math.sin(c.h),dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>(Math.hypot(hl,hw)+4)**2)return false;
   const lf=dx*fx+dz*fz,ll=-dx*fz+dz*fx,a=h-c.h,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));return 2.45+ca*hl+sa*hw-Math.abs(lf)>0&&1+sa*hl+ca*hw-Math.abs(ll)>0}
 function chCatch(dt){
   if(CHS.shield>0){CHS.shield-=dt;return}if(CHS.busted||MODE==='replay')return;
@@ -3717,6 +3721,7 @@ function chBusted(why){
   clearTimeout(CHS.overTm);CHS.overTm=setTimeout(chOverShow,1300)}
 function chOverShow(){
   if(!chMap()||!CHS.busted)return;const el=document.getElementById('chOver');if(!el)return;const b=document.getElementById('chBan');if(b)b.classList.remove('on');
+  el.querySelector('h2').textContent=JG()?'🦖 EATEN!':'🚔 BUSTED!';
   el.querySelector('.r').textContent=JG()?'🦖 '+CHS.why+' — 잡아먹혀서 게임 종료!':'🚔 '+CHS.why+' — 체포돼서 게임 종료!';
   const st=el.querySelector('.st');st.textContent='';
   [['⏱ 달린 시간',fmt(CHS.overT)],['🏁 진행',Math.min(99,Math.floor(prog/LAPEND*100))+'%'],[JG()?'🦖 쓰러뜨린 랩터':'💥 부순 차',CHS.kills+(JG()?'마리':'대')],['🔥 최고 콤보','×'+CHS.maxCombo],['🚔 난이도',CH_DIFF[CHS.diff].name]].forEach(([a,v])=>{const d=document.createElement('div');const i=document.createElement('i');i.textContent=a;const s=document.createElement('b');s.textContent=v;d.append(i,s);st.appendChild(d)});
@@ -4330,7 +4335,7 @@ function chPolAI(p,dt){
   let lt=gap<90&&gap>-25&&!CHS.scI?side:p.lat;if(follow&&chWd(p.rampSc.iA-p.s)*SP<90)lt=p.rampSc.sa*(HALF-2);
   for(const o of CHS.cars){if(o.st<0)continue;const d=chWd(o.s-p.s)*SP,ol=o.st===0?o.lat:o.lat2;if(d<2||d>32||Math.abs(ol-lt)>2.6)continue;lt=ol+(ol>lt?-3.4:3.4);if(Math.abs(lt)>HALF-1.5)lt=ol+(ol>0?-3.4:3.4)}
   for(const o of CHS.pol){if(o===p||o.st!==0)continue;const d=chWd(o.s-p.s)*SP;if(Math.abs(d)<9&&Math.abs(o.lat-lt)<2.4)lt+=o.lat>lt?-2.6:2.6}
-  lt=clamp(lt,-HALF+1.4,HALF-1.4);
+  {const lm=Math.max(1.4,HALF-(p.hw||1)*.95);lt=clamp(lt,-lm,lm)}
   {const look=Math.min(80,25+p.v*.9),sl=chSlot(lt);if(chBlkAhead(p.s,1,sl,look)<look){let best=lt,bd=1e9;for(let s=0;s<8;s++){if(chBlkAhead(p.s,1,s,look+10)<look+10)continue;const d=Math.abs(chSlotLat(s)-lt);if(d<bd){bd=d;best=chSlotLat(s)}}lt=best;if(bd>3.6)p.v=Math.min(p.v,Math.max(12,p.v-dt*D.dec))}}
   const ol=p.lat;p.lat+=clamp(lt-p.lat,-D.lat*dt,D.lat*dt);p.dlat=dt>0?(p.lat-ol)/dt/Math.max(p.v,4):0;
   p.s=((p.s+p.v*dt/SP)%N+N)%N;
@@ -4338,8 +4343,8 @@ function chPolAI(p,dt){
   let th=TH[j]-TH[i];th=Math.atan2(Math.sin(th),Math.cos(th));const hh=TH[i]+th*u+Math.atan(p.dlat||0);p.h=hh;p.vx=Math.cos(hh)*p.v;p.vz=Math.sin(hh)*p.v;
   p.gy=chGY(s);p.m.position.set(p.x,p.gy,p.z);p.m.rotation.set(0,-p.h,p.gy?Math.atan(TSL[i]||0):0);chPolWheels(p,p.v,dt);
   /* 차로 차를 밀어내며 지나감 (난장판) */
-  for(const o of CHS.cars){if(o.st!==0)continue;const dx=o.x-p.x,dz=o.z-p.z;if(dx*dx+dz*dz>30)continue;const lf=dx*Math.cos(p.h)+dz*Math.sin(p.h),ll=-dx*Math.sin(p.h)+dz*Math.cos(p.h);
-    if(lf>0&&lf<p.hl+o.hl+.3&&Math.abs(ll)<1.9){const rel=p.v-o.v*Math.cos(o.h-p.h);if(rel<1)continue;chFree(o);o.vx=p.vx+Math.cos(p.h)*rel*.6-Math.sin(p.h)*Math.sign(ll||1)*rel*.4;o.vz=p.vz+Math.sin(p.h)*rel*.6+Math.cos(p.h)*Math.sign(ll||1)*rel*.4;o.vy=Math.min(8,rel*.15);o.wv=(Math.random()-.5)*rel*.2;o.dmg+=rel*.9;p.v*=.9;chCrunch(o,Math.min(1,rel/18))}}}
+  for(const o of CHS.cars){if(o.st!==0)continue;const dx=o.x-p.x,dz=o.z-p.z;if(dx*dx+dz*dz>Math.max(30,(p.hl+5)**2))continue;const lf=dx*Math.cos(p.h)+dz*Math.sin(p.h),ll=-dx*Math.sin(p.h)+dz*Math.cos(p.h);
+    if(lf>(p.hl>5?-p.hl:0)&&lf<p.hl+o.hl+.3&&Math.abs(ll)<Math.max(1.9,(p.hw||1)+.6)){const rel=p.v-o.v*Math.cos(o.h-p.h);if(rel<1)continue;chFree(o);o.vx=p.vx+Math.cos(p.h)*rel*.6-Math.sin(p.h)*Math.sign(ll||1)*rel*.4;o.vz=p.vz+Math.sin(p.h)*rel*.6+Math.cos(p.h)*Math.sign(ll||1)*rel*.4;o.vy=Math.min(8,rel*.15);o.wv=(Math.random()-.5)*rel*.2;o.dmg+=rel*.9;p.v*=.9;chCrunch(o,Math.min(1,rel/18))}}}
 function chHud(){const el=document.getElementById('chh');if(!el)return;const D=chD(),n=CHS.pol.filter(p=>p.st===0).length,heat=Math.min(5,1+Math.floor(CHS.kills/6)),d=CHS.pd;
   el.querySelector('.a').textContent=JG()?(CHS.on?'🦖 공룡 '+n+'마리 · '+(d<999?'가장 가까운 '+Math.round(d)+'m':'추격 중')+' · '+'★'.repeat(heat)+'☆'.repeat(5-heat):'🦖 랩터를 치면 큰 공룡이 깨어나요!'):CHS.on?'🚨 경찰 '+n+'대 · '+(d<999?'가장 가까운 '+Math.round(d)+'m':'추격 중')+' · '+'★'.repeat(heat)+'☆'.repeat(5-heat):'🚗 차를 들이받으면 경찰 출동!';
   el.querySelector('.b').textContent=JG()?'🦖 '+CHS.kills+'마리 · 난이도 '+D.name+' · 공룡에 닿으면 끝! 🚢 배로 점프':'💥 '+CHS.kills+'대 · 난이도 '+D.name+' · 경찰차에 닿으면 체포!';
@@ -4413,7 +4418,7 @@ function chStep(dt){
       k.wv=((ll>0?1:-1)*Math.min(2.2,Math.abs(ll)*.6+.3)*Math.min(1,s/20)+(Math.random()-.5)*.6)*(hv?.15:1);
       k.rv=!hv&&s>24&&Math.random()<.3?(Math.random()-.5)*5:0;k.pitch=hv?0:-.06;
       k.dmg+=s*(hv?.3:.9);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,hv?Math.min(1,s/16):Math.min(.5,s/40));
-      if(hv&&s>6&&CHS.t-(CHS.trT||-9)>6){CHS.trT=CHS.t;toast(TD?'🚛 트럭도 밀어 버렸어요! (TRACK DEMON)':TV?'🚛 VORTEX X는 가벼워서 트럭에 튕겨 나와요!':'🚛 트럭은 무거워서 안 밀려요!')}
+      if(hv&&s>6&&CHS.t-(CHS.trT||-9)>6){CHS.trT=CHS.t;toast(JG()?(TD?'🦖 검은 랩터도 밀어 버렸어요! (TRACK DEMON)':TV?'🦖 VORTEX X는 가벼워서 검은 랩터에 튕겨 나와요!':'🦖 검은 랩터는 무거워서 안 밀려요!'):TD?'🚛 트럭도 밀어 버렸어요! (TRACK DEMON)':TV?'🚛 VORTEX X는 가벼워서 트럭에 튕겨 나와요!':'🚛 트럭은 무거워서 안 밀려요!')}
       if(!k.pol&&(hv?s>(TD?8:TV?26:18):!TV||s>7))chTakedown(k,s)}
     else{k.vx=kvx+nx*dk;k.vz=kvz+nz*dk;k.vy=hv?0:Math.min(1.2,s*.04);k.wv+=(Math.random()-.5)*s*.12/mk;k.dmg+=s*.7/(hv?3:1);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,Math.min(.6,s/(hv?14:25)));
       if(!k.pol&&(!hv||TD))chTakedown(k,s*.7)}
@@ -4467,7 +4472,7 @@ function chCrunch(k,v){if(!AC||AC.state!=='running'||v<.08)return;if(JG()){jgThu
 /* ---------- 경찰 ---------- */
 function chPolStart(){
   CHS.on=true;CHS.spawnT=0;const D=chD();for(let q=0;q<D.n0;q++)chPolSpawn(q);
-  const b=document.getElementById('chBan');if(b){b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}CHS.banT=2.6;document.body.classList.add('chpol');
+  const b=document.getElementById('chBan');if(b){b.textContent=JG()?'🦖 공룡 출몰!':'🚨 경찰 출동!';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}CHS.banT=2.6;document.body.classList.add('chpol');
   if(JG()){toast('🦖 공룡이 깨어났어요! 잡아먹히지 말고 배까지 도망쳐요 (난이도: '+D.name+')');jgRoar('trex',1);return}
   toast('🚨 경찰 출동! 잡히지 말고 도망쳐요 (난이도: '+D.name+')');chSirenSet(1)}
 function chPolModel(p){
@@ -4550,7 +4555,7 @@ function cityFrame(dt){
       for(const o of free)if(Math.hypot(o.x-p.x,o.z-p.z)<6)chPair(p,o)}
     CHS.spawnT-=dt;if(act<want&&CHS.spawnT<=0){CHS.spawnT=4.5;chPolSpawn(act);if(act>0)toast(JG()?'🦖 공룡이 더 몰려와요!':'🚔 지원 경찰 출동!')}
     /* 경광등 깜빡임 + 사이렌 크기 */
-    let nd=1e9;for(const p of CHS.pol){if(p.st<0)continue;nd=Math.min(nd,Math.hypot(p.x-c.x,p.z-c.z));if(JG())continue;const ph=(t*6+p.ph)%2<1;p.R.visible=ph;p.B.visible=!ph;p.gm.material.color.setHex(ph?0xff2a2a:0x2a5aff);p.gm.material.opacity=.32+.18*Math.abs(Math.sin(t*12))}CHS.pd=nd;
+    let nd=1e9;for(const p of CHS.pol){if(p.st<0)continue;nd=Math.min(nd,Math.max(0,Math.hypot(p.x-c.x,p.z-c.z)-(JG()?p.hl*.85:0)));if(JG())continue;const ph=(t*6+p.ph)%2<1;p.R.visible=ph;p.B.visible=!ph;p.gm.material.color.setHex(ph?0xff2a2a:0x2a5aff);p.gm.material.opacity=.32+.18*Math.abs(Math.sin(t*12))}CHS.pd=nd;
     if(CHS.sirenG&&AC)CHS.sirenG.gain.setTargetAtTime(nd<1e8?.11*clamp(1-nd/260,.08,1):0,AC.currentTime,.15);
     if(Math.floor(t*4)!==CHS.ht){CHS.ht=Math.floor(t*4);chHud()}}
   else if(CHS.sirenG&&AC&&!CHS.on)CHS.sirenG.gain.setTargetAtTime(0,AC.currentTime,.1);
@@ -4600,7 +4605,7 @@ document.querySelectorAll('#chDiff button').forEach(b=>b.onclick=()=>{CHS.diff=+
    추격전 엔진(CHS·chStep·chPolAI…)을 그대로 쓰고 자료만 바꿔 끼움(chUse(CH_JG)). 이름·간판은 전부 지어낸 것.
    코스: 꼭짓점 JG_W=[x,z,곡선 반지름,높이] → filletPts → closedSpline, 한 바퀴지만 배 위 결승(finXZ, finReset)에서 끝나고 처음부터.
    배 뒤 → 바다 → 출발선 뒤로 돌아오는 구간(JGS.iBow+2 ~ N-9)은 보이지 않는 길(ROADW 0, 벽 없음, 교통 없음).
-   랩터(교통): raptor1(초록)·raptor2(갈색) glb, 다리는 셰이더로 달리기(jgDinoMat: 지나간 거리만큼 다리가 앞뒤로).
+   랩터(교통): raptor1(파랑) glb + 같은 모델을 주황으로 칠한 raptor2(jgOrange; 원래 raptor2 glb는 자세가 비틀려 빼버림), 다리는 셰이더로 달리기(jgDinoMat: 지나간 거리만큼 다리가 앞뒤로).
    큰 공룡(경찰): trex1(폭군 티라노)·shadow(검은 랩터)·trex2(거대 티라노) 차례로. 닿으면 잡아먹힘 = 게임 종료.
    울음소리는 전부 Web Audio로 합성(jgRoar): 영화 소리는 안 씀. 진짜 공룡 소리는 아무도 모르지만, 연구자들은 큰 공룡이
    악어·타조처럼 입을 다문 채 낮게 웅웅 울렸을 거라고 봄 → 티라노는 아주 낮은 웅웅+거친 숨, 랩터는 새(거위·타조) 같은 짧은 끽끽. */
@@ -4611,12 +4616,12 @@ const CH_JG={W:JG_W,TUN:[[[-400,-878],[-230,-884],'SKULL CAVE'],[[1026,-212],[97
   WATER:[[[-130,780],-14.6,4,50],[[-550,-10],-6,14.6,46],[[0,-720],-14.6,0,50],[[960,-470],-3,14.6,50],[[1020,560],-14.6,2,46]],OIL:[],
   WORK:[[[-420,180],3.6,14.6,24],[[-760,-460],-14.6,-3.6,24],[[1190,580],-14.6,-7.2,24]],BLOCK:[],SPIKE:[],
   PAD:[[[-250,780],5.4],[[60,-620],0],[[1120,-260],5.4],[[850,800],-7.2],[[850,800],0],[[850,800],7.2]],SC:[],ELEV:[],NCAR:130};
-const JG_POL=['trex1','shadow','trex2'];
+const JG_POL=['trex1','trex2'];   /* 쫓아오는 공룡 2마리 (검은 랩터는 이제 교통 = 트럭처럼 무거운 랩터) */
 /* 공룡 다리 움직임 값: hip=[엉덩이 높이, 앞뒤 위치](모델 m, 앞 +z), xm 다리 옆 위치, amp 흔들기, st 한 걸음(m), tz 꼬리 시작, len 길이. 경찰 공룡은 hl/hw 충돌 상자, vm 최고 속도 배수 */
-const JG_DINO={raptor1:{hip:[.95,.7],xm:.06,amp:.6,st:2.6,tz:-.6,len:3.8},raptor2:{hip:[1.3,.2],xm:.15,amp:.4,st:2.6,tz:-.8,len:3.8},
-  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:13,tz:-1.5,len:12,sc:2.2,hl:11.5,hw:2.6,vm:.82,nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
-  shadow:{hip:[1.6,1.3],xm:.15,amp:.55,st:7,tz:-.8,len:7,sc:1.8,hl:6,hw:1.5,vm:.95,nm:'검은 랩터 (SHADOW RAPTOR)',roar:'shadow'},
-  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:13,tz:-1.8,len:12,sc:2.2,hl:11.5,hw:2.4,vm:.8,nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
+const JG_DINO={raptor1:{hip:[.92,.62],xm:.06,amp:.45,zw:[.34,.52],st:2.6,tz:-.6,len:3.8},raptor2:{hip:[.92,.62],xm:.06,amp:.45,zw:[.34,.52],st:2.6,tz:-.6,len:3.8},
+  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:30,tz:-1.5,len:12,sc:5.2,hl:27,hw:7.2,vm:.7,nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
+  shadow:{hip:[1.62,1.25],xm:.2,amp:.5,zw:[.36,.5],st:7,tz:-.8,len:7,sc:1.8,hl:6,hw:1.5,vm:.95,nm:'검은 랩터 (SHADOW RAPTOR)',roar:'shadow'},
+  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:30,tz:-1.8,len:12,sc:5.2,hl:27,hw:7,vm:.67,nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
 const JGS={grid:null,rT:{},spots:[],falls:[],heli:null,sea:null,torch:null,dk:0,nb:null,ws:null,raT:3};
 const JGU={t:{value:0}};
 const jgCoast=x=>880+18*Math.sin(x*.011)+10*Math.sin(x*.027+1);
@@ -4836,24 +4841,35 @@ function buildJungle(){
     MG.add(g);MG.add(cone);J.heli={g,rot,lt,cone,a:0}}
   glowP(torch,null,3.2,glowTex(255,150,50));J.torch=glowP(fire,null,7,glowTex(255,130,40));glowP(amber,null,2.8,glowTex(255,190,90));glowP(white,null,4,glowTex(255,246,220));glowP(red,null,1.6,glowTex(255,60,40));
   tkFlush();
-  chTrafficInit()}
+  jgGimBuild();chTrafficInit()}
 /* ---------- 공룡 ---------- */
-function jgDinoMat(id,root){const P=JG_DINO[id];if(!P)return;const [hy,hz]=P.hip,tlt=Math.max(.5,P.len/2+P.tz),tc=(.07*P.len/(tlt*tlt)).toFixed(4),f=v=>(+v).toFixed(4);
+function jgDinoMat(id,root){const P=JG_DINO[id];if(!P)return;const [hy,hz]=P.hip,zw=P.zw||[hy*.55,hy*.95],off=P.off||[0,0],tlt=Math.max(.5,P.len/2+P.tz),tc=(.07*P.len/(tlt*tlt)).toFixed(4),f=v=>(+v).toFixed(4);
   root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(m.userData.jg)return;m.userData.jg=1;m.metalness=0;m.roughness=.8;m.envMapIntensity=.4;
     m.onBeforeCompile=sh=>{sh.uniforms.jT=JGU.t;sh.vertexShader='uniform float jT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       {vec3 jp=vec3(modelMatrix[3]);vec3 jf=vec3(modelMatrix*vec4(0.,0.,1.,0.));vec2 jd=normalize(jf.xz+vec2(1e-5));float ph=dot(jp.xz,jd)/${f(P.st)}*6.2832;
        float sd=transformed.x>0.?0.:3.1416;float wx=smoothstep(${f(P.xm)},${f(P.xm*2.5)},abs(transformed.x));float dy=transformed.y-${f(hy)},dz=transformed.z-${f(hz)};
-       float w=wx*smoothstep(0.,${f(hy*.35)},-dy)*(1.-smoothstep(${f(hy*.55)},${f(hy*.95)},abs(dz)));float a=sin(ph+sd)*${f(P.amp)}*w,ca=cos(a),sa=sin(a);
+       float w=wx*smoothstep(0.,${f(hy*.35)},-dy)*(1.-smoothstep(${f(zw[0])},${f(zw[1])},abs(dz)));float a=(sin(ph+sd)*${f(P.amp)}+(transformed.x>0.?${f(off[1])}:${f(off[0])}))*w,ca=cos(a),sa=sin(a);
        transformed.y=${f(hy)}+dy*ca-dz*sa;transformed.z=${f(hz)}+dy*sa+dz*ca;transformed.y+=abs(cos(ph))*${f(.035*hy)};
        float tl=max(0.,${f(P.tz)}-transformed.z);transformed.x+=sin(ph*.5+jT*1.7)*tl*tl*${tc};}`)};
     m.customProgramCacheKey=()=>'jg_'+id;m.needsUpdate=true})})}
-function jgTrafficInit(){m3dLoad('raptor1');m3dLoad('raptor2');
+function jgTrafficInit(){m3dLoad('raptor1');m3dLoad('shadow');
   for(let k=0;k<CH_NCAR;k++){const g=new THREE.Group();g.visible=false;g.userData={hl:1.9,head:[],tail:[],haz:[]};MG.add(g);CHS.mesh.push(g);
-    CHS.cars.push({m:g,ty:0,dino:k%2?'raptor2':'raptor1',dm:false,mass:.55,hl:1.9,hw:.55,st:-1,wait:0,s:0,lat:0,latT:0,v:0,vb:0,dir:1,x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,dmg:0,fuse:0,fire:null,t:0,ci:0,lc:0})}
+    const sh=k%10===7;   /* 10마리 중 1마리는 검은 랩터 (트럭처럼 크고 무거움, 바깥 차로·느리게) */
+    CHS.cars.push({m:g,ty:sh?3:0,dino:sh?'shadow':k%2?'raptor2':'raptor1',dm:false,mass:sh?7:.55,hl:sh?3.4:1.9,hw:sh?.9:.55,st:-1,wait:0,s:0,lat:0,latT:0,v:0,vb:0,dir:1,x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,dmg:0,fuse:0,fire:null,t:0,ci:0,lc:0})}
   CHS.dn=new Float32Array(N);for(let i=0;i<N;i++){const f=i/N;CHS.dn[i]=clamp(1.35+.35*Math.sin(f*Math.PI*10+1.3),.9,1.7)}
   CHS.zs=0;chReset()}
-function jgAttach(k){const st=M3S[k.dino];if(!st||!st.val)return;if(!st.val.jgm){jgDinoMat(k.dino,st.val.holder);st.val.jgm=1}
-  const h=st.val.holder.clone(true);h.scale.setScalar(.88+Math.random()*.28);k.m.add(h);k.dm=true}
+/* 주황 랩터: 파란 랩터(raptor1) 모델을 복제해 그림만 주황으로 */
+function jgOrange(src){if(JGS.orange)return JGS.orange;const h=src.clone(true),done=new Map();
+  h.traverse(o=>{if(!o.isMesh)return;o.material=[].concat(o.material).map(m=>{if(done.has(m))return done.get(m);const n=m.clone();n.userData={};
+    const t=m.map;if(t&&t.image){try{const im=t.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d');cx.drawImage(im,0,0);
+      const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255,q=Math.min(1,l*1.25);
+        a[i]=Math.min(255,q*300);a[i+1]=Math.min(255,q*150);a[i+2]=Math.min(255,q*60)}cx.putImageData(d,0,0);
+      const nt=new THREE.CanvasTexture(cv);nt.flipY=t.flipY;nt.encoding=t.encoding;nt.wrapS=t.wrapS;nt.wrapT=t.wrapT;n.map=nt}catch(e){n.color.setHex(0xd9772e)}}else n.color.setHex(0xd9772e);
+    done.set(m,n);return n});if(o.material.length===1)o.material=o.material[0]});
+  jgDinoMat('raptor2',h);return JGS.orange=h}
+function jgAttach(k){if(k.dino==='shadow'){const s2=M3S.shadow;if(!s2||!s2.val)return;if(!s2.val.jgm){jgDinoMat('shadow',s2.val.holder);s2.val.jgm=1}const h=s2.val.holder.clone(true);h.scale.setScalar(.95+Math.random()*.15);k.m.add(h);k.dm=true;return}
+  const st=M3S.raptor1;if(!st||!st.val)return;if(!st.val.jgm){jgDinoMat('raptor1',st.val.holder);st.val.jgm=1}
+  const h=(k.dino==='raptor2'?jgOrange(st.val.holder):st.val.holder).clone(true);h.scale.setScalar(.88+Math.random()*.28);k.m.add(h);k.dm=true}
 function jgPolCfg(p,id){const P=JG_DINO[id];if(!P||!JG()){if(p.eyes){p.m.remove(p.eyes);p.eyes=null}return}p.hl=P.hl;p.hw=P.hw;p.vm=P.vm;const st=M3S[id];if(st&&st.val&&!st.val.jgm){jgDinoMat(id,st.val.holder);st.val.jgm=1}
   if(p.model)p.model.scale.setScalar(P.sc||1);jgEyes(p,id)}
 /* 빨갛게 빛나는 눈: 모델 머리(앞 끝) 꼭짓점에서 자리를 한 번 계산해 둠 (p.m 좌표, 앞 = +x) */
@@ -4868,9 +4884,9 @@ function jgEyes(p,id){if(p.eyes){p.m.remove(p.eyes);p.eyes=null}if(!p.model)retu
 /* 부두에선 공룡이 멈춰서 울기만 (배까지는 못 옴) */
 function jgPolCap(p,vt){const s=p.s;{let km=0;for(let j=0;j<14;j+=2)km=Math.max(km,CHS.K[(Math.floor(s)+j)%N]);if(km>1e-4)vt=Math.min(vt,Math.sqrt(7.2/km)*(p.mt==='shadow'?1:.9))}   /* 공룡은 급커브에서 차보다 조금 느림 */
   if(s>JGS.iCoast-40&&s<N-3)return Math.min(vt,Math.max(0,(JGS.iLip-30-s)*SP*.6));return vt}
-function jgReset(){const J=JGS;J.rT={};J.raT=3;CHS.pol.forEach(p=>{p.rt=2+Math.random()*3;p.sp=0})}
+function jgReset(){const J=JGS;J.rT={};J.raT=3;jgGimReset();CHS.pol.forEach(p=>{p.rt=2+Math.random()*3;p.sp=0})}
 /* 바다에 빠짐 → 부두 300m 앞에서 다시 */
-function jgSplash(){if(CHS.sink>0)return;CHS.sink=2.4;CHS.sinkI=JGS.resp;CHS.sinkMin=-(TY[ci]||0)-.2;CHS.sinkSp=0;AIR=true;CHS.air=false;CHS.ramp=null;cvy=Math.min(cvy,0);
+function jgSplash(){if(CHS.sink>0)return;CHS.sink=2.4;CHS.sinkI=JGS.resp;CHS.sinkMin=-.2;CHS.sinkSp=0;AIR=true;CHS.air=false;CHS.ramp=null;cvy=Math.min(cvy,0);
   toast(ci>JGS.iBow?'🌊 너무 멀리 날았어요! 배 위에 떨어지게 다시':'🌊 바다에 빠졌어요! 150km/h 넘게 달려서 점프 (니트로!)');hitK=Math.max(hitK,.4)}
 function jgSplashFx(){for(let q=0;q<22;q++)puff(c.x+(Math.random()-.5)*6,.8,c.z+(Math.random()-.5)*6,c.vx*.15,c.vz*.15,0xcfe6ff);chWaterSnd(1);hitK=Math.max(hitK,.7);
   const el=document.getElementById('chfx');if(el){el.classList.add('water');el.style.opacity='.85'}}
@@ -4886,13 +4902,14 @@ function jgFrame(dt,t){const J=JGS;JGU.t.value=t;
   /* 동굴 안은 어둡게 */
   {const want=jgInTun(ci)?1:0;J.dk+=(want-J.dk)*Math.min(1,dt*2.5);const D=MAPS.jungle;if(S.fog&&(J.dk>.002||J.dkOn)){J.dkOn=J.dk>.002;S.fog.color.setHex(D.fog[0]).lerp(_chDark,J.dk*.85);S.fog.near=D.fog[1]*(1-J.dk)+8*J.dk;S.fog.far=D.fog[2]*(1-J.dk)+160*J.dk;S.background.copy(S.fog.color)}}
   if(!started||MODE==='replay')return;
+  if(!HOLD&&!CHS.busted&&CHS.sink<=0)jgGim(dt);
   /* 큰 공룡: 울음 + 쿵쿵 발소리·흔들림 */
   for(const p of CHS.pol){if(p.st!==0||!p.mt||!JG_DINO[p.mt])continue;const P=JG_DINO[p.mt],d=Math.hypot(p.x-c.x,p.z-c.z);
-    p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<300){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5;if(d<140)hitK=Math.max(hitK,.3*(1-d/140))}
+    p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<450){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5;if(d<260)hitK=Math.max(hitK,.5*(1-d/260))}
     if(p.eyes)p.eyes.children.forEach(e=>e.material.opacity=.75+.25*Math.sin(t*9+p.s));
     p.sp=(p.sp||0)+p.v*dt;if(p.sp>P.st/2){p.sp=0;const big=p.mt!=='shadow',gy=TY[Math.floor(p.s)%N]||0;
-      if(d<200){thump((big?.75:.35)*(1-d/200));hitK=Math.max(hitK,(big?.38:.12)*(1-d/200))}
-      if(d<160)for(let q=0;q<(big?5:2);q++)puff(p.x+(Math.random()-.5)*6,gy+.6,p.z+(Math.random()-.5)*6,(Math.random()-.5)*3,(Math.random()-.5)*3,0x8a7050)}}
+      if(d<320){thump((big?1:.35)*(1-d/320));hitK=Math.max(hitK,(big?.6:.12)*(1-d/320))}
+      if(d<220)for(let q=0;q<(big?9:2);q++)puff(p.x+(Math.random()-.5)*18,gy+.6,p.z+(Math.random()-.5)*18,(Math.random()-.5)*3,(Math.random()-.5)*3,0x8a7050)}}
   /* 먼 랩터는 모델 숨김 (태블릿 부담 줄이기) */
   for(const k of CHS.cars){const h=k.m.children[0];if(h)h.visible=Math.abs(k.x-c.x)+Math.abs(k.z-c.z)<420}
   /* 가까운 랩터가 가끔 끽끽 */
@@ -4927,6 +4944,76 @@ function jgRoar(kind,vol,src){if(!AC||AC.state!=='running')return;const now=AC.c
     for(const t0 of[0,.3]){osc('square',[[t0,520],[t0+.08,780],[t0+.22,470]],[[t0,0],[t0+.03,.22],[t0+.18,.12],[t0+.24,0]],[['bandpass',1500,4]]);nz([[t0,0],[t0+.03,.12],[t0+.22,0]],[['bandpass',2600,2]])}}
   else if(kind==='yelp'){/* 맞은 랩터: 내려가는 비명 */
     osc('sawtooth',[[0,1250],[.34,420]],[[0,0],[.02,.4],[.3,.2],[.36,0]],[['bandpass',1400,3]],[18,30]);nz([[0,0],[.02,.25],[.2,0]],[['bandpass',2400,1.5]])}}
+/* ---------- 정글 기믹 (2026-12-12): 굴러오는 바위 · 익룡 급강하 · 쓰러지는 나무 ----------
+   JG_ROCKZ: 낙석 구간(코스 칸) — 다가가면 산 쪽에서 바위 3개가 길을 가로질러 굴러옴, 맞으면 크게 느려짐.
+   JG_PTZ: 익룡 구간 — 빨간 원(내가 갈 자리)에 익룡이 1.6초 뒤 내리꽂힘, 원 안이면 느려짐.
+   JG_TREEZ: [칸, 쪽] — 다가가면 길가 큰 나무가 길 반을 막으며 쓰러짐(장애물 TOBS, 교통도 피함). */
+const JG_ROCKZ=[350,445,905,1092];
+const JG_PTZ=[[95,135],[255,318],[690,745],[958,1010]];
+const JG_TREEZ=[[160,1],[305,-1],[572,-1],[785,1],[990,-1]];
+function jgSign(i,t1,t2,bg){const j=((i%N)+N)%N,p=tkAt(j,WALL+1.2),m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.3),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:tkTex(512,256,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=14;x.strokeRect(12,12,w-24,h-24);x.fillStyle='#111';x.textAlign='center';x.font='900 64px system-ui,sans-serif';x.fillText(t1,w/2,112);x.font='800 38px system-ui,sans-serif';x.fillText(t2,w/2,190)})}));
+  m.position.set(p[0],TY[j]+3.4,p[1]);m.rotation.y=Math.atan2(-Math.cos(TH[j]),-Math.sin(TH[j]));MG.add(m);const post=new THREE.Mesh(new THREE.BoxGeometry(.2,2.4,.2),new THREE.MeshBasicMaterial({color:0x3a2a1a}));post.position.set(p[0],TY[j]+1.2,p[1]);MG.add(post)}
+function jgGimBuild(){const G=JGS.gim={rz:[],rocks:[],pt:[],ring:[],atk:null,ptT:2,ptIn:-1,tz:[],msgT:-9};
+  /* 바위 */
+  const rg=new THREE.DodecahedronGeometry(1,1),ps=rg.attributes.position,v=new THREE.Vector3();for(let q=0;q<ps.count;q++){v.fromBufferAttribute(ps,q);const k=.88+.14*Math.sin(v.x*3.1+v.y*2.3)*Math.cos(v.z*2.7);ps.setXYZ(q,v.x*k,v.y*k*.9,v.z*k)}rg.computeVertexNormals();
+  const rm=new THREE.MeshStandardMaterial({color:0x5e554a,roughness:1,flatShading:true});
+  for(let q=0;q<6;q++){const m=new THREE.Mesh(rg,rm);m.visible=false;MG.add(m);G.rocks.push({m,on:false})}
+  for(const i of JG_ROCKZ){const a=tkAt(i,45),b=tkAt(i,-45),sd=jgH(a[0],a[1])>jgH(b[0],b[1])?1:-1;G.rz.push({i,sd,done:false});jgSign(i-26,'⚠ 낙석 주의','바위가 굴러와요!','#ffcc00')}
+  /* 익룡 (몸통 + 날개 두 장) */
+  const pm=new THREE.MeshStandardMaterial({color:0x7a5236,emissive:0x2a1408,roughness:.9,side:THREE.DoubleSide});
+  for(let q=0;q<2;q++){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(.8,6,8),pm);body.rotation.z=-Math.PI/2;g.add(body);
+    const hd=new THREE.Mesh(new THREE.ConeGeometry(.45,4.2,6),pm);hd.rotation.z=-Math.PI/2;hd.position.set(4.6,.3,0);g.add(hd);const crest=new THREE.Mesh(new THREE.ConeGeometry(.3,2.6,4),pm);crest.rotation.z=Math.PI*.62;crest.position.set(2.2,.9,0);g.add(crest);
+    const wings=[];for(const s of[-1,1]){const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([1.5,0,0,-2.5,0,0,1,1.6,s*7,0,-1.2,s*13,-2.2,.4,s*8],3));wg.setIndex([0,1,2,1,4,2,2,4,3]);wg.computeVertexNormals();const w=new THREE.Mesh(wg,pm);g.add(w);wings.push(w)}
+    g.scale.setScalar(2.1);g.visible=false;MG.add(g);G.pt.push({g,wings});
+    const rg2=new THREE.Group(),ring=new THREE.Mesh(new THREE.RingGeometry(4.6,5.6,40),new THREE.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,fog:false})),disc=new THREE.Mesh(new THREE.CircleGeometry(4.6,40),new THREE.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+    ring.rotation.x=disc.rotation.x=-Math.PI/2;rg2.add(ring,disc);rg2.visible=false;MG.add(rg2);G.ring.push({g:rg2,ring,disc})}
+  for(const [a] of JG_PTZ)jgSign(a-22,'🦅 익룡 출몰','빨간 원을 피해요!','#ff9a3a');
+  /* 쓰러지는 나무 */
+  const bark=new THREE.MeshStandardMaterial({color:0x9a7048,roughness:1,flatShading:true}),leaf=new THREE.MeshStandardMaterial({color:0x2f8a30,roughness:1,flatShading:true});
+  for(const [i,sg] of JG_TREEZ){const L=HALF+3.5,b=tkAt(i,sg*(HALF+3.5)),g=new THREE.Group();g.position.set(b[0],TY[i],b[1]);
+    const tg=new THREE.CylinderGeometry(1.05,1.5,L,10);tg.translate(0,L/2,0);g.add(new THREE.Mesh(tg,bark));
+    for(let q=0;q<8;q++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(2.4+Math.random()*1.8,0),leaf);s.position.set((Math.random()-.5)*5,L-2.5+(Math.random()-.5)*4,(Math.random()-.5)*5);g.add(s)}
+    for(let q=0;q<4;q++){const r=new THREE.Mesh(new THREE.ConeGeometry(.5,3,5),bark);r.position.set(Math.cos(q*1.6)*1.2,.6,Math.sin(q*1.6)*1.2);r.rotation.set(Math.sin(q*1.6)*.9,0,-Math.cos(q*1.6)*.9);g.add(r)}
+    MG.add(g);G.tz.push({i,sg,L,g,st:0,t:0,ob:null,blk:null,ax:new THREE.Vector3(Math.cos(TH[i])*-sg,0,Math.sin(TH[i])*-sg)})}}
+function jgGimReset(){const G=JGS.gim;if(!G)return;G.rocks.forEach(r=>{r.on=false;r.m.visible=false});G.rz.forEach(z=>z.done=false);G.atk=null;G.ptT=2;G.ptIn=-1;G.pt.forEach(p=>p.g.visible=false);G.ring.forEach(r=>r.g.visible=false);
+  for(const z of G.tz){z.st=0;z.t=0;z.g.quaternion.identity();z.g.position.y=TY[z.i];if(z.ob){const k=TOBS.indexOf(z.ob);if(k>=0)TOBS.splice(k,1);const k2=TOBS.indexOf(z.ob2);if(k2>=0)TOBS.splice(k2,1);z.ob=z.ob2=null}if(z.blk){z.blk.forEach(([j,v])=>CHS.blk[j]=v);z.blk=null}}}
+function jgHitCar(k,msg){c.vx*=k;c.vz*=k;hitK=Math.max(hitK,.9);clang(1);const G=JGS.gim;if(CHS.t-G.msgT>2.5){G.msgT=CHS.t;toast(msg)}}
+function jgKnock(x,z,r,dx,dz,f){for(const o of CHS.cars){if(o.st!==0)continue;const ex=o.x-x,ez=o.z-z;if(ex*ex+ez*ez>(r+1.4)**2)continue;chFree(o);o.vx+=dx*f;o.vz+=dz*f;o.vy=4+Math.random()*3;o.wv=(Math.random()-.5)*4;o.dmg+=30}}
+function jgScreech(vol){if(!AC||AC.state!=='running')return;const now=AC.currentTime;for(const [f0,f1,d] of[[2600,900,.55],[3400,1400,.4]]){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f0,now);o.frequency.exponentialRampToValueAtTime(f1,now+d);
+  const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=38;lg.gain.value=f0*.06;lf.connect(lg);lg.connect(o.frequency);f.type='bandpass';f.frequency.value=2200;f.Q.value=1.4;
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.2*vol+.0002,now+.04);g.gain.exponentialRampToValueAtTime(.0005,now+d);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(now);lf.start(now);o.stop(now+d+.05);lf.stop(now+d+.05)}}
+function jgGim(dt){const G=JGS.gim;if(!G)return;const v=Math.hypot(c.vx,c.vz),py=AIR?cy:chPY(),diff=CHS.diff||0;
+  /* 낙석 */
+  for(const z of G.rz){if(z.done)continue;const dm=chWd(z.i-ci)*SP;if(dm>0&&dm<Math.max(70,v*3.3)){z.done=true;toast('⚠️ 낙석! 굴러오는 바위를 피해요');thump(.7);hitK=Math.max(hitK,.25);
+    for(let q=0;q<3;q++){const r=G.rocks.find(o=>!o.on);if(!r)break;Object.assign(r,{on:true,i:((z.i+(q-1)*4)%N+N)%N,lat:z.sd*(HALF+22+q*8+Math.random()*4),vl:-z.sd*(11+Math.random()*3+diff),r:2+Math.random()*1.4,hit:false,y:null,rt:0});r.m.scale.setScalar(r.r);r.m.visible=true}}}
+  for(const r of G.rocks){if(!r.on)continue;r.lat+=r.vl*dt;const p=tkAt(r.i,r.lat),gy=Math.abs(r.lat)<HALF+4?TY[r.i]:Math.max(jgH(p[0],p[1]),TY[r.i]-40);r.y=r.y==null?gy:r.y+(gy-r.y)*Math.min(1,dt*7);
+    r.m.position.set(p[0],r.y+r.r*.9,p[1]);r.m.rotateOnWorldAxis(new THREE.Vector3(Math.cos(TH[r.i]),0,Math.sin(TH[r.i])),r.vl*dt/r.r);
+    const n=TN[r.i],sg=Math.sign(r.vl),d=Math.hypot(c.x-p[0],c.z-p[1]);r.rt-=dt;if(r.rt<=0&&d<140){r.rt=.3;thump(.35*(1-d/140))}
+    if(!r.hit&&d<r.r+1.6&&Math.abs(py-r.y)<r.r+2){r.hit=true;jgHitCar(.5,'🪨 바위에 맞았어요!');c.vx+=n[0]*sg*5;c.vz+=n[1]*sg*5}
+    jgKnock(p[0],p[1],r.r,n[0]*sg,n[1]*sg,12);if(Math.abs(r.lat)>HALF+42&&Math.sign(r.lat)===sg){r.on=false;r.m.visible=false}}
+  /* 익룡 */
+  const zi=JG_PTZ.findIndex(([a,b])=>ci>=a&&ci<=b);if(zi>=0&&zi!==G.ptIn){G.ptIn=zi;toast('🦅 익룡 출몰! 빨간 원을 피해요');jgScreech(.6)}
+  if(!G.atk&&zi>=0){G.ptT-=dt;if(G.ptT<=0){const T=1.6,n=TN[ci],off=(Math.random()-.5)*7;let tx=c.x+c.vx*T+n[0]*off,tz=c.z+c.vz*T+n[1]*off;const ti=nearest(tx,tz,ci,60);
+      const lt=(tx-TP[ti][0])*TN[ti][0]+(tz-TP[ti][1])*TN[ti][1],cl=clamp(lt,-HALF+2,HALF-2);tx+=TN[ti][0]*(cl-lt);tz+=TN[ti][1]*(cl-lt);const ty=TY[ti]||0,sd=Math.random()<.5?1:-1,fx=Math.cos(TH[ti]),fz=Math.sin(TH[ti]);
+      G.atk={t:0,T,tx,tz,ty,s:[tx+n[0]*sd*45+fx*150,ty+30,tz+n[1]*sd*45+fz*150],e:[tx-fx*70-n[0]*sd*40,ty+55,tz-fz*70-n[1]*sd*40],k:G.pt[0],r:G.ring[0],hit:false};
+      G.atk.k.g.visible=G.atk.r.g.visible=true;G.atk.r.g.position.set(tx,ty+.25,tz);jgScreech(.45)}}
+  if(G.atk){const A=G.atk;A.t+=dt;const P=A.k.g;let a,b,u,mid;
+    if(A.t<A.T){u=A.t/A.T;a=A.s;b=[A.tx,A.ty+2.2,A.tz];mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+4,(a[2]+b[2])/2]}else{u=Math.min(1,(A.t-A.T)/1.3);a=[A.tx,A.ty+2.2,A.tz];b=A.e;mid=[(a[0]+b[0])/2,a[1]+4,(a[2]+b[2])/2]}
+    const q=(i)=>(1-u)*(1-u)*a[i]+2*(1-u)*u*mid[i]+u*u*b[i],q2=(i)=>2*(1-u)*(mid[i]-a[i])+2*u*(b[i]-mid[i]);P.position.set(q(0),q(1),q(2));const dx=q2(0),dy=q2(1),dz=q2(2);P.rotation.set(0,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)));
+    const fold=A.t<A.T?.15+.35*u:0,fl=A.t<A.T?Math.sin(A.t*9)*.25:Math.sin(A.t*16)*.6;A.k.wings[0].rotation.x=-(fold+fl);A.k.wings[1].rotation.x=fold+fl;
+    const rk=Math.min(1,A.t/A.T);A.r.ring.material.opacity=.4+.6*Math.abs(Math.sin(A.t*(6+10*rk)));A.r.disc.material.opacity=.1+.25*rk;A.r.g.scale.setScalar(1.15-.15*rk);
+    if(A.t>=A.T&&!A.hit){A.hit=true;A.r.g.visible=false;const d=Math.hypot(c.x-A.tx,c.z-A.tz);jgScreech(Math.max(.3,1-d/120));if(d<5.6&&Math.abs(py-A.ty)<4){jgHitCar(.6,'🦅 익룡이 덮쳤어요!');hitK=1}jgKnock(A.tx,A.tz,4.5,Math.cos(TH[ci]),Math.sin(TH[ci]),6);
+      for(let k=0;k<8;k++)puff(A.tx+(Math.random()-.5)*8,A.ty+.6,A.tz+(Math.random()-.5)*8,(Math.random()-.5)*4,(Math.random()-.5)*4,0x8a7050)}
+    if(A.t>A.T+1.3){P.visible=false;A.r.g.visible=false;G.atk=null;G.ptT=[2.4,1.7,1.2][diff]+Math.random()*1.2}}
+  /* 쓰러지는 나무 */
+  for(const z of G.tz){if(z.st===0){const dm=chWd(z.i-ci)*SP;if(dm>0&&dm<Math.max(60,v*1.75)){z.st=1;z.t=0;toast('🌲 나무가 쓰러져요! '+(z.sg>0?'왼쪽':'오른쪽')+'으로 피해요');clang(.5)}}
+    else if(z.st===1){z.t+=dt;const u=Math.min(1,z.t/1.15),a=Math.PI/2*u*u;z.g.quaternion.setFromAxisAngle(z.ax,a);z.g.position.y=TY[z.i]+1.3*u*u;
+      if(u>=1){z.st=2;z.g.quaternion.setFromAxisAngle(z.ax,Math.PI/2-.04);const i=z.i,n=TN[i],m=tkAt(i,z.sg*(HALF+3.5-z.L/2)),tp=tkAt(i,z.sg*2.2),d=Math.hypot(c.x-m[0],c.z-m[1]);
+        z.ob={x:m[0],z:m[1],c:n[0],s:n[1],hl:z.L/2,hw:1.2};z.ob2={x:tp[0],z:tp[1],c:n[0],s:n[1],hl:2.2,hw:2.4};TOBS.push(z.ob,z.ob2);
+        z.blk=[];const lo=Math.min(z.sg*(HALF+3.5-z.L),z.sg*HALF)-1.8,hi=Math.max(z.sg*(HALF+3.5-z.L),z.sg*HALF)+1.8;let bits=0;for(let s=0;s<8;s++){const l=-12.6+3.6*s;if(l>lo&&l<hi)bits|=1<<s}
+        for(let j=-3;j<=3;j++){const k=((i+j)%N+N)%N;z.blk.push([k,CHS.blk[k]]);CHS.blk[k]|=bits}
+        thump(Math.max(.2,1-d/120));if(d<90)hitK=Math.max(hitK,.5*(1-d/90));for(let k=0;k<10;k++){const p=tkAt(i,z.sg*(HALF+3.5)-z.sg*Math.random()*z.L);puff(p[0],TY[i]+.8,p[1],(Math.random()-.5)*3,(Math.random()-.5)*3,0x8a7050)}
+        jgKnock(m[0],m[1],z.L/2,-n[0]*z.sg,-n[1]*z.sg,4)}}}}
 /* === Jungle Escape 끝 === */
 
 /* ================= Japan Touge (오토바이 전용 맵) =================
@@ -7115,7 +7202,7 @@ function loop(now){
   const sp=Math.hypot(c.vx,c.vz),bump=Math.sin(now*.05)*.004*Math.min(sp/30,1);
   camY+=((AIR?cy:chPY())-camY)*Math.min(1,dt*(AIR?16:10));camP+=((AIR?cvy/Math.max(Math.hypot(c.vx,c.vz),6):chPSL())-camP)*Math.min(1,dt*3);
   const bk=VEH==='bike',f1c=!bk&&isF1(CARID),trc=!bk&&isTruck(CARID),lo=bk?Math.sin(LEAN)*.8:f1c?0:trc?-.62:.36;if(bk)CROLL+=(-LEAN*.42-CROLL)*Math.min(1,dt*7);
-  cam.position.set(c.x+rx*lo+fx*(trc?5.3:.15),camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:trc?2.75:CARID==='demon'?1.75:1.15)+bump,c.z+rz*lo+fz*(trc?5.3:.15));
+  cam.position.set(c.x+rx*lo+fx*(trc?5.3:.15),camY+(bk?1.08+.22*Math.cos(LEAN):f1c?1:trc?2.75:CARID==='demon'?1.75:CARID==='vortex'?1.45:1.15)+bump,c.z+rz*lo+fz*(trc?5.3:.15));
   cam.rotation.set(-.15+Math.atan(camP)*Math.cos(c.h-TH[ci]),-c.h-Math.PI/2,bk?CROLL:-clamp((c.vx*rx+c.vz*rz)*.01,-.06,.06));
   if(trc&&!TPV.on)trCam();if(TPV.on)tpCam(dt);
   if(nitroK>0){cam.position.x+=(Math.random()-.5)*.035*nitroK;cam.position.y+=(Math.random()-.5)*.03*nitroK;cam.rotation.z+=(Math.random()-.5)*.006*nitroK}
@@ -7155,7 +7242,7 @@ function chMirror(){
   R.setScissorTest(false);R.setViewport(0,0,buf.x/pr,buf.y/pr);beam.visible=bv;sky.position.copy(sp);
   /* 경찰 표시: 뒤 150m 안에 경찰이 있으면 테두리가 빨강·파랑으로 깜빡 */
   let n=0,near=false;if(CHS.on)for(const p of CHS.pol){if(p.st!==0)continue;n++;const dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz<150*150&&dx*fx+dz*fz<0)near=true}
-  MIR.lb.textContent=CHS.on?'경찰 '+n+'대':'조용함';MIR.el.classList.toggle('pol',near)}
+  MIR.lb.textContent=CHS.on?(JG()?'공룡 '+n+'마리':'경찰 '+n+'대'):'조용함';MIR.el.classList.toggle('pol',near)}
 requestAnimationFrame(loop);
 /* ---------- 홈: 방향키 모양·위치, 조작법 탭, 리더보드 버튼 ---------- */
 const PADS=['wide','tall','square'],K5=['left','right','hand','brake','gas','nitro'];
@@ -8029,7 +8116,7 @@ const M3D={
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
   f1:{paint:null,pl:null},
-  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},demon:{paint:null,pl:null,redL:true},vortex:{paint:null,pl:null},raptor1:{paint:null,pl:null},raptor2:{paint:null,pl:null},trex1:{paint:null,pl:null},trex2:{paint:null,pl:null},shadow:{paint:null,pl:null},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
+  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},demon:{paint:null,pl:null,redL:true},vortex:{paint:null,pl:null},raptor1:{paint:null,pl:null},trex1:{paint:null,pl:null},trex2:{paint:null,pl:null},shadow:{paint:null,pl:null},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
   xcient:{paint:null,pl:null,wr:.66,dress:b=>trDress(b)},   /* 트럭: Sketchfab "Truck"(ROY, CC-BY) 길이 14m, 바퀴 4축(WHEEL_FL/FR, FL2/FR2 = 앞 두 축 조향, RL/RR, RL2/RR2) */   /* Mercedes W17 2026: Sketchfab gltf(CC-BY, Dave Love) → glb, 원래 색(타이어 글씨 흰색), 앞이 +z */
    /* McLaren MCL39 2025: USDZ를 glb로 바꿈, 원래 색, 앞이 +z */   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
