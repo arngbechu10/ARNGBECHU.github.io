@@ -4823,7 +4823,10 @@ function buildJungle(){
       const k=rnd(),[M,w,h]=k<.36?[M1,10+rnd()*8,18+rnd()*14]:k<.56?[M4,18+rnd()*10,30+rnd()*16]:k<.74?[M2,9+rnd()*4,15+rnd()*8]:[M3,6+rnd()*4,3+rnd()*2];const ry=rnd()*6;cross(w,h).forEach(g=>tkAdd(g,M,x,ty-.4,z,ry));n++}
     /* 풀·덤불: 난간 바로 밖부터 빽빽하게 */
     let g=0;tries=0;while(g<17000&&tries<70000){tries++;const i=Math.floor(rnd()*(J.iCoast-6));if(inCut(i,3))continue;const sd=rnd()<.5?-1:1,lat=sd*(WALL+1.3+Math.pow(rnd(),1.6)*70),p=tkAt(i,lat,rnd()*SP),ty=jgH(p[0],p[1]);
-      if(ty<1.2||dAt(p[0],p[1])<WALL+1)continue;const b=rnd()<.28,w=b?3+rnd()*3:2.4+rnd()*2,h=b?1.8+rnd()*1.8:1+rnd()*1;cross(w,h).forEach(q=>tkAdd(q,b?MBu:MGr,p[0],ty-.15,p[1],rnd()*6));g++}}
+      if(ty<1.2||dAt(p[0],p[1])<WALL+1)continue;const b=rnd()<.28,w=b?3+rnd()*3:2.4+rnd()*2,h=b?1.8+rnd()*1.8:1+rnd()*1;cross(w,h).forEach(q=>tkAdd(q,b?MBu:MGr,p[0],ty-.15,p[1],rnd()*6));g++}
+    /* 길가 숲 띠: 울타리 뒤부터 80m 안에 나무를 빼곡하게 (2026-12-12 "나무 더 빼곡히") */
+    let m=0;tries=0;while(m<14000&&tries<60000){tries++;const i=Math.floor(rnd()*(J.iCoast-6));if(inCut(i,4))continue;const sd=rnd()<.5?-1:1,lat=sd*(WALL+9+Math.pow(rnd(),1.35)*80),p=tkAt(i,lat,rnd()*SP),ty=jgH(p[0],p[1]);
+      if(ty<1.2||dAt(p[0],p[1])<WALL+8.5)continue;const k=rnd(),[M,w,h]=k<.42?[M1,9+rnd()*8,16+rnd()*14]:k<.68?[M4,16+rnd()*10,26+rnd()*18]:k<.86?[M2,8+rnd()*4,14+rnd()*8]:[M3,5+rnd()*4,3+rnd()*2];cross(w,h).forEach(q=>tkAdd(q,M,p[0],ty-.4,p[1],rnd()*6));m++}}
   /* 헬리콥터 (탐조등) */
   {const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x26302a}),dk=new THREE.MeshBasicMaterial({color:0x101412});
     const body=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,2.6),bm);g.add(body);const tail=new THREE.Mesh(new THREE.BoxGeometry(7,.6,.6),bm);tail.position.set(-6,.6,0);g.add(tail);
