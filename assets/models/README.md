@@ -46,3 +46,6 @@ This work is based on "Los Angeles Police Department car" (https://sketchfab.com
 This work is based on "Off-Road Dodge Challenger SRT Demon SDC" (https://sketchfab.com/3d-models/off-road-dodge-challenger-srt-demon-sdc-2c2d4cd37cc44de78d2b0a8c3ea4af8b) by SDC PERFORMANCE (https://sketchfab.com/3Duae), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 길이 5.1m, 앞 +z, 궤도 바퀴 4개(바퀴 노드 분리 안 함, BODY 하나), 헤드라이트 유리 빨간 발광, 차체 어둡게·금속감 낮춤, 궤도 부품 어둡게, 약 11.9만 면, webp, draco 455KB (scratchpad `f1/build_dm.mjs`).
 
 - 2026-12-12: `police.glb` 바퀴를 노드 4개(`WHEEL_FL/FR/RL/RR`)로 나눔, `demon.glb` 궤도를 도는 바퀴(`WHEEL_T*`)·궤도 띠(`WHEEL_BELT`, uv 추가)·고정 부품(`WHEEL_TRK`)으로 나눔. 원본 모양·출처는 그대로.
+
+## vortex.glb (VORTEX X, 추격전 세 번째 배틀카, 2026-12-12)
+사용자가 보낸 USDZ("future_car"), **출처·라이선스 모름**. 길이 5.1m, 앞 +z, 바닥판 뺌, 바퀴 쌍을 노드 4개(`WHEEL_FL/FR/RL/RR`)로 나눔, 차체 색 어둡게, 약 4.6만 면, webp, draco 491KB (scratchpad `fc/usd2glb.py` → `f1/build_mcl.mjs`).
