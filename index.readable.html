@@ -6930,7 +6930,7 @@ CARS.rb22={name:'Red Bull RB22 (2026)',f1:true,hero:'DATAURI',cabin:'DATAURI',wh
 CARS.xcient={name:'Hyundai XCIENT',truck:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:38.83,wy:90.36,ww:49.22,wdeg:80,wk:.64,arm:{L:'DATAURI',R:'DATAURI',w:[0.1224,0.5],e:[-0.1959,0.9245],wR:[0.898,0.4959],eR:[1.3123,0.8274]},gx:71,gy:77.3,engine:null,launch:null,mute:true};
 function isTruck(id){return!!(CARS[id]&&CARS[id].truck)}
 /* BATTLE CAR (추격전 모드, 2026-12-11): 사용자가 보낸 장갑차 USDZ → assets/models/battle.glb, 1인칭은 사용자 사진에서. 소리는 Challenger 것을 같이 씀 */
-CARS.battle={name:'BATTLE CAR',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:42.32,wy:87.83,ww:34.61,wdeg:90,arm:{L:'DATAURI',R:'DATAURI',w:[0.06,0.52],e:[-0.4246,0.8229],wR:[0.8886,0.5086],eR:[1.364,0.8255]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch};
+CARS.battle={name:'BATTLE CAR',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:42.32,wy:87.83,ww:34.61,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.8857,w:[0.06,0.52],e:[-0.4246,0.8229],wR:[0.8886,0.5086],eR:[1.364,0.8255]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch};
 function trSaved(){let c='xcient';try{c=localStorage.getItem('drift-trcar')||'xcient'}catch(e){}return isTruck(c)?c:'xcient'}
 function isF1(id){return!!(CARS[id]&&CARS[id].f1)}
 function f1Saved(){let c='f1';try{c=localStorage.getItem('drift-f1car')||'f1'}catch(e){}return isF1(c)?c:'f1'}
@@ -6960,11 +6960,11 @@ function showSpec(id){
 }
 /* F1 팔: 손은 핸들 그림에 붙어 돌고, 팔뚝은 팔꿈치(화면 아래)를 축으로 손목을 따라감 */
 function armSet(C){const cab=document.querySelector('.cab');cab.classList.toggle('arms',!!C.arm);if(!C.arm)return;
-  ['L','R'].forEach(k=>{const e=$('arm'+k),s=e.style;if(e.dataset.src!==C.arm[k]){e.src=C.arm[k];e.dataset.src=C.arm[k]}s.left=C.wx+'%';s.top=C.wy+'%';s.width=C.ww+'%';
-    const ex=k==='L'?C.arm.e[0]:C.arm.eR?C.arm.eR[0]:1-C.arm.e[0],ey=k==='R'&&C.arm.eR?C.arm.eR[1]:C.arm.e[1];s.transformOrigin=(ex*100)+'% '+(ey*100)+'%'})}
+  ['L','R'].forEach(k=>{const e=$('arm'+k),s=e.style;if(e.dataset.src!==C.arm[k]){e.src=C.arm[k];e.dataset.src=C.arm[k]}const K=C.arm.k||1;s.left=C.wx+'%';s.top=C.wy+'%';s.width=(C.ww*K)+'%';   /* k: 팔 그림이 핸들 상자보다 k배 큼(가운데 같음) */
+    const ex=k==='L'?C.arm.e[0]:C.arm.eR?C.arm.eR[0]:1-C.arm.e[0],ey=k==='R'&&C.arm.eR?C.arm.eR[1]:C.arm.e[1],u=v=>((v-.5)/K+.5)*100;s.transformOrigin=u(ex)+'% '+u(ey)+'%'})}
 function armFrame(A,deg,wk){const S=wheelEl.offsetWidth;if(!S)return;const t=deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t),q=wk||1;   /* wk: 눌린(비스듬한) 핸들은 펴서 돌리고 다시 눌러요 */
   ['L','R'].forEach(k=>{const own=k==='R'&&A.wR,fx=x=>k==='L'||own?x:1-x,W=own?A.wR:A.w,E=own?A.eR:A.e,wx=fx(W[0])*S,wy=W[1]*S,ex=fx(E[0])*S,ey=E[1]*S,cx=S/2,cy=S/2;
-    const x2=cx+(wx-cx)*co-(wy-cy)/q*si,y2=cy+((wx-cx)*si+(wy-cy)/q*co)*q,dx=.55*(x2-wx),dy=.55*(y2-wy);
+    const x2=cx+(wx-cx)*co-(wy-cy)/q*si,y2=cy+((wx-cx)*si+(wy-cy)/q*co)*q,ef=A.ef||.55,dx=ef*(x2-wx),dy=ef*(y2-wy);   /* ef: 팔꿈치가 손목 움직임을 따라가는 비율 */
     const a0=Math.atan2(wy-ey,wx-ex),a1=Math.atan2(y2-ey-dy,x2-ex-dx),sc=Math.hypot(x2-ex-dx,y2-ey-dy)/Math.hypot(wx-ex,wy-ey);
     $('arm'+k).style.transform='translate(-50%,-50%) translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate('+a1.toFixed(4)+'rad) scaleX('+sc.toFixed(4)+') rotate('+(-a0).toFixed(4)+'rad)'})}
 /* F1 앞 타이어 굴러가기: 사진 속 타이어 옆면(타원)에 Pirelli 글씨·노란 띠를 그려 바퀴 속도만큼 돌림. 빠르면 번져서 띠처럼 보임 */
