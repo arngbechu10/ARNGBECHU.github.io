@@ -4610,20 +4610,20 @@ const CH_JG={W:JG_W,TUN:[[[-400,-878],[-230,-884],'SKULL CAVE'],[[1026,-212],[97
   RAMP:[[[-455,610],5.4],[[-470,280],-7.2],[[240,-610],-5.4],[[1200,490],3.6]],
   WATER:[[[-130,780],-14.6,4,50],[[-550,-10],-6,14.6,46],[[0,-720],-14.6,0,50],[[960,-470],-3,14.6,50],[[1020,560],-14.6,2,46]],OIL:[],
   WORK:[[[-420,180],3.6,14.6,24],[[-760,-460],-14.6,-3.6,24],[[1190,580],-14.6,-7.2,24]],BLOCK:[],SPIKE:[],
-  PAD:[[[-250,780],5.4],[[60,-620],0],[[1120,-260],5.4],[[850,800],-7.2],[[850,800],0],[[850,800],7.2]],SC:[],ELEV:[],NCAR:60};
+  PAD:[[[-250,780],5.4],[[60,-620],0],[[1120,-260],5.4],[[850,800],-7.2],[[850,800],0],[[850,800],7.2]],SC:[],ELEV:[],NCAR:130};
 const JG_POL=['trex1','shadow','trex2'];
 /* 공룡 다리 움직임 값: hip=[엉덩이 높이, 앞뒤 위치](모델 m, 앞 +z), xm 다리 옆 위치, amp 흔들기, st 한 걸음(m), tz 꼬리 시작, len 길이. 경찰 공룡은 hl/hw 충돌 상자, vm 최고 속도 배수 */
 const JG_DINO={raptor1:{hip:[.95,.7],xm:.06,amp:.6,st:2.6,tz:-.6,len:3.8},raptor2:{hip:[1.3,.2],xm:.15,amp:.4,st:2.6,tz:-.8,len:3.8},
-  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:6,tz:-1.5,len:12,hl:5.4,hw:1.6,vm:.82,nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
-  shadow:{hip:[1.6,1.3],xm:.15,amp:.55,st:3.8,tz:-.8,len:7,hl:3.3,hw:.9,vm:.95,nm:'검은 랩터 (SHADOW RAPTOR)',roar:'shadow'},
-  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:6,tz:-1.8,len:12,hl:5.4,hw:1.4,vm:.8,nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
+  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:13,tz:-1.5,len:12,sc:2.2,hl:11.5,hw:2.6,vm:.82,nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
+  shadow:{hip:[1.6,1.3],xm:.15,amp:.55,st:7,tz:-.8,len:7,sc:1.8,hl:6,hw:1.5,vm:.95,nm:'검은 랩터 (SHADOW RAPTOR)',roar:'shadow'},
+  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:13,tz:-1.8,len:12,sc:2.2,hl:11.5,hw:2.4,vm:.8,nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
 const JGS={grid:null,rT:{},spots:[],falls:[],heli:null,sea:null,torch:null,dk:0,nb:null,ws:null,raT:3};
 const JGU={t:{value:0}};
 const jgCoast=x=>880+18*Math.sin(x*.011)+10*Math.sin(x*.027+1);
 const jgLake=(x,z)=>{const dx=(x-600)/250,dz=(z+780)/190;return dx*dx+dz*dz};
 const jgGorge=(x,z)=>{const dx=x-1060,dz=z-180;return[dx*.659-dz*.753,dx*.753+dz*.659]};   /* [협곡 따라, 가로질러] */
 MAPS.jungle={half:14.6,wall:3,chase:true,city:true,finReset:true,finText:'🚢 ESCAPED!',finXZ:[850,1110],
-  bg:0x0b1d18,fog:[0x10291f,70,760],gnd:0x0b1a10,gy:-14,asph:0x86603e,kerb:['#5a4028','#5a4028'],
+  bg:0x0a1a12,fog:[0x0e2618,60,640],tdetail:coDetail,gnd:0x0b1a10,gy:-14,asph:0x86603e,kerb:['#5a4028','#5a4028'],
   terrain:true,sea:true,tcell:10,treeOk:()=>false,te0:21,tw:34,night:[.7,.82,.74],grass:[[.11,.25,.09],[.16,.33,.11]],rock:[.36,.33,.29],
   tbase:jgBase,tmod:jgMod,tcut:jgCut,pts:()=>(chUse(CH_JG),closedSpline(filletPts(JG_W,4))),tyFn:jgTY,prep:()=>{chPrep();jgPrep()},
   get start(){return[TP[0][0]+TN[0][0]*5.4,TP[0][1]+TN[0][1]*5.4,TH[0]]}};
@@ -4812,10 +4812,18 @@ function buildJungle(){
     const M2=tex(256,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#5a4428';x.lineWidth=12;x.beginPath();x.moveTo(120,512);x.quadraticCurveTo(110,300,140,110);x.stroke();for(let k=0;k<9;k++){const a=k/9*Math.PI*2;x.strokeStyle=k%2?'#2a5a24':'#1e4a1c';x.lineWidth=10;x.beginPath();x.moveTo(140,110);x.quadraticCurveTo(140+Math.cos(a)*60,90+Math.sin(a)*20-30,140+Math.cos(a)*115,110+Math.abs(Math.sin(a))*40+30);x.stroke()}});
     const M3=tex(256,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<22;k++){const a=-Math.PI*(.1+.8*k/21);x.strokeStyle=['#1d4a1e','#2a6226','#17391a'][k%3];x.lineWidth=7;x.beginPath();x.moveTo(128,128);x.quadraticCurveTo(128+Math.cos(a)*60,128+Math.sin(a)*90,128+Math.cos(a)*125,128+Math.sin(a)*70);x.stroke()}});
     const cross=(w,h)=>{const a=new THREE.PlaneGeometry(w,h);a.translate(0,h/2,0);const b=a.clone();b.rotateY(Math.PI/2);return[a,b]};
+    const M4=tex(256,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#2e2416';x.beginPath();x.moveTo(108,512);x.lineTo(118,200);x.lineTo(138,200);x.lineTo(148,512);x.fill();x.beginPath();x.moveTo(60,512);x.quadraticCurveTo(110,470,120,400);x.lineTo(136,400);x.quadraticCurveTo(146,470,196,512);x.fill();
+      blob(x,128,120,124,['#0b2210','#10301a','#153a18','#0a1c0c']);blob(x,60,170,60,['#0e2a12','#163c1a']);blob(x,196,160,60,['#0e2a12','#163c1a']);x.strokeStyle='#1d4a1a';x.lineWidth=3;for(let k=0;k<14;k++){const sx=30+Math.random()*196;x.beginPath();x.moveTo(sx,150+Math.random()*60);x.quadraticCurveTo(sx+8,300,sx-4,300+Math.random()*160);x.stroke()}});
+    const MGr=tex(128,64,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<70;k++){const bx=4+Math.random()*120,lh=20+Math.random()*44;x.strokeStyle=['#1f4d1a','#2c6422','#3a7a2a','#183e14'][k%4];x.lineWidth=2+Math.random()*2;x.beginPath();x.moveTo(bx,64);x.quadraticCurveTo(bx+(Math.random()-.5)*10,64-lh*.6,bx+(Math.random()-.5)*26,64-lh);x.stroke()}});
+    const MBu=tex(128,96,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<40;k++){x.fillStyle=['#14341a','#1c4620','#245626','#10281a'][k%4];x.beginPath();x.ellipse(64+(Math.random()-.5)*100,60+(Math.random()-.5)*50,8+Math.random()*16,6+Math.random()*10,Math.random()*3,0,7);x.fill()}});
+    const dAt=(x,z)=>{const r=jgNear(x,z);return r[0]<0?200:r[1]};
     let n=0,tries=0;const x0=-1300,x1=1700,z0=-1350,z1=1000;
-    while(n<5200&&tries<40000){tries++;const x=x0+rnd()*(x1-x0),z=z0+rnd()*(z1-z0),[d]=nearD(x,z);const ty=jgH(x,z);if(ty<1.2)continue;
-      const near=d<WALL+60;if(d<WALL+9||d>(near?1e9:340))continue;if(!near&&rnd()<.35)continue;
-      const k=rnd(),[M,w,h]=k<.5?[M1,10+rnd()*8,18+rnd()*14]:k<.75?[M2,9+rnd()*4,15+rnd()*8]:[M3,6+rnd()*4,3+rnd()*2];const ry=rnd()*6;cross(w,h).forEach(g=>tkAdd(g,M,x,ty-.4,z,ry));n++}}
+    while(n<12500&&tries<90000){tries++;const x=x0+rnd()*(x1-x0),z=z0+rnd()*(z1-z0),d=dAt(x,z);const ty=jgH(x,z);if(ty<1.2)continue;
+      const near=d<WALL+70;if(d<WALL+7.5)continue;if(!near&&rnd()<.2)continue;
+      const k=rnd(),[M,w,h]=k<.36?[M1,10+rnd()*8,18+rnd()*14]:k<.56?[M4,18+rnd()*10,30+rnd()*16]:k<.74?[M2,9+rnd()*4,15+rnd()*8]:[M3,6+rnd()*4,3+rnd()*2];const ry=rnd()*6;cross(w,h).forEach(g=>tkAdd(g,M,x,ty-.4,z,ry));n++}
+    /* 풀·덤불: 난간 바로 밖부터 빽빽하게 */
+    let g=0;tries=0;while(g<17000&&tries<70000){tries++;const i=Math.floor(rnd()*(J.iCoast-6));if(inCut(i,3))continue;const sd=rnd()<.5?-1:1,lat=sd*(WALL+1.3+Math.pow(rnd(),1.6)*70),p=tkAt(i,lat,rnd()*SP),ty=jgH(p[0],p[1]);
+      if(ty<1.2||dAt(p[0],p[1])<WALL+1)continue;const b=rnd()<.28,w=b?3+rnd()*3:2.4+rnd()*2,h=b?1.8+rnd()*1.8:1+rnd()*1;cross(w,h).forEach(q=>tkAdd(q,b?MBu:MGr,p[0],ty-.15,p[1],rnd()*6));g++}}
   /* 헬리콥터 (탐조등) */
   {const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x26302a}),dk=new THREE.MeshBasicMaterial({color:0x101412});
     const body=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,2.6),bm);g.add(body);const tail=new THREE.Mesh(new THREE.BoxGeometry(7,.6,.6),bm);tail.position.set(-6,.6,0);g.add(tail);
@@ -4839,11 +4847,21 @@ function jgDinoMat(id,root){const P=JG_DINO[id];if(!P)return;const [hy,hz]=P.hip
 function jgTrafficInit(){m3dLoad('raptor1');m3dLoad('raptor2');
   for(let k=0;k<CH_NCAR;k++){const g=new THREE.Group();g.visible=false;g.userData={hl:1.9,head:[],tail:[],haz:[]};MG.add(g);CHS.mesh.push(g);
     CHS.cars.push({m:g,ty:0,dino:k%2?'raptor2':'raptor1',dm:false,mass:.55,hl:1.9,hw:.55,st:-1,wait:0,s:0,lat:0,latT:0,v:0,vb:0,dir:1,x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,dmg:0,fuse:0,fire:null,t:0,ci:0,lc:0})}
-  CHS.dn=new Float32Array(N);for(let i=0;i<N;i++){const f=i/N;CHS.dn[i]=clamp(.8+.3*Math.sin(f*Math.PI*10+1.3),.45,1.2)}
+  CHS.dn=new Float32Array(N);for(let i=0;i<N;i++){const f=i/N;CHS.dn[i]=clamp(1.35+.35*Math.sin(f*Math.PI*10+1.3),.9,1.7)}
   CHS.zs=0;chReset()}
 function jgAttach(k){const st=M3S[k.dino];if(!st||!st.val)return;if(!st.val.jgm){jgDinoMat(k.dino,st.val.holder);st.val.jgm=1}
   const h=st.val.holder.clone(true);h.scale.setScalar(.88+Math.random()*.28);k.m.add(h);k.dm=true}
-function jgPolCfg(p,id){const P=JG_DINO[id];if(!P||!JG())return;p.hl=P.hl;p.hw=P.hw;p.vm=P.vm;const st=M3S[id];if(st&&st.val&&!st.val.jgm){jgDinoMat(id,st.val.holder);st.val.jgm=1}}
+function jgPolCfg(p,id){const P=JG_DINO[id];if(!P||!JG()){if(p.eyes){p.m.remove(p.eyes);p.eyes=null}return}p.hl=P.hl;p.hw=P.hw;p.vm=P.vm;const st=M3S[id];if(st&&st.val&&!st.val.jgm){jgDinoMat(id,st.val.holder);st.val.jgm=1}
+  if(p.model)p.model.scale.setScalar(P.sc||1);jgEyes(p,id)}
+/* 빨갛게 빛나는 눈: 모델 머리(앞 끝) 꼭짓점에서 자리를 한 번 계산해 둠 (p.m 좌표, 앞 = +x) */
+function jgEyes(p,id){if(p.eyes){p.m.remove(p.eyes);p.eyes=null}if(!p.model)return;JGS.eye=JGS.eye||{};let E=JGS.eye[id];
+  if(!E){p.m.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(p.m.matrixWorld).invert(),v=new THREE.Vector3(),P=[];
+    p.model.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),st=Math.max(1,Math.floor(a.count/6000));for(let q=0;q<a.count;q+=st){v.fromBufferAttribute(a,q).applyMatrix4(M);P.push(v.x,v.y,v.z)}});
+    let x0=1e9,x1=-1e9;for(let q=0;q<P.length;q+=3){x0=Math.min(x0,P[q]);x1=Math.max(x1,P[q])}const L=x1-x0,ex=x1-L*.075;let y0=1e9,y1=-1e9;
+    for(let q=0;q<P.length;q+=3)if(P[q]>x1-L*.13){y0=Math.min(y0,P[q+1]);y1=Math.max(y1,P[q+1])}const ey=y0+(y1-y0)*.72;let ez=0;
+    for(let q=0;q<P.length;q+=3)if(Math.abs(P[q]-ex)<L*.025&&Math.abs(P[q+1]-ey)<(y1-y0)*.25)ez=Math.max(ez,Math.abs(P[q+2]));E=JGS.eye[id]=[ex,ey,ez*1.04,L]}
+  const g=new THREE.Group(),tex=JGS.eyeT||(JGS.eyeT=glowTex(255,30,10));for(const s of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(E[0],E[1],s*E[2]);const k=E[3]*.05;sp.scale.set(k,k,1);g.add(sp)}
+  p.m.add(g);p.eyes=g}
 /* 부두에선 공룡이 멈춰서 울기만 (배까지는 못 옴) */
 function jgPolCap(p,vt){const s=p.s;{let km=0;for(let j=0;j<14;j+=2)km=Math.max(km,CHS.K[(Math.floor(s)+j)%N]);if(km>1e-4)vt=Math.min(vt,Math.sqrt(7.2/km)*(p.mt==='shadow'?1:.9))}   /* 공룡은 급커브에서 차보다 조금 느림 */
   if(s>JGS.iCoast-40&&s<N-3)return Math.min(vt,Math.max(0,(JGS.iLip-30-s)*SP*.6));return vt}
@@ -4867,8 +4885,13 @@ function jgFrame(dt,t){const J=JGS;JGU.t.value=t;
   if(!started||MODE==='replay')return;
   /* 큰 공룡: 울음 + 쿵쿵 발소리·흔들림 */
   for(const p of CHS.pol){if(p.st!==0||!p.mt||!JG_DINO[p.mt])continue;const P=JG_DINO[p.mt],d=Math.hypot(p.x-c.x,p.z-c.z);
-    p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<260){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5}
-    if(p.mt!=='shadow'){p.sp=(p.sp||0)+p.v*dt;if(p.sp>P.st/2){p.sp=0;if(d<110){thump(.45*(1-d/110));hitK=Math.max(hitK,.14*(1-d/110))}}}}
+    p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<300){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5;if(d<140)hitK=Math.max(hitK,.3*(1-d/140))}
+    if(p.eyes)p.eyes.children.forEach(e=>e.material.opacity=.75+.25*Math.sin(t*9+p.s));
+    p.sp=(p.sp||0)+p.v*dt;if(p.sp>P.st/2){p.sp=0;const big=p.mt!=='shadow',gy=TY[Math.floor(p.s)%N]||0;
+      if(d<200){thump((big?.75:.35)*(1-d/200));hitK=Math.max(hitK,(big?.38:.12)*(1-d/200))}
+      if(d<160)for(let q=0;q<(big?5:2);q++)puff(p.x+(Math.random()-.5)*6,gy+.6,p.z+(Math.random()-.5)*6,(Math.random()-.5)*3,(Math.random()-.5)*3,0x8a7050)}}
+  /* 먼 랩터는 모델 숨김 (태블릿 부담 줄이기) */
+  for(const k of CHS.cars){const h=k.m.children[0];if(h)h.visible=Math.abs(k.x-c.x)+Math.abs(k.z-c.z)<420}
   /* 가까운 랩터가 가끔 끽끽 */
   J.raT-=dt;if(J.raT<=0){J.raT=2+Math.random()*3;let best=null,bd=80;for(const k of CHS.cars){if(k.st!==0)continue;const d=Math.hypot(k.x-c.x,k.z-c.z);if(d<bd){bd=d;best=k}}if(best)jgRoar('raptor',.7,best)}}
 const _jgDown=new THREE.Vector3(0,-1,0);
