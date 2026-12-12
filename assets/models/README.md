@@ -41,3 +41,6 @@ This work is based on "Truck" (https://sketchfab.com/3d-models/truck-eda924f23ba
 
 ## police.glb (경찰차, 추격전 모드 AI, 2026-12-11)
 This work is based on "Los Angeles Police Department car" (https://sketchfab.com/3d-models/los-angeles-police-department-car-795fa0620bc44db8afcb06720a4dadd7) by Mateusz Woliński (https://sketchfab.com/jeandiz), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 길이 5.2m, 앞 +z, 바퀴 4개 분리, 24만 → 3.4만 면, 경광등 말고는 발광 끔, webp 1024, draco 348KB (scratchpad `pc/build.mjs`).
+
+## demon.glb (TRACK DEMON, 추격전 두 번째 배틀카, 2026-12-12)
+This work is based on "Off-Road Dodge Challenger SRT Demon SDC" (https://sketchfab.com/3d-models/off-road-dodge-challenger-srt-demon-sdc-2c2d4cd37cc44de78d2b0a8c3ea4af8b) by SDC PERFORMANCE (https://sketchfab.com/3Duae), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). 사용자가 보낸 zip. 길이 5.1m, 앞 +z, 궤도 바퀴 4개(바퀴 노드 분리 안 함, BODY 하나), 헤드라이트 유리 빨간 발광, 차체 어둡게·금속감 낮춤, 궤도 부품 어둡게, 약 11.9만 면, webp, draco 455KB (scratchpad `f1/build_dm.mjs`).

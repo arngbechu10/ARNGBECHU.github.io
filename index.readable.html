@@ -92,7 +92,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc i{font-style:italic;font-weight:900;font-size:34px;line-height:1;letter-spacing:.02em;color:#f2c230;transform:skewX(-6deg)}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}#modes .vcards.four{grid-template-columns:repeat(4,1fr);gap:9px}#mStepV.wide{width:min(100%,760px)}#modes .vcards.four .vc{padding:10px 10px 12px}#modes .vcards.four .vc i{font-size:26px}#modes .vcards.four .vc b{font-size:13.5px;white-space:nowrap}#modes .vcards.four .vc span{font-size:11px}#modes .vc.truck{background:radial-gradient(120% 80% at 70% 20%,#123a5a 0,#0a1018 65%)}#modes .vc.truck i{color:#3aa8ff}#modes .vc.truck:hover{border-color:#3aa8ff;box-shadow:0 8px 26px #3aa8ff44}#modes .vbadge.trb{background:#3aa8ff!important;color:#fff}#modes .vcards.five{grid-template-columns:repeat(5,1fr);gap:8px}#mStepV.wide5{width:min(100%,920px)}#modes .vcards.five .vc{padding:10px 8px 12px}#modes .vcards.five .vc i{font-size:24px}#modes .vcards.five .vc b{font-size:13px;white-space:nowrap}#modes .vcards.five .vc span{font-size:10.5px}#modes .vc.chase{background:radial-gradient(120% 80% at 70% 20%,#3a0f2a 0,#0b0a18 65%)}#modes .vc.chase i{color:#ff4a5a;text-shadow:3px 0 0 #2a5aff}#modes .vc.chase:hover{border-color:#ff4a5a;box-shadow:0 8px 26px #ff4a5a44,0 0 0 1px #2a5aff}#modes .vbadge.chb{background:linear-gradient(90deg,#ff2a2a,#2a5aff)!important;color:#fff}
-body:not(.chase) #start .cars button[data-car=battle],body:not(.chase) #start .maps button[data-map=city],body.chase #start .cars:not(.bikes) button:not([data-car=battle]),body.chase #start .maps button:not([data-map=city]){display:none!important}body.chase #start .maps button[data-map=city],body.chase #start .cars button[data-car=battle]{max-width:31%}
+body:not(.chase) #start .cars button[data-car=battle],body:not(.chase) #start .cars button[data-car=demon],body:not(.chase) #start .maps button[data-map=city],body.chase #start .cars:not(.bikes) button:not([data-car=battle]):not([data-car=demon]),body.chase #start .maps button:not([data-map=city]){display:none!important}body.chase #start .maps button[data-map=city],body.chase #start .cars button[data-car=battle],body.chase #start .cars button[data-car=demon]{max-width:31%}#chStat{display:none;margin:8px 0 2px;padding:8px 12px;border-radius:12px;border:1px solid #ff5a3c88;background:linear-gradient(135deg,#3a0f0bcc,#1a0c10cc);font:600 12px system-ui,sans-serif;color:#e8dcd8}body.chase #chStat{display:block}#chStat b{display:block;color:#ffcf4a;font-size:13px;margin-bottom:5px}#chStat .cs{display:flex;align-items:center;gap:8px;margin:2px 0}#chStat .cs span{width:66px}#chStat .cs i{flex:1;height:8px;border-radius:5px;background:#ffffff1c;overflow:hidden;position:relative}#chStat .cs i::after{content:'';position:absolute;inset:0;width:var(--v,50%);background:linear-gradient(90deg,#ff3b2f,#ffc23a);border-radius:5px;transition:width .3s}#chStat em{display:block;font-style:normal;color:#ffb9a8;margin-top:4px}@media (orientation:landscape) and (max-height:500px){#chStat{padding:5px 8px;font-size:10.5px}#chStat b{font-size:11px;margin-bottom:2px}#chStat em{display:none}}
 #chDiff{display:none;align-items:center;gap:6px;margin:8px 0 2px;flex-wrap:wrap}body.chase[data-mode=lap] #chDiff{display:flex}#chDiff span{font:700 13px system-ui,sans-serif;color:#cfd6e6;margin-right:4px}#chDiff button{padding:6px 14px;border-radius:999px;border:1px solid #3a4258;background:#151a26;color:#dfe6f4;font:700 13px system-ui,sans-serif;cursor:pointer}#chDiff button[aria-checked=true]{background:linear-gradient(135deg,#ff2a2a,#2a5aff);border-color:#fff;color:#fff}
 #chh{position:fixed;left:clamp(8px,1.2vw,16px);top:calc(clamp(8px,1.2vw,16px) + 230px);z-index:5;display:none;flex-direction:column;gap:3px;padding:6px 10px;border-radius:10px;background:#0b0d14cc;border:1px solid #2a3a6a;color:#dfe8ff;font:700 12px system-ui,sans-serif;pointer-events:none;min-width:190px}body.chase[data-mode=lap] #chh{display:flex}#chh .bar{display:none;height:7px;border-radius:4px;background:#2a2a30;overflow:hidden}#chh.bust .bar{display:block}#chh .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a6cff,#ff2a2a)}#chh.bust{border-color:#ff4a3a}body.chpol #chh{animation:chhb 1s steps(2) infinite}@keyframes chhb{0%{border-color:#ff2a2a}50%{border-color:#2a6cff}}
 #chBan{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);z-index:7;pointer-events:none;opacity:0;font:900 clamp(34px,6vw,68px)/1.1 system-ui,sans-serif;color:#fff;text-shadow:0 0 18px #ff2a2a,0 0 30px #2a6cff;white-space:nowrap}#chBan.on{animation:chban 2.6s ease-out forwards}#chBan.bust{color:#ffd24a}#chBan.bust.on{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1)}@keyframes chban{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}8%{opacity:1;transform:translate(-50%,-50%) scale(1)}20%,40%,60%{text-shadow:0 0 26px #2a6cff,0 0 40px #2a6cff}30%,50%,70%{text-shadow:0 0 26px #ff2a2a,0 0 40px #ff2a2a}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
@@ -836,10 +836,12 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});</sc
       <button role="radio" aria-checked="false" data-car="rb22"><img alt=""><span>Red Bull F1</span></button>
       <button role="radio" aria-checked="false" data-car="xcient"><img alt=""><span>Hyundai XCIENT</span></button>
       <button role="radio" aria-checked="false" data-car="battle"><img alt=""><span>BATTLE CAR</span></button>
+      <button role="radio" aria-checked="false" data-car="demon"><img alt=""><span>TRACK DEMON</span></button>
       <button role="radio" aria-checked="false" aria-disabled="true" class="locked" data-car="tesla"><img alt="" src="DATAURI"><span>Tesla Roadster</span></button>
     </div>
     <div class="cars bikes" role="radiogroup" aria-label="오토바이 선택"><button role="radio" aria-checked="true" data-bike="h2r"><img alt="" src="DATAURI"><span>Ninja H2R</span></button><button role="radio" aria-checked="false" data-bike="cbr"><img alt="" src="DATAURI"><span>CBR600RR</span></button></div>
     <div class="bmaps" role="radiogroup" aria-label="오토바이 맵"><button type="button" role="radio" aria-checked="true" class="bmap" data-map="coast"><img src="DATAURI" alt=""><div><b>Coastal Cliff</b><em>보통 · 해안 섬</em></div></button><button type="button" role="radio" aria-checked="false" class="bmap" data-map="jtouge"><img src="DATAURI" alt=""><div><b>Japan Touge</b><em>매우 어려움 · 벚꽃 산길</em></div></button><button type="button" role="radio" aria-checked="false" class="bmap" data-map="volcano"><img src="DATAURI" alt=""><div><b>Volcano Escape</b><em>불가능 · 화산 탈출</em></div></button></div>
+    <div id="chStat"><b>⚠️ 배틀카는 차마다 성능이 달라요!</b><div class="cs"><span>🏎️ 속도</span><i id="csSpd"></i></div><div class="cs"><span>💥 밀치기</span><i id="csPush"></i></div><div class="cs"><span>🛞 접지</span><i id="csGrip"></i></div><em id="csTip"></em></div>
     <div class="maps" role="radiogroup" aria-label="맵 선택">
       <button role="radio" aria-checked="true" data-map="seoul"><img src="DATAURI" alt=""><b>Seoul</b><em>보통 · 야경 도심</em></button>
       <button role="radio" aria-checked="false" data-map="mountain"><img src="DATAURI" alt=""><b>Mountain Pass</b><em>어려움 · 내리막 산길</em></button>
@@ -3492,6 +3494,9 @@ const CHS={cars:[],pol:[],booms:[],fires:[],smk:[],smkI:0,root:null,t:0,on:false
   siren:null,sirenG:null,boomT:[],busted:false,flash:0,ps:0,rb:[],rbG:null,R:null,blk:null,scI:null,scU:0,scS:0,air:false,airT:0,ramp:null,sink:0,sinkSc:null,shield:0,wet:0,oilT:0,oilK:1,flat:0,boost:0,wsT:0,maxCombo:0,overT:0,why:'',fx:null,pd:1e9};
 try{const v=localStorage.getItem('drift-chdiff');if(v!==null&&+v>=0&&+v<=2)CHS.diff=+v}catch(e){}
 function isChase(id){return!!(CARS[id]&&CARS[id].chase)}
+/* 경찰 AI 차이: 난이도 값에 차마다 배수(mul)·더하기(add)·최고 속도 한계(cap, m/s)를 붙임. TRACK DEMON은 경찰이 더 많지만 이 차 최고 속도보다 느림 → 그냥 달리면 못 잡음 */
+function chD(){const D=CH_DIFF[CHS.diff],m=CARS[CARID]&&CARS[CARID].chPol;if(!m)return D;const o=Object.assign({},D);
+  if(m.mul)for(const k in m.mul)o[k]=D[k]*m.mul[k];if(m.add)for(const k in m.add)o[k]=D[k]+m.add[k];if(m.cap){o.vmax=Math.min(o.vmax,m.cap);o.cap=m.cap}if(m.trail)o.trail=m.trail;return o}
 const chWd=a=>{a%=N;if(a>N/2)a-=N;if(a<-N/2)a+=N;return a};   /* 칸 차이를 -N/2~N/2로 (한 바퀴 이어짐) */
 function chPlayerS(){if(CHS.scI)return CHS.scS;const h=TH[ci]||0;return ci+((c.x-TP[ci][0])*Math.cos(h)+(c.z-TP[ci][1])*Math.sin(h))/SP}
 function chNear(x,z,from){let bi=from,bd=1e18;for(let k=-30;k<=30;k++){const i=(from+k+N)%N,dx=x-TP[i][0],dz=z-TP[i][1],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}
@@ -4274,7 +4279,7 @@ function chPolMake(parent){const g=new THREE.Group();g.visible=false;parent.add(
   return{m:g,pol:true,model:null,wheels:[],R,B,gm,st:-1,s:0,lat:0,v:0,h:0,x:0,z:0,y:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,hl:2.6,hw:1,dmg:0,t:0,spinT:0,stun:0,ci:0,ph:Math.random()*6}}
 /* 경찰이 램프를 따라 내려옴 (2026-12-11): 내가 램프에 들어가면 입구 뒤에 있던 경찰은 같은 램프로, 이미 지나친 경찰은 본 길에서 내 뒤에 머묾 */
 function chPolRamp(p,dt){
-  const sc=p.on,D=CH_DIFF[CHS.diff],pvR=Math.hypot(c.vx,c.vz);let k=p.k||0;
+  const sc=p.on,D=chD(),pvR=Math.hypot(c.vx,c.vz);let k=p.k||0;
   while(k<sc.M&&sc.u[k+1]<=p.u)k++;while(k>0&&sc.u[k]>p.u)k--;p.k=k;
   const gapU=CHS.scI===sc?CHS.scU-p.u:CHS.scI?sc.L-p.u+120:sc.L-p.u+chWd(CHS.ps-sc.iB)*SP;
   let vc=999;for(let j=k;j<sc.M&&sc.u[j]<p.u+70;j++){const a=sc.t[j],b=sc.t[Math.min(sc.M,j+1)],du=(sc.u[Math.min(sc.M,j+1)]-sc.u[j])||1,km=Math.abs(a[0]*b[1]-a[1]*b[0])/du;if(km>1e-4){const v=Math.sqrt(D.alat/km);vc=Math.min(vc,Math.sqrt(v*v+2*D.dec*.8*Math.max(0,sc.u[j]-p.u)))}}
@@ -4293,7 +4298,7 @@ function chPolRamp(p,dt){
   return true}
 function chPolAI(p,dt){
   if(p.on&&chPolRamp(p,dt))return;
-  const D=CH_DIFF[CHS.diff],sci=CHS.scI,pvR=Math.hypot(c.vx,c.vz),pv=sci?pvR:Math.max(0,c.vx*Math.cos(TH[ci])+c.vz*Math.sin(TH[ci])),gap=chWd(CHS.ps-p.s)*SP;
+  const D=chD(),sci=CHS.scI,pvR=Math.hypot(c.vx,c.vz),pv=sci?pvR:Math.max(0,c.vx*Math.cos(TH[ci])+c.vz*Math.sin(TH[ci])),gap=chWd(CHS.ps-p.s)*SP;
   /* 내가 램프에 있으면: 입구 뒤 경찰은 램프로 들어감 */
   if(sci&&sci.d.elev){const sc=sci,ga=chWd(sc.iA-p.s)*SP;if(p.rampSc!==sc&&ga>-1&&ga<320)p.rampSc=sc;
     if(p.rampSc===sc&&ga<=0&&ga>-12){p.on=sc;const q=chSCProj(sc,p.x,p.z,0,true);p.u=Math.max(0,q.u);p.rl=q.l;p.k=q.k;p.rampSc=null;chPolRamp(p,dt);return}}
@@ -4301,7 +4306,8 @@ function chPolAI(p,dt){
   const follow=p.rampSc&&sci===p.rampSc;
   if(gap>(sci?560:360)||gap<-260){p.s=((CHS.ps-(230+Math.random()*60)/SP)%N+N)%N;p.v=Math.min(D.vmax,pv);p.lat=clamp(CHS.scI?0:side,-HALF+1.5,HALF-1.5);p.stun=0;return chPolAI(p,0)}   /* 너무 멀어지면 뒤쪽으로 (보이지 않는 곳) */
   const i0=Math.floor(p.s);let vc=999;for(let j=0;j<90;j+=3){const km=CHS.K[(i0+j)%N];if(km>1e-4){const v=Math.sqrt(D.alat/km);vc=Math.min(vc,Math.sqrt(v*v+2*D.dec*.8*j*SP))}}   /* 코너 앞에서 미리 줄임 */
-  let vt=gap>0?pv+clamp(gap*.32,-10,45)+3:pv*.92-2;vt=Math.min(vt,D.vmax*(gap>140?1.2:1),vc*(gap>140?1.15:1));
+  let vt=gap>0?pv+clamp(gap*.32,-10,45)+3:pv*.92-2;vt=Math.min(vt,D.vmax*(gap>140?1.2:1),vc*(gap>140?1.15:1));if(D.cap)vt=Math.min(vt,D.cap);   /* 차마다 경찰 최고 속도 한계 */
+  if(D.trail&&gap>0&&gap<70&&pvR>D.trail[0])vt=Math.min(vt,pv*D.trail[1]-(gap<16?3:0));   /* TRACK DEMON: 50km/h 넘게 달리면(코너 포함 보통 운전) 달리면 가까운 경찰은 내 속도보다 조금 느리게만 → 안 잡힘 */
   /* 내가 지름길(골목·램프)에 있으면: 본 길 경찰은 내 속도보다 조금 느리게 일정하게, 내 자리(입구→출구 비율)는 절대 앞지르지 않음 */
   if(sci&&!follow){vt=Math.min(vc,D.vmax,pvR*.88);if(gap<90)vt=Math.min(vt,Math.max(0,(gap-50)*.6))}
   if(!started||HOLD)vt=0;
@@ -4321,7 +4327,7 @@ function chPolAI(p,dt){
   /* 차로 차를 밀어내며 지나감 (난장판) */
   for(const o of CHS.cars){if(o.st!==0)continue;const dx=o.x-p.x,dz=o.z-p.z;if(dx*dx+dz*dz>30)continue;const lf=dx*Math.cos(p.h)+dz*Math.sin(p.h),ll=-dx*Math.sin(p.h)+dz*Math.cos(p.h);
     if(lf>0&&lf<p.hl+o.hl+.3&&Math.abs(ll)<1.9){const rel=p.v-o.v*Math.cos(o.h-p.h);if(rel<1)continue;chFree(o);o.vx=p.vx+Math.cos(p.h)*rel*.6-Math.sin(p.h)*Math.sign(ll||1)*rel*.4;o.vz=p.vz+Math.sin(p.h)*rel*.6+Math.cos(p.h)*Math.sign(ll||1)*rel*.4;o.vy=Math.min(8,rel*.15);o.wv=(Math.random()-.5)*rel*.2;o.dmg+=rel*.9;p.v*=.9;chCrunch(o,Math.min(1,rel/18))}}}
-function chHud(){const el=document.getElementById('chh');if(!el)return;const D=CH_DIFF[CHS.diff],n=CHS.pol.filter(p=>p.st===0).length,heat=Math.min(5,1+Math.floor(CHS.kills/6)),d=CHS.pd;
+function chHud(){const el=document.getElementById('chh');if(!el)return;const D=chD(),n=CHS.pol.filter(p=>p.st===0).length,heat=Math.min(5,1+Math.floor(CHS.kills/6)),d=CHS.pd;
   el.querySelector('.a').textContent=CHS.on?'🚨 경찰 '+n+'대 · '+(d<999?'가장 가까운 '+Math.round(d)+'m':'추격 중')+' · '+'★'.repeat(heat)+'☆'.repeat(5-heat):'🚗 차를 들이받으면 경찰 출동!';
   el.querySelector('.b').textContent='💥 '+CHS.kills+'대 · 난이도 '+D.name+' · 경찰차에 닿으면 체포!';
   const k=CHS.on?clamp((70-d)/62,0,1):0,bb=el.querySelector('.bar i');bb.style.width=Math.round(k*100)+'%';el.classList.toggle('bust',CHS.on&&d<70);el.classList.toggle('near',CHS.on&&d<25)}
@@ -4375,7 +4381,7 @@ function chPair(a,b){
 /* ---------- 플레이어 ↔ 차·경찰 (step 안에서) ---------- */
 function chStep(dt){
   if(MODE==='replay')return;
-  const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx,PL=2.5,PW=1.05,psp=Math.hypot(c.vx,c.vz);
+  const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx,CB=CARS[CARID].chBox||[2.5,1.05],PL=CB[0],PW=CB[1],PM=CARS[CARID].chPM||CH_PM,TD=CARID==='demon',psp=Math.hypot(c.vx,c.vz);
   const hit=(k)=>{if(k.st<0||k.st===3)return;const dx=k.x-c.x,dz=k.z-c.z;if(dx*dx+dz*dz>(k.hl+PL+1.5)**2||k.y>(k.ty===3?3:1.6))return;
     const lf=dx*fx+dz*fz,ll=dx*rx+dz*rz,a=k.h-c.h,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),eL=ca*k.hl+sa*k.hw,eW=sa*k.hl+ca*k.hw,pl=PL+eL-Math.abs(lf),pw=PW+eW-Math.abs(ll);
     if(pl<=0||pw<=0)return;
@@ -4385,18 +4391,18 @@ function chStep(dt){
     if(vn>=-.3){if(k.st!==0){k.x+=nx*pen;k.z+=nz*pen}else{c.x-=nx*pen*.5;c.z-=nz*pen*.5}return}
     const s=-vn;chFree(k);k.x+=nx*pen;k.z+=nz*pen;
     /* 무게로 나눈 충격량 (현실처럼): 가벼운 차는 밀려 미끄러지고 조금만 튀고, 트럭은 거의 안 움직이고 내가 크게 느려져요 */
-    const mk=k.mass||1,hv=mk>=3,J=(front?1.25:1.2)*s/(1/CH_PM+1/mk),dk=J/mk,dpl=J/CH_PM*(hv?.85:front?.33:.5);
+    const mk=k.mass||1,hv=mk>=3,J=(front?1.25:1.2)*s/(1/PM+1/mk),dk=J/mk*(TD?1.2:1),dpl=J/PM*(hv?(TD?.5:.85):front?.33:.5);   /* PM: 차마다 무게 (TRACK DEMON은 무거워서 트럭도 밀어요) */
     if(front){   /* 단단한 앞 범퍼: 승용차는 밀려 날아가고 내 속도는 조금만 줄어요 */
-      const side2=((Math.random()-.5)*s*.22+(ll>=0?1:-1)*(.12*s+Math.abs(ll)*1.2))*(hv?.15:1);   /* 정면으로 맞아도 옆으로 비껴 미끄러짐 */
+      const side2=((Math.random()-.5)*s*.22+(ll>=0?1:-1)*(.12*s+Math.abs(ll)*1.2))*(hv?(TD?.55:.15):1);   /* 정면으로 맞아도 옆으로 비껴 미끄러짐 */
       k.vx=kvx+nx*dk+rx*side2;k.vz=kvz+nz*dk+rz*side2;
       k.vy=hv?0:s>13?Math.min(3.4,(s-13)*.16)+Math.random()*.5:Math.random()*.4;
       k.wv=((ll>0?1:-1)*Math.min(2.2,Math.abs(ll)*.6+.3)*Math.min(1,s/20)+(Math.random()-.5)*.6)*(hv?.15:1);
       k.rv=!hv&&s>24&&Math.random()<.3?(Math.random()-.5)*5:0;k.pitch=hv?0:-.06;
       k.dmg+=s*(hv?.3:.9);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,hv?Math.min(1,s/16):Math.min(.5,s/40));
-      if(hv&&s>6&&CHS.t-(CHS.trT||-9)>6){CHS.trT=CHS.t;toast('🚛 트럭은 무거워서 안 밀려요!')}
-      if(!k.pol&&(!hv||s>18))chTakedown(k,s)}
+      if(hv&&s>6&&CHS.t-(CHS.trT||-9)>6){CHS.trT=CHS.t;toast(TD?'🚛 트럭도 밀어 버렸어요! (TRACK DEMON)':'🚛 트럭은 무거워서 안 밀려요!')}
+      if(!k.pol&&(!hv||s>(TD?8:18)))chTakedown(k,s)}
     else{k.vx=kvx+nx*dk;k.vz=kvz+nz*dk;k.vy=hv?0:Math.min(1.2,s*.04);k.wv+=(Math.random()-.5)*s*.12/mk;k.dmg+=s*.7/(hv?3:1);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,Math.min(.6,s/(hv?14:25)));
-      if(!k.pol&&!hv)chTakedown(k,s*.7)}
+      if(!k.pol&&(!hv||TD))chTakedown(k,s*.7)}
     if(k.pol){k.dmg+=0;k.spinT=4;toast(front?'💥 경찰차를 날려 버렸어요!':'🚔 경찰차와 쾅!')}
     wallFx(c.x+nx*(front?2.4:1),c.z+nz*(front?2.4:1),-nx,-nz,Math.min(s*.35,6.5),psp,0);clang(Math.min(1,s/14))};
   for(const k of CHS.cars)hit(k);
@@ -4446,7 +4452,7 @@ function chCrunch(k,v){if(!AC||AC.state!=='running'||v<.08)return;const dp=Math.
   crashLoad();crashPlay(v*.9,v*.5*(1-dp/140)**1.5)}
 /* ---------- 경찰 ---------- */
 function chPolStart(){
-  CHS.on=true;CHS.spawnT=0;const D=CH_DIFF[CHS.diff];for(let q=0;q<D.n0;q++)chPolSpawn(q);
+  CHS.on=true;CHS.spawnT=0;const D=chD();for(let q=0;q<D.n0;q++)chPolSpawn(q);
   const b=document.getElementById('chBan');if(b){b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}CHS.banT=2.6;document.body.classList.add('chpol');
   toast('🚨 경찰 출동! 잡히지 말고 도망쳐요 (난이도: '+D.name+')');chSirenSet(1)}
 function chPolModel(p){
@@ -4454,7 +4460,7 @@ function chPolModel(p){
   const M=st.val,h=M.holder.clone(true);p.m.add(h);p.model=h;p.wheels=[];M.wheels.forEach(w=>{const o=h.getObjectByName(w.o.name);if(o)p.wheels.push({o,front:w.front,r:w.r,spin:0,q0:w.q0})});
   if(p.box){p.m.remove(p.box);p.box=null}}
 function chPolSpawn(q){
-  const p=CHS.pol.find(o=>o.st<0);if(!p)return;const D=CH_DIFF[CHS.diff];
+  const p=CHS.pol.find(o=>o.st<0);if(!p)return;const D=chD();
   chPolModel(p);if(!p.model&&!p.box){p.box=smCarMesh(0,0x111216);p.box.userData.head.forEach(h=>h.visible=false);p.m.add(p.box)}
   const pv=Math.max(0,c.vx*Math.cos(TH[ci])+c.vz*Math.sin(TH[ci]));
   p.on=null;p.rampSc=null;p.st=0;p.s=((CHS.ps-(110+(q||0)*28+Math.random()*30)/SP)%N+N)%N;p.lat=clamp(side+((q||0)%2?-3.6:3.6),-HALF+1.5,HALF-1.5);p.v=Math.min(D.vmax,pv*.95+8);p.dmg=0;p.y=0;p.vy=0;p.roll=p.rv=p.pitch=0;p.wv=0;p.spinT=0;p.t=0;p.m.visible=true;p.ci=Math.floor(p.s)}
@@ -4486,7 +4492,7 @@ function cityFrame(dt){
   for(const a of free)for(const b of CHS.cars){if(b===a||b.st<0||(b.st>0&&b._fi<a._fi))continue;chPair(a,b)}
   /* 경찰 */
   if(CHS.on&&run){
-    const D=CH_DIFF[CHS.diff],want=Math.min(D.nmax,D.n0+Math.floor(CHS.kills/10));let act=0;
+    const D=chD(),want=Math.min(D.nmax,D.n0+Math.floor(CHS.kills/10));let act=0;
     for(const p of CHS.pol){if(p.st<0)continue;if(!p.model)chPolModel(p);
       if(p.st===0){if(!HOLD&&!CHS.busted)chPolAI(p,dt);act++}else{p.st=0}
       for(const o of free)if(Math.hypot(o.x-p.x,o.z-p.z)<6)chPair(p,o)}
@@ -6115,7 +6121,7 @@ function step(dt){if(F1C.ht>0)F1C.ht-=dt;
   if(MAPID==='city'&&CHS.sink>0){chSinkStep(dt);return}   /* 운하에 빠짐 */
   if(AIR){if(CHS.air)chAir(dt);else if(VCJ.length)vcAir(dt);else if(MAPID==='kwar'&&KWJ)kwAir(dt);else airStep(dt);return}
   if(VEH==='bike')bikeMotion(dt);else{
-  const F1=isF1(CARID),TRK=!F1&&isTruck(CARID),BC=!F1&&!TRK&&isChase(CARID),iceNow=ICE.length?onIce():false;
+  const F1=isF1(CARID),TRK=!F1&&isTruck(CARID),BC=!F1&&!TRK&&isChase(CARID),DM=BC&&CARID==='demon',iceNow=ICE.length?onIce():false;
   steer+=(((keys.right?1:0)-(keys.left?1:0))-steer)*Math.min(1,dt*(F1?6:TRK?3.8:5));   /* 트럭: 핸들이 조금 천천히 (무거운 느낌, 2026-12-11 쉽게 2.6→3.8) */
    /* F1: 핸들이 부드럽게 (길게 도는 느낌) */
   if(F1&&keys.hand&&F1C.ht<=0){F1C.ht=8;toast('🏎️ F1은 드리프트 대신 브레이크로 줄이고 길게 돌아요')}
@@ -6124,15 +6130,15 @@ function step(dt){if(F1C.ht>0)F1C.ht-=dt;
   const speed=Math.hypot(c.vx,c.vz),off=Math.abs(side)>HALF+1.2&&!(WALLP&&side>0&&WALLP[ci]>WALL+1)&&!(WALLN&&side<0&&WALLN[ci]>WALL+1);   /* 긴급제동시설 자갈은 smStep이 따로 세움 */
   if(F1ST>0)F1ST-=dt;const f1st=F1&&F1ST>0?.15:1;   /* F1 벽 충돌 뒤 잠깐 힘이 거의 안 나요 */
   if(TRK)vf=trLong(vf,dt);   /* 트럭: 0→100 약 11초, 평지 최고 약 125km/h (내리막이면 더) */
-  else if(keys.gas){vf+=(F1?(23*Math.max(0,1-vf/106)+16*Math.max(0,1-vf/118))*Math.min(1,.85+vf/30):BC?20*Math.max(0,1-vf/94)*Math.min(1,.7+vf/25):13*Math.max(0,1-vf/80))*dt*(LC.spin>0?.12:1)*(iceNow?.45:1)*f1st;if(lapStart===null)lapStart=performance.now()}
+  else if(keys.gas){vf+=(F1?(23*Math.max(0,1-vf/106)+16*Math.max(0,1-vf/118))*Math.min(1,.85+vf/30):BC?(DM?21*Math.max(0,1-vf/74)*Math.min(1,.8+vf/20):20*Math.max(0,1-vf/94)*Math.min(1,.7+vf/25)):13*Math.max(0,1-vf/80))*dt*(LC.spin>0?.12:1)*(iceNow?.45:1)*f1st;if(lapStart===null)lapStart=performance.now()}
   if(LC.b>0){vf+=LC.bp*Math.max(0,1-vf/(F1?110:BC?92:70))*dt;LC.b-=dt}
   if(LC.spin>0){LC.spin-=dt;hitK=Math.max(hitK,.12)}
-  if(NIT.on){vf+=(TRK?7*Math.max(0,1-vf/46):F1?30*f1st*Math.max(0,1-vf/150):BC?22*Math.max(0,1-vf/112):22*clamp(vf/25,.35,1)*Math.max(0,1-vf/105))*dt;NIT.t-=dt;if(NIT.t<=0){NIT.on=false;NIT.t=0}}
+  if(NIT.on){vf+=(TRK?7*Math.max(0,1-vf/46):F1?30*f1st*Math.max(0,1-vf/150):BC?(DM?20*Math.max(0,1-vf/92):22*Math.max(0,1-vf/112)):22*clamp(vf/25,.35,1)*Math.max(0,1-vf/105))*dt;NIT.t-=dt;if(NIT.t<=0){NIT.on=false;NIT.t=0}}
   if(BC&&MAPID==='city')vf=chPhys(vf,dt);   /* 추격전: 부스터·펑크·물웅덩이 */
   vf-=9.8*(TRK?.78:.55)*TSL[ci]*Math.cos(c.h-TH[ci])*dt;
-  if(keys.brake&&!TRK)vf-=(vf>0.5?(F1?78:BC?30:24):7)*dt*(iceNow?.3:1);   /* 트럭: 브레이크가 약해요(무거워서), 핸드브레이크도 브레이크 */   /* F1: 브레이크 아주 셈 */
+  if(keys.brake&&!TRK)vf-=(vf>0.5?(F1?78:DM?32:BC?30:24):7)*dt*(iceNow?.3:1);   /* 트럭: 브레이크가 약해요(무거워서), 핸드브레이크도 브레이크 */   /* F1: 브레이크 아주 셈 */
   vf=Math.max(vf,-8);
-  let grip=F1?9.5-2.4*Math.min(speed/70,1):TRK?7:BC?6.4-2*Math.min(speed/55,1):6-2.2*Math.min(speed/45,1);   /* BATTLE CAR: 일반 차보다 빠르고(최고 약 310km/h) F1보다 느림 */   /* F1: 다운포스로 그립 높음 */
+  let grip=F1?9.5-2.4*Math.min(speed/70,1):TRK?7:DM?6.9-1.5*Math.min(speed/50,1):BC?6.4-2*Math.min(speed/55,1):6-2.2*Math.min(speed/45,1);   /* BATTLE CAR: 일반 차보다 빠르고(최고 약 310km/h) F1보다 느림 */   /* F1: 다운포스로 그립 높음 */
   if(keys.gas&&speed>10&&Math.abs(steer)>.4)grip-=1.4;
   if(keys.hand&&!F1&&!TRK){grip=.9;vf*=Math.exp(-.3*dt)}
   grip=Math.max(grip,.8);
@@ -6145,7 +6151,7 @@ function step(dt){if(F1C.ht>0)F1C.ht-=dt;
   if(off)vl*=Math.exp(-1.2*dt);
   vf-=Math.sign(vf)*Math.min(Math.abs(vf),.5*dt);
   const sf=Math.min(Math.abs(vf)/5,1);
-  {let w=TRK?steer*Math.min(speed/9,1.15/(1+speed/30))*(vf>=0?1:-1):steer*(F1?3.3/(1+speed/34):BC?2.5/(1+speed/27):2.4/(1+speed/22))*(keys.hand&&!F1&&!TRK?1.7:1)*sf*(vf>=0?1:-1);
+  {let w=TRK?steer*Math.min(speed/9,1.15/(1+speed/30))*(vf>=0?1:-1):steer*(F1?3.3/(1+speed/34):DM?2.35/(1+speed/26):BC?2.5/(1+speed/27):2.4/(1+speed/22))*(keys.hand&&!F1&&!TRK?1.7:1)*sf*(vf>=0?1:-1);
    if(TRK){const w0=w;w=trTurn(w,speed,dt);if(w!==w0)vf-=Math.min(Math.max(vf,0),Math.abs(w0-w)*speed*.35*dt)}   /* 트럭: 옆 가속 한계(무거워서 낮음) 넘으면 덜 돌고 속도 잃음 */
    if(F1){F1C.us=0;const A=F1A(speed),lat=Math.abs(w)*speed;if(speed>3&&lat>A){const ex=lat-A;w*=A/lat;vf-=Math.min(Math.max(vf,0),ex*.2*dt);F1C.us=Math.min(1,ex/A)}}   /* 그립 한계 넘으면 언더스티어: 덜 돌고 속도 잃음 */
    c.h+=w*dt}
@@ -6648,6 +6654,7 @@ function lightSet(K,M,bl,fp,off){
   const on=!off&&!!NIGHTM[MAPID];[K.pool,K.red,...K.fl].forEach(o=>o.visible=on);if(!on)return;
   const fx=M.len/2,bk=M.bike;
   if(M.f1){K.pool.visible=false;K.fl.forEach(s=>s.visible=false);K.red.position.set(-fx-.4,.08,0);K.red.scale.set(1.6,1.6,1);K.red.material.opacity=.1+.5*bl;return}   /* F1: 헤드라이트 없음, 뒤 가운데 빨간 불 하나 */
+  {const rc=M.redL?0xff2414:0xffffff;K.pool.material.color.setHex(rc);K.fl.forEach(s=>s.material.color.setHex(rc))}   /* TRACK DEMON: 무서운 빨간 헤드라이트 */
   K.pool.position.set(fx+12,.08,0);K.pool.scale.set(24,bk?8:12,1);K.pool.material.opacity=bk?.75:.9;
   K.red.position.set(-fx-(bk?.7:1.1),.08,0);K.red.scale.set(bk?1.8:2.8,bk?1.6:3.4,1);K.red.material.opacity=.14+.62*bl;
   if(bk){K.fl[1].visible=false;if(fp)K.fl[0].position.copy(fp);else K.fl[0].position.set(fx-.3,.95,0);K.fl[0].scale.set(.55,.42,1)}
@@ -6729,7 +6736,7 @@ function loop(now){
   const fov=62+20*nitroK+7*SPD.k-4*clamp(DMG.jp,0,1.5);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
   drawFx(dt);
   sky.position.set(cam.position.x,cam.position.y+SKY_Y-1.15,cam.position.z);if(WATERT)WATERT.offset.x+=dt*.012;
-  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&MAPID!=='monaco'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);
+  beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&MAPID!=='monaco'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);beam.material.color.setHex(CARID==='demon'?0xff2a1a:0xffffff);   /* TRACK DEMON: 빨간 헤드라이트 */
   drawMap();
   {const C=CARS[CARID],deg=steer*(C.wdeg||130);wheelEl.style.transform='translate(-50%,-50%) '+(C.wk?'scaleY('+C.wk+') rotate('+deg.toFixed(1)+'deg) scaleY('+(1/C.wk).toFixed(4)+')':'rotate('+deg.toFixed(1)+'deg)');if(C.arm)armFrame(C.arm,deg,C.wk);if(F1TY.on)tyreFrame(dt)}
   if(started){chMirror();R.render(S,cam)}
@@ -6931,6 +6938,12 @@ CARS.xcient={name:'Hyundai XCIENT',truck:true,hero:'DATAURI',cabin:'DATAURI',whe
 function isTruck(id){return!!(CARS[id]&&CARS[id].truck)}
 /* BATTLE CAR (추격전 모드, 2026-12-11): 사용자가 보낸 장갑차 USDZ → assets/models/battle.glb, 1인칭은 사용자 사진에서. 소리는 Challenger 것을 같이 씀 */
 CARS.battle={name:'BATTLE CAR',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:42.32,wy:87.83,ww:34.61,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.8857,w:[0.06,0.52],e:[-0.4246,0.8229],wR:[0.8886,0.5086],eR:[1.364,0.8255]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch};
+/* TRACK DEMON (추격전 두 번째 차, 2026-12-12): 사용자 zip의 Sketchfab "Off-Road Dodge Challenger SRT Demon SDC"(SDC PERFORMANCE, CC-BY-4.0) → assets/models/demon.glb, 헤드라이트는 빨강.
+   차마다 성능이 달라요: BATTLE CAR = 빠름·밀치기 약함 / TRACK DEMON = 느림(최고 약 255km/h)·궤도 바퀴라 밀치기 아주 셈. chPM(무게), chBox(충돌 상자 반길이·반폭), chPol(경찰 AI 차이) */
+CARS.demon={name:'TRACK DEMON',chase:true,hero:'DATAURI',cabin:'DATAURI',wheel:'DATAURI',wx:44.33,wy:90.06,ww:62.39,wdeg:72,arm:{ef:.72,L:'DATAURI',R:'DATAURI',k:1.375,w:[0.0781,0.4813],e:[-0.2599,0.7066],wR:[0.8594,0.4813],eR:[1.1311,0.7832]},gx:71,gy:77.3,engine:CARS.chal.engine,launch:CARS.chal.launch,
+  chPM:5.2,chBox:[2.6,1.32],stat:{spd:3,push:5,grip:4},chPol:{cap:62,trail:[14,.95],mul:{acc:.85,lat:.8,alat:.9},add:{n0:1,nmax:1}}};
+CARS.battle.chPM=CH_PM;CARS.battle.chBox=[2.5,1.05];CARS.battle.stat={spd:5,push:2,grip:3};CARS.battle.chPol={mul:{lat:1.15,acc:1.05}};
+function chSaved(){let c='battle';try{c=localStorage.getItem('drift-chcar')||'battle'}catch(e){}return isChase(c)?c:'battle'}
 function trSaved(){let c='xcient';try{c=localStorage.getItem('drift-trcar')||'xcient'}catch(e){}return isTruck(c)?c:'xcient'}
 function isF1(id){return!!(CARS[id]&&CARS[id].f1)}
 function f1Saved(){let c='f1';try{c=localStorage.getItem('drift-f1car')||'f1'}catch(e){}return isF1(c)?c:'f1'}
@@ -6949,6 +6962,7 @@ const CSPEC={
   f1:[['약 1,000마력','798kg','0→100 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'바닥에 붙는 다운포스, 브레이크 성능 최강'],
   mcl39:[['약 1,000마력','800kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'2025년 컨스트럭터 챔피언, 코너에서 가장 빠른 차'],
   w17:[['약 1,000마력 (전기 힘 절반)','768kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드'],'2026년 새 규정으로 만든 은빛·검정 화살'],
+  demon:[['약 1,025마력 (게임 설정)','약 2.6톤 (궤도 4개)','0→100 약 3.1초','최고 약 255km/h (게임)','궤도 4륜'],'궤도 바퀴 · 차·트럭도 밀어 버려요 (속도는 느림)'],
   battle:[['약 900마력 (게임 설정)','약 3.4톤 (방탄 장갑)','0→100 약 2.9초','최고 약 310km/h (게임)','4륜구동'],'강철 앞 범퍼 · 부딪히면 상대 차가 날아가요'],
   xcient:[['540마력','약 12톤 (8×4 카고)','0→100 약 25초','최고 약 90km/h (속도 제한)','12.7L 직렬 6기통 디젤'],'현대의 대형 트럭 · 무겁고 길어서 커브 전에 미리 브레이크'],
   rb22:[['약 1,000마력 (전기 힘 절반)','768kg','0→100 약 2.6초','최고 약 350km/h','1.6 V6 터보 하이브리드 (레드불 포드)'],'2026년 레드불이 처음 직접 만든 엔진을 단 남색 황소']
@@ -6956,7 +6970,7 @@ const CSPEC={
 function showSpec(id){
   const el=$('cspec'),s=CSPEC[id];el.textContent='';if(!s)return;
   s[0].forEach(t=>{const e=document.createElement('span');e.textContent=t;el.append(e)});
-  const em=document.createElement('em');em.textContent=s[1]+' · ';const b=document.createElement('b');b.textContent=isChase(id)?'앞 범퍼가 강철이라 차를 들이받으면 날아가요! 경찰에게 잡히지 않게 달려요':isTruck(id)?'게임 속 트럭도 무거워요! 내리막에선 리타더(Space)로 속도를 잡고, 커브 전에 미리 줄여요':isF1(id)?'게임에서도 제일 빨라요! 드리프트 대신 브레이크로 줄이고 길게 돌아요':'실제 차 정보예요. 게임 속 성능은 모두 같아요';em.append(b);el.append(em);
+  const em=document.createElement('em');em.textContent=s[1]+' · ';const b=document.createElement('b');b.textContent=isChase(id)?(id==='demon'?'느리지만 궤도 바퀴라 무엇이든 밀어 버려요! 배틀카는 차마다 성능이 달라요':'빠르지만 밀치는 힘은 약해요! 배틀카는 차마다 성능이 달라요'):isTruck(id)?'게임 속 트럭도 무거워요! 내리막에선 리타더(Space)로 속도를 잡고, 커브 전에 미리 줄여요':isF1(id)?'게임에서도 제일 빨라요! 드리프트 대신 브레이크로 줄이고 길게 돌아요':'실제 차 정보예요. 게임 속 성능은 모두 같아요';em.append(b);el.append(em);
 }
 /* F1 팔: 손은 핸들 그림에 붙어 돌고, 팔뚝은 팔꿈치(화면 아래)를 축으로 손목을 따라감 */
 function armSet(C){const cab=document.querySelector('.cab');cab.classList.toggle('arms',!!C.arm);if(!C.arm)return;
@@ -6997,8 +7011,10 @@ function setCar(id,anim){
   carImg.src=C.hero;$('cname').textContent=C.name;showSpec(id);
   if(anim){carImg.style.animation='none';void carImg.offsetWidth;carImg.style.animation=''}
   document.querySelectorAll('.cars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.car===id));
-  if(isChase(id)){}else if(isTruck(id))try{localStorage.setItem('drift-trcar',id)}catch(e){}else if(!isF1(id))try{localStorage.setItem('drift-car',id)}catch(e){}else try{localStorage.setItem('drift-f1car',id)}catch(e){}
+  if(isChase(id)){try{localStorage.setItem('drift-chcar',id)}catch(e){}chStatUI(id)}else if(isTruck(id))try{localStorage.setItem('drift-trcar',id)}catch(e){}else if(!isF1(id))try{localStorage.setItem('drift-car',id)}catch(e){}else try{localStorage.setItem('drift-f1car',id)}catch(e){}
 }
+function chStatUI(id){const C=CARS[id];if(!C||!C.stat)return;const s=C.stat,set=(e,v)=>{const el=$(e);if(el)el.style.setProperty('--v',(v*20)+'%')};set('csSpd',s.spd);set('csPush',s.push);set('csGrip',s.grip);
+  const t=$('csTip');if(t)t.textContent=id==='demon'?'느리지만 궤도 바퀴라 차·트럭을 확 밀어 버려요. 경찰은 이 차를 그냥 속도로는 못 따라잡아요':'아주 빠르지만 차를 밀어내는 힘은 약해요. 경찰도 더 끈질기게 붙어요'}
 let toastT=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 document.querySelectorAll('.cars button').forEach(b=>b.onclick=()=>{
@@ -7258,7 +7274,7 @@ function applyVeh(v){
 function applyMode(){
   document.body.dataset.mode=MODE;const PR=MODE==='practice',F1ON=F1M&&(MODE==='lap'||PR||MODE==='duel'),TRON=TRM&&(MODE==='lap'||PR),CHON=CHM&&(MODE==='lap'||PR);   /* 연습장·1vs1도 (2026-12-12) */document.body.classList.toggle('f1',F1ON);document.body.classList.toggle('truck',TRON);document.body.classList.toggle('chase',CHON);
   $('mbMode').textContent=PR?(F1ON?'🏁 F1 연습장':TRON?'🚛 트럭 연습장':CHON?'💥 배틀카 연습장':MODENAME[MODE]):MODE==='duel'&&F1ON?'🏁 F1 1vs1 대결':F1ON?'🏁 F1 랩타임':TRON?'🚛 트럭 랩타임':CHON?'🚨 도심 추격전':MODENAME[MODE];$('mbName').textContent=PLAYER;
-  VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(F1ON?f1Saved():TRON?trSaved():CHON?'battle':isF1(CARID)||isTruck(CARID)||isChase(CARID)?carSaved():CARID);
+  VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(F1ON?f1Saved():TRON?trSaved():CHON?chSaved():isF1(CARID)||isTruck(CARID)||isChase(CARID)?carSaved():CARID);
   $('nit').querySelector('span').textContent=VEH==='bike'?'드리프트 충전':'니트로';
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
   if(PR){setMap('practice')}else if(MODE==='duel'&&F1ON){if(!MAPS[MAPID]||!MAPS[MAPID].f1)setMap('vegas')}else if(CHON){setMap('city');chDiffUI()}else if(TRON){let m='sunset';try{m=localStorage.getItem('drift-trmap')||'sunset'}catch(e){}setMap(MAPS[m]&&MAPS[m].truck?m:'sunset')}else if(F1ON){let m='vegas';try{m=localStorage.getItem('drift-f1map')||'vegas'}catch(e){}setMap(MAPS[m]&&MAPS[m].f1?m:'vegas')}else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
@@ -7620,7 +7636,7 @@ const M3D={
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
   f1:{paint:null,pl:null},
-  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
+  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},demon:{paint:null,pl:null,redL:true},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
   xcient:{paint:null,pl:null,wr:.66,dress:b=>trDress(b)},   /* 트럭: Sketchfab "Truck"(ROY, CC-BY) 길이 14m, 바퀴 4축(WHEEL_FL/FR, FL2/FR2 = 앞 두 축 조향, RL/RR, RL2/RR2) */   /* Mercedes W17 2026: Sketchfab gltf(CC-BY, Dave Love) → glb, 원래 색(타이어 글씨 흰색), 앞이 +z */
    /* McLaren MCL39 2025: USDZ를 glb로 바꿈, 원래 색, 앞이 +z */   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
@@ -7671,7 +7687,7 @@ function m3dPrep(id,scene){
   });
   const b=new THREE.Box3().setFromObject(holder),len=b.max.x-b.min.x||4.5;
   if(cfg.bike){const rd=buildRider(id);if(rd){rd.rotation.y=-(cfg.rotY||0);body.add(rd)}}   /* 라이더: 게임 앞(+x) 기준으로 만들어서 모델 방향만큼 되돌림 */
-  return{holder,body,wheels,len,stM:cfg.stMax||.5,bike:!!cfg.bike,f1:isF1(id),flip:cfg.rotY===0?-1:1};   /* flip: 모델 앞이 +x(rotY 0)면 기울기·숙임 방향이 반대 */
+  return{holder,body,wheels,len,stM:cfg.stMax||.5,redL:!!cfg.redL,bike:!!cfg.bike,f1:isF1(id),flip:cfg.rotY===0?-1:1};   /* flip: 모델 앞이 +x(rotY 0)면 기울기·숙임 방향이 반대 */
 }
 /* 조명: 모델(빛을 받는 재질)에만 영향. 맵마다 밝기, 하늘 사진으로 반사 */
 const m3dHemi=new THREE.HemisphereLight(0xdfe8ff,0x2a2630,1),m3dSun=new THREE.DirectionalLight(0xffffff,1);
@@ -7795,7 +7811,7 @@ function selfModel(id){
   /* 오토바이 브레이크 등 자리: 차체(body)에 붙여서 기울면 같이 기울어요 (holder가 rotY만큼 돌아 있어서 x 방향을 맞춤) */
   const ry=M3D[id].rotY!=null?M3D[id].rotY:Math.PI/2,rear=new THREE.Object3D();rear.position.set((-M.len/2-.05)*Math.cos(ry),.95,(-M.len/2-.05)*Math.sin(ry));body.add(rear);
   const front=new THREE.Object3D();front.position.set((M.len/2-.32)*Math.cos(ry),.92,(M.len/2-.32)*Math.sin(ry));body.add(front);
-  return SMOD[id]={holder:h,body,wheels,len:M.len,bike:M.bike,flip:M.flip,stM:M.stM||.5,rear,front};   /* stM 빠지면 clamp가 NaN → 앞바퀴가 사라짐 */
+  return SMOD[id]={holder:h,body,wheels,len:M.len,bike:M.bike,flip:M.flip,stM:M.stM||.5,redL:M.redL,f1:M.f1,rear,front};   /* stM 빠지면 clamp가 NaN → 앞바퀴가 사라짐 */
 }
 
 /* ================= 3D 차고 (홈 화면) =================
