@@ -7795,7 +7795,7 @@ function selfModel(id){
   /* 오토바이 브레이크 등 자리: 차체(body)에 붙여서 기울면 같이 기울어요 (holder가 rotY만큼 돌아 있어서 x 방향을 맞춤) */
   const ry=M3D[id].rotY!=null?M3D[id].rotY:Math.PI/2,rear=new THREE.Object3D();rear.position.set((-M.len/2-.05)*Math.cos(ry),.95,(-M.len/2-.05)*Math.sin(ry));body.add(rear);
   const front=new THREE.Object3D();front.position.set((M.len/2-.32)*Math.cos(ry),.92,(M.len/2-.32)*Math.sin(ry));body.add(front);
-  return SMOD[id]={holder:h,body,wheels,len:M.len,bike:M.bike,flip:M.flip,rear,front};
+  return SMOD[id]={holder:h,body,wheels,len:M.len,bike:M.bike,flip:M.flip,stM:M.stM||.5,rear,front};   /* stM 빠지면 clamp가 NaN → 앞바퀴가 사라짐 */
 }
 
 /* ================= 3D 차고 (홈 화면) =================
