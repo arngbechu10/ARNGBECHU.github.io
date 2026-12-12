@@ -93,7 +93,7 @@ body.bike #bk{display:block}body.bike .cab{display:none}
 #modes .vc.bike i{color:#ff5a4a}
 #modes .vc[hidden]{display:none}#modes .vcards.three{grid-template-columns:1fr 1fr 1fr}#modes .vc.f1{background:radial-gradient(120% 80% at 70% 20%,#4a1418 0,#120a0c 65%)}#modes .vc.f1 i{color:#ff2a2a}#modes .vc.f1:hover{border-color:#ff2a2a;box-shadow:0 8px 26px #ff2a2a44}#modes .vbadge.f1b{background:#ff2a2a!important;color:#fff}#modes .vcards.four{grid-template-columns:repeat(4,1fr);gap:9px}#mStepV.wide{width:min(100%,760px)}#modes .vcards.four .vc{padding:10px 10px 12px}#modes .vcards.four .vc i{font-size:26px}#modes .vcards.four .vc b{font-size:13.5px;white-space:nowrap}#modes .vcards.four .vc span{font-size:11px}#modes .vc.truck{background:radial-gradient(120% 80% at 70% 20%,#123a5a 0,#0a1018 65%)}#modes .vc.truck i{color:#3aa8ff}#modes .vc.truck:hover{border-color:#3aa8ff;box-shadow:0 8px 26px #3aa8ff44}#modes .vbadge.trb{background:#3aa8ff!important;color:#fff}#modes .vcards.five{grid-template-columns:repeat(5,1fr);gap:8px}#mStepV.wide5{width:min(100%,920px)}#modes .vcards.five .vc{padding:10px 8px 12px}#modes .vcards.five .vc i{font-size:24px}#modes .vcards.five .vc b{font-size:13px;white-space:nowrap}#modes .vcards.five .vc span{font-size:10.5px}#modes .vc.chase{background:radial-gradient(120% 80% at 70% 20%,#3a0f2a 0,#0b0a18 65%)}#modes .vc.chase i{color:#ff4a5a;text-shadow:3px 0 0 #2a5aff}#modes .vc.chase:hover{border-color:#ff4a5a;box-shadow:0 8px 26px #ff4a5a44,0 0 0 1px #2a5aff}#modes .vbadge.chb{background:linear-gradient(90deg,#ff2a2a,#2a5aff)!important;color:#fff}
 body:not(.chase) #start .cars button[data-car=battle],body:not(.chase) #start .maps button[data-map=city],body.chase #start .cars:not(.bikes) button:not([data-car=battle]),body.chase #start .maps button:not([data-map=city]){display:none!important}body.chase #start .maps button[data-map=city],body.chase #start .cars button[data-car=battle]{max-width:31%}
-#chDiff{display:none;align-items:center;gap:6px;margin:8px 0 2px;flex-wrap:wrap}body.chase #chDiff{display:flex}#chDiff span{font:700 13px system-ui,sans-serif;color:#cfd6e6;margin-right:4px}#chDiff button{padding:6px 14px;border-radius:999px;border:1px solid #3a4258;background:#151a26;color:#dfe6f4;font:700 13px system-ui,sans-serif;cursor:pointer}#chDiff button[aria-checked=true]{background:linear-gradient(135deg,#ff2a2a,#2a5aff);border-color:#fff;color:#fff}
+#chDiff{display:none;align-items:center;gap:6px;margin:8px 0 2px;flex-wrap:wrap}body.chase[data-mode=lap] #chDiff{display:flex}#chDiff span{font:700 13px system-ui,sans-serif;color:#cfd6e6;margin-right:4px}#chDiff button{padding:6px 14px;border-radius:999px;border:1px solid #3a4258;background:#151a26;color:#dfe6f4;font:700 13px system-ui,sans-serif;cursor:pointer}#chDiff button[aria-checked=true]{background:linear-gradient(135deg,#ff2a2a,#2a5aff);border-color:#fff;color:#fff}
 #chh{position:fixed;left:clamp(8px,1.2vw,16px);top:calc(clamp(8px,1.2vw,16px) + 230px);z-index:5;display:none;flex-direction:column;gap:3px;padding:6px 10px;border-radius:10px;background:#0b0d14cc;border:1px solid #2a3a6a;color:#dfe8ff;font:700 12px system-ui,sans-serif;pointer-events:none;min-width:190px}body.chase[data-mode=lap] #chh{display:flex}#chh .bar{display:none;height:7px;border-radius:4px;background:#2a2a30;overflow:hidden}#chh.bust .bar{display:block}#chh .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a6cff,#ff2a2a)}#chh.bust{border-color:#ff4a3a}body.chpol #chh{animation:chhb 1s steps(2) infinite}@keyframes chhb{0%{border-color:#ff2a2a}50%{border-color:#2a6cff}}
 #chBan{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);z-index:7;pointer-events:none;opacity:0;font:900 clamp(34px,6vw,68px)/1.1 system-ui,sans-serif;color:#fff;text-shadow:0 0 18px #ff2a2a,0 0 30px #2a6cff;white-space:nowrap}#chBan.on{animation:chban 2.6s ease-out forwards}#chBan.bust{color:#ffd24a}#chBan.bust.on{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1)}@keyframes chban{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}8%{opacity:1;transform:translate(-50%,-50%) scale(1)}20%,40%,60%{text-shadow:0 0 26px #2a6cff,0 0 40px #2a6cff}30%,50%,70%{text-shadow:0 0 26px #ff2a2a,0 0 40px #ff2a2a}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 #chPop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;opacity:0;font:900 italic clamp(22px,3.4vw,40px) system-ui,sans-serif;color:#ffd24a;text-shadow:0 2px 0 #b03010,0 0 18px #ff7a1a;white-space:nowrap}#chPop.on{animation:chpop 1s ease-out}@keyframes chpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}}
@@ -1923,7 +1923,7 @@ SKIES.monza='DATAURI';
    모나코 그랑프리 시가지 서킷(약 3.34km, 코너 19개)을 공식 서킷 지도에서 따라 그린 낮 코스.
    출발 → T1 생트 드보트 → 보 리바주 오르막 → T3 마세네 → T4 카지노 광장 → T5 미라보 → T6 그랜드 호텔 헤어핀(반지름 9m)
    → T7 미라보 아래 → T8 포르티에 → 터널(어두움) → T10·T11 누벨 시케인 → 항구 → T12 타바크 → T13~16 수영장 시케인
-   → T17·T18 라스카스 → T19 앤서니 노게스 → 결승.  길 폭 11m, 바로 옆이 가드레일(탈출로 없음) = 실수하면 바로 벽.
+   → T17·T18 라스카스 → T19 앤서니 노게스 → 결승.  길 폭 14m(2026-12-12 11m에서 넓힘, 1vs1 대비), 바로 옆이 가드레일(탈출로 없음) = 실수하면 바로 벽.
    점 MC_CTRL = 지도 그림의 꼭짓점 + 코너 반지름(원호)으로 만든 중심선(m, 4m 간격) */
 const MC_CTRL=[[-444.9,-11.8],[-442.9,-15.3],[-440.8,-18.7],[-438.7,-22.1],[-436.5,-25.4],[-434.3,-28.8],[-432.1,-32.1],[-429.9,-35.4],[-427.6,-38.7],[-425.3,-42.0],[-422.9,-45.2],[-420.5,-48.4],[-418.1,-51.6],[-415.7,-54.8],[-413.2,-57.9],[-410.7,-61.0],[-408.2,-64.1],[-405.6,-67.2],[-403.0,-70.2],[-400.4,-73.3],[-397.7,-76.3],[-395.0,-79.2],[-392.3,-82.1],[-389.5,-85.1],[-386.8,-87.9],[-384.0,-90.8],[-381.1,-93.6],[-378.3,-96.4],[-375.5,-99.3],[-372.6,-102.1],[-369.8,-104.9],[-367.0,-107.8],[-364.2,-110.6],[-361.3,-113.4],[-358.5,-116.3],[-355.7,-119.1],[-352.8,-121.9],[-350.0,-124.7],[-347.2,-127.6],[-344.4,-130.4],[-341.5,-133.2],[-338.7,-136.1],[-335.9,-138.9],[-333.0,-141.7],[-330.2,-144.5],[-327.3,-147.3],[-324.4,-150.0],[-321.4,-152.7],[-318.4,-155.3],[-315.3,-157.8],[-312.1,-160.3],[-308.9,-162.7],[-305.7,-165.1],[-302.4,-167.4],[-299.1,-169.6],[-295.8,-171.8],[-292.4,-174.0],[-289.1,-176.2],[-285.7,-178.4],[-282.4,-180.6],[-279.0,-182.8],[-275.7,-185.0],[-272.4,-187.2],[-269.0,-189.4],[-265.7,-191.6],[-262.3,-193.8],[-259.0,-196.0],[-255.6,-198.2],[-252.3,-200.4],[-249.0,-202.6],[-245.6,-204.8],[-242.3,-207.0],[-238.6,-208.6],[-234.7,-209.2],[-230.7,-208.7],[-227.0,-207.2],[-223.7,-205.0],[-220.4,-202.7],[-217.2,-200.4],[-213.9,-198.1],[-210.6,-195.8],[-207.3,-193.5],[-204.1,-191.2],[-200.8,-188.9],[-197.5,-186.6],[-194.2,-184.3],[-191.0,-182.0],[-187.7,-179.7],[-184.4,-177.4],[-181.2,-175.1],[-177.9,-172.8],[-174.6,-170.5],[-171.3,-168.2],[-168.1,-165.9],[-164.8,-163.6],[-161.5,-161.3],[-158.3,-158.9],[-155.0,-156.6],[-151.7,-154.3],[-148.4,-152.0],[-145.2,-149.7],[-141.9,-147.4],[-138.6,-145.1],[-135.4,-142.8],[-132.1,-140.5],[-128.8,-138.2],[-125.5,-135.9],[-122.3,-133.6],[-119.0,-131.3],[-115.7,-129.1],[-112.3,-126.9],[-109.0,-124.7],[-105.6,-122.5],[-102.3,-120.4],[-98.9,-118.2],[-95.5,-116.0],[-92.2,-113.8],[-88.8,-111.7],[-85.5,-109.5],[-82.1,-107.3],[-78.7,-105.1],[-75.4,-103.0],[-72.0,-100.8],[-68.7,-98.6],[-65.3,-96.4],[-61.9,-94.3],[-58.6,-92.1],[-55.2,-89.9],[-51.9,-87.8],[-48.5,-85.6],[-45.2,-83.4],[-41.8,-81.2],[-38.4,-79.1],[-35.1,-76.9],[-31.7,-74.7],[-28.4,-72.5],[-25.0,-70.4],[-21.6,-68.2],[-18.3,-66.0],[-14.9,-63.8],[-11.6,-61.7],[-8.2,-59.5],[-4.8,-57.3],[-1.5,-55.2],[1.9,-53.0],[5.2,-50.8],[8.6,-48.6],[12.0,-46.5],[15.3,-44.3],[18.7,-42.1],[22.0,-39.9],[25.4,-37.8],[28.8,-35.6],[32.2,-33.6],[35.8,-31.8],[39.5,-30.2],[43.1,-28.5],[46.7,-26.8],[50.4,-25.2],[54.0,-23.5],[57.6,-21.8],[61.3,-20.1],[64.9,-18.5],[68.5,-16.8],[72.2,-15.1],[75.8,-13.5],[79.4,-11.8],[83.1,-10.1],[86.7,-8.4],[90.3,-6.8],[94.0,-5.1],[97.6,-3.4],[101.2,-1.7],[104.9,-0.1],[108.5,1.6],[112.2,3.3],[115.8,4.9],[119.4,6.6],[123.1,8.3],[126.7,10.0],[130.3,11.6],[134.0,13.3],[137.6,15.0],[141.2,16.7],[144.8,18.5],[148.3,20.3],[151.9,22.1],[155.5,24.0],[159.0,25.8],[162.6,27.6],[166.1,29.4],[169.7,31.3],[173.3,33.1],[176.8,34.9],[180.4,36.7],[184.0,38.5],[187.5,40.4],[191.1,42.2],[194.7,44.0],[198.2,45.8],[201.8,47.6],[205.3,49.5],[208.9,51.3],[212.5,53.1],[216.0,54.9],[219.6,56.7],[223.4,57.9],[227.4,58.6],[231.3,58.7],[235.3,58.1],[239.1,57.0],[242.7,55.2],[246.0,53.0],[248.9,50.2],[251.4,47.1],[253.7,43.8],[256.0,40.5],[258.3,37.2],[260.6,34.0],[262.9,30.7],[265.1,27.4],[267.4,24.1],[269.7,20.8],[272.0,17.6],[274.3,14.3],[276.6,11.0],[278.9,7.7],[281.2,4.4],[283.3,1.1],[285.2,-2.5],[286.7,-6.2],[287.8,-10.0],[288.5,-14.0],[288.8,-18.0],[289.1,-21.9],[289.3,-25.9],[289.5,-29.9],[289.7,-33.9],[289.9,-37.9],[290.2,-41.9],[290.4,-45.9],[290.6,-49.9],[290.8,-53.9],[291.0,-57.9],[291.3,-61.9],[291.5,-65.9],[291.7,-69.9],[292.0,-73.9],[293.2,-77.7],[295.5,-80.9],[298.7,-83.3],[302.4,-84.7],[306.4,-85.1],[310.4,-85.4],[314.4,-85.8],[318.3,-86.1],[322.3,-86.4],[326.3,-86.8],[330.3,-87.1],[334.3,-87.4],[338.3,-87.8],[342.3,-88.1],[346.3,-88.4],[350.2,-88.8],[354.2,-89.1],[358.2,-89.4],[362.2,-89.8],[366.2,-90.1],[370.2,-90.4],[374.2,-90.8],[378.2,-91.1],[382.1,-91.4],[386.1,-91.8],[390.1,-92.1],[394.1,-92.4],[398.1,-92.7],[402.1,-93.1],[406.1,-93.4],[410.1,-93.7],[414.0,-94.1],[418.0,-94.4],[422.0,-94.7],[426.0,-95.1],[430.0,-95.4],[434.0,-95.7],[438.0,-96.1],[442.0,-96.4],[445.9,-96.7],[449.9,-97.1],[453.9,-97.4],[457.9,-97.7],[461.9,-98.1],[465.9,-98.4],[469.9,-98.7],[473.8,-99.1],[477.8,-99.4],[481.8,-99.7],[485.8,-100.1],[489.8,-100.4],[493.8,-100.7],[497.8,-101.1],[501.8,-101.4],[505.7,-101.7],[509.7,-102.1],[513.7,-102.3],[517.6,-101.5],[520.9,-99.2],[523.0,-95.8],[523.6,-91.9],[522.7,-88.0],[521.6,-84.2],[520.4,-80.4],[519.2,-76.5],[518.0,-72.7],[516.9,-68.9],[515.7,-65.1],[514.5,-61.2],[513.3,-57.4],[512.2,-53.6],[511.0,-49.8],[509.8,-46.0],[508.6,-42.1],[507.4,-38.3],[506.3,-34.5],[505.1,-30.7],[503.9,-26.8],[502.7,-23.0],[501.6,-19.2],[500.4,-15.4],[499.2,-11.5],[498.0,-7.7],[496.9,-3.9],[495.7,-0.1],[494.5,3.8],[494.3,7.7],[495.7,11.4],[498.6,14.2],[501.7,16.6],[505.1,18.8],[509.0,19.2],[512.7,17.8],[515.3,14.8],[516.6,11.0],[517.8,7.2],[519.0,3.4],[520.2,-0.5],[521.4,-4.3],[522.6,-8.1],[523.8,-11.9],[525.0,-15.7],[526.2,-19.5],[527.4,-23.4],[528.6,-27.2],[529.8,-31.0],[531.0,-34.8],[532.2,-38.6],[533.9,-42.2],[536.9,-44.9],[540.6,-46.2],[544.6,-46.0],[548.2,-44.3],[551.6,-42.3],[555.1,-40.3],[558.5,-38.3],[562.0,-36.3],[565.5,-34.3],[568.9,-32.2],[572.4,-30.2],[575.8,-28.2],[579.3,-26.2],[582.7,-24.2],[586.2,-22.2],[589.7,-20.1],[593.1,-18.1],[596.6,-16.1],[600.0,-14.1],[603.0,-11.4],[604.9,-8.0],[605.7,-4.1],[605.0,-0.1],[603.2,3.4],[600.3,6.2],[597.2,8.7],[594.2,11.3],[591.1,13.8],[588.0,16.4],[584.9,18.9],[581.8,21.5],[578.7,24.0],[575.7,26.6],[572.6,29.1],[569.5,31.7],[566.4,34.2],[563.3,36.8],[560.3,39.3],[557.2,41.9],[554.1,44.4],[551.0,47.0],[547.9,49.5],[544.8,52.1],[541.8,54.6],[538.7,57.2],[535.6,59.7],[532.5,62.3],[529.4,64.8],[526.3,67.4],[523.3,69.9],[520.2,72.5],[517.1,75.1],[514.0,77.6],[510.9,80.1],[507.8,82.6],[504.6,85.0],[501.3,87.3],[498.0,89.6],[494.7,91.8],[491.3,94.0],[487.9,96.0],[484.4,98.0],[480.9,100.0],[477.4,101.8],[473.8,103.6],[470.2,105.4],[466.6,107.0],[462.9,108.6],[459.2,110.1],[455.4,111.5],[451.7,113.0],[448.0,114.4],[444.2,115.9],[440.5,117.3],[436.8,118.7],[433.0,120.2],[429.3,121.6],[425.6,123.1],[421.8,124.5],[418.1,125.9],[414.4,127.4],[410.6,128.8],[406.9,130.3],[403.2,131.7],[399.5,133.1],[395.7,134.6],[392.0,136.0],[388.3,137.5],[384.5,138.9],[380.8,140.3],[377.1,141.8],[373.3,143.2],[369.5,144.5],[365.7,145.6],[361.8,146.6],[357.9,147.5],[354.0,148.3],[350.0,148.9],[346.1,149.4],[342.1,149.8],[338.1,150.0],[334.1,150.1],[330.1,150.1],[326.1,149.9],[322.1,149.6],[318.1,149.2],[314.2,148.6],[310.2,147.9],[306.3,147.1],[302.4,146.1],[298.6,145.1],[294.8,143.8],[291.0,142.6],[287.2,141.3],[283.4,140.1],[279.6,138.8],[275.8,137.5],[272.0,136.3],[268.2,135.0],[264.4,133.7],[260.6,132.5],[256.8,131.2],[253.0,129.9],[249.2,128.7],[245.4,127.4],[241.6,126.1],[237.8,124.9],[234.0,123.6],[230.2,122.3],[226.4,121.1],[222.7,119.7],[218.9,118.3],[215.2,116.9],[211.5,115.4],[207.8,113.9],[204.1,112.3],[200.4,110.7],[196.8,109.0],[193.2,107.3],[189.6,105.5],[186.1,103.7],[182.5,101.8],[179.0,99.9],[175.5,98.0],[171.9,96.1],[168.4,94.3],[164.9,92.4],[161.3,90.5],[157.8,88.6],[154.3,86.7],[150.8,84.8],[147.2,82.9],[143.7,81.1],[140.2,79.2],[136.7,77.3],[133.1,75.4],[129.6,73.5],[126.1,71.6],[122.5,69.7],[119.0,67.8],[115.5,66.0],[112.0,64.1],[108.4,62.2],[104.9,60.3],[101.4,58.4],[97.8,56.5],[94.3,54.6],[90.8,52.7],[87.3,50.9],[83.7,49.0],[80.2,47.1],[76.7,45.2],[73.1,43.3],[69.6,41.4],[66.1,39.5],[62.6,37.6],[59.0,35.8],[55.5,33.9],[52.0,32.0],[48.4,30.1],[44.9,28.2],[41.4,26.3],[37.9,24.4],[34.3,22.6],[30.8,20.7],[27.3,18.8],[23.7,16.9],[20.0,15.7],[16.0,15.9],[12.3,17.5],[8.9,19.5],[5.4,21.5],[2.0,23.5],[-1.8,24.9],[-5.7,24.9],[-9.5,23.5],[-12.4,20.9],[-14.5,17.5],[-16.5,14.0],[-18.5,10.5],[-20.5,7.0],[-22.5,3.6],[-24.4,0.1],[-26.4,-3.4],[-28.4,-6.9],[-30.6,-10.2],[-32.9,-13.5],[-35.5,-16.5],[-38.3,-19.4],[-41.2,-22.1],[-44.3,-24.6],[-47.5,-27.1],[-50.6,-29.6],[-53.8,-32.0],[-56.9,-34.5],[-60.1,-37.0],[-63.2,-39.4],[-66.4,-41.9],[-69.5,-44.3],[-72.7,-46.8],[-75.8,-49.3],[-79.0,-51.7],[-82.1,-54.2],[-85.3,-56.7],[-88.5,-59.1],[-91.6,-61.6],[-94.8,-64.1],[-97.9,-66.5],[-101.1,-69.0],[-104.2,-71.5],[-107.4,-73.9],[-110.5,-76.4],[-113.7,-78.9],[-116.8,-81.3],[-120.0,-83.8],[-123.1,-86.2],[-126.3,-88.7],[-129.4,-91.2],[-132.6,-93.6],[-135.7,-96.1],[-138.9,-98.6],[-142.0,-101.0],[-145.2,-103.5],[-148.3,-106.0],[-151.5,-108.4],[-154.6,-110.9],[-157.8,-113.4],[-160.9,-115.8],[-164.1,-118.3],[-167.2,-120.8],[-170.4,-123.2],[-173.5,-125.7],[-176.7,-128.1],[-179.9,-130.6],[-183.0,-133.1],[-186.2,-135.5],[-189.3,-138.0],[-192.5,-140.5],[-195.6,-142.9],[-199.2,-144.8],[-203.0,-146.0],[-206.9,-146.4],[-210.9,-145.9],[-214.7,-144.8],[-218.4,-143.3],[-222.2,-141.8],[-225.9,-140.3],[-229.6,-138.8],[-233.3,-137.3],[-237.0,-135.8],[-240.7,-134.3],[-244.4,-132.8],[-248.1,-131.3],[-251.8,-129.8],[-255.5,-128.3],[-259.3,-126.8],[-263.0,-125.3],[-266.7,-123.8],[-270.4,-122.3],[-274.1,-120.8],[-277.8,-119.3],[-281.5,-117.8],[-285.2,-116.3],[-288.9,-114.8],[-292.6,-113.3],[-296.4,-111.8],[-300.1,-110.3],[-303.7,-108.6],[-307.2,-106.8],[-310.6,-104.6],[-313.9,-102.3],[-317.0,-99.7],[-319.9,-97.0],[-322.6,-94.1],[-325.1,-90.9],[-327.4,-87.7],[-329.6,-84.3],[-331.8,-81.0],[-334.0,-77.7],[-336.3,-74.4],[-338.4,-71.0],[-339.7,-67.2],[-340.8,-63.4],[-342.0,-59.5],[-343.1,-55.7],[-344.3,-51.9],[-345.4,-48.0],[-346.6,-44.2],[-347.7,-40.4],[-348.9,-36.5],[-350.0,-32.7],[-351.2,-28.9],[-353.0,-25.3],[-355.1,-21.9],[-357.2,-18.5],[-359.4,-15.2],[-361.5,-11.8],[-363.7,-8.4],[-365.8,-5.0],[-368.0,-1.6],[-370.1,1.7],[-372.2,5.1],[-374.4,8.5],[-376.5,11.9],[-378.7,15.3],[-380.8,18.6],[-383.0,22.0],[-385.1,25.4],[-387.2,28.8],[-389.4,32.2],[-391.5,35.5],[-393.7,38.9],[-395.8,42.3],[-398.0,45.7],[-400.1,49.0],[-402.2,52.4],[-404.4,55.8],[-406.6,59.1],[-409.6,61.7],[-413.3,63.3],[-417.1,64.3],[-421.0,65.4],[-424.9,66.5],[-428.7,67.5],[-432.6,68.6],[-436.4,69.7],[-440.3,70.8],[-444.0,72.1],[-447.2,74.6],[-449.4,77.9],[-450.8,81.6],[-452.3,85.3],[-453.7,89.1],[-455.1,92.8],[-456.6,96.5],[-458.0,100.3],[-459.5,104.0],[-460.9,107.7],[-462.4,111.5],[-463.8,115.2],[-465.2,118.9],[-466.7,122.7],[-468.1,126.4],[-469.6,130.1],[-471.0,133.9],[-472.4,137.6],[-473.9,141.3],[-475.3,145.1],[-476.8,148.8],[-478.2,152.5],[-479.6,156.3],[-481.0,160.0],[-482.1,163.9],[-483.0,167.8],[-483.7,171.7],[-484.2,175.7],[-484.6,179.7],[-484.7,183.7],[-484.8,187.7],[-484.9,191.7],[-485.0,195.7],[-485.1,199.7],[-485.1,203.7],[-485.2,207.7],[-485.3,211.7],[-485.4,215.7],[-485.5,219.7],[-485.6,223.7],[-485.7,227.7],[-485.8,231.7],[-485.8,235.7],[-485.9,239.7],[-486.0,243.7],[-486.1,247.7],[-486.4,251.7],[-488.0,255.3],[-491.1,257.8],[-494.9,258.8],[-498.8,258.0],[-502.1,255.7],[-505.2,253.2],[-508.2,250.6],[-511.3,248.1],[-514.4,245.5],[-517.5,243.0],[-520.6,240.4],[-523.7,237.9],[-526.7,235.3],[-529.8,232.8],[-532.9,230.2],[-536.0,227.7],[-539.1,225.1],[-542.2,222.6],[-545.1,219.8],[-547.0,216.4],[-547.7,212.4],[-547.1,208.5],[-545.9,204.7],[-544.6,200.9],[-543.4,197.1],[-542.1,193.3],[-540.9,189.5],[-539.6,185.7],[-538.4,181.9],[-537.1,178.1],[-535.9,174.3],[-534.7,170.5],[-533.4,166.7],[-532.2,162.9],[-530.9,159.1],[-529.7,155.3],[-528.4,151.5],[-527.2,147.7],[-526.0,143.9],[-524.7,140.1],[-523.5,136.3],[-522.2,132.4],[-521.0,128.6],[-519.7,124.9],[-518.4,121.1],[-517.0,117.3],[-515.5,113.6],[-514.0,109.9],[-512.4,106.2],[-510.8,102.6],[-509.1,99.0],[-507.3,95.4],[-505.5,91.8],[-503.6,88.3],[-501.7,84.7],[-499.7,81.3],[-497.7,77.8],[-495.7,74.4],[-493.7,70.9],[-491.6,67.5],[-489.6,64.0],[-487.6,60.6],[-485.5,57.1],[-483.5,53.7],[-481.5,50.2],[-479.4,46.8],[-477.4,43.3],[-475.4,39.9],[-473.4,36.5],[-471.3,33.0],[-469.3,29.6],[-467.3,26.1],[-465.2,22.7],[-463.2,19.2],[-461.2,15.8],[-459.1,12.3],[-457.1,8.9],[-455.1,5.4],[-453.0,2.0],[-451.0,-1.5],[-449.0,-4.9],[-447.0,-8.4]];
 /* 높낮이: [코스 거리 m, 높이 m] — 생트 드보트에서 카지노까지 약 40m 오르막, 미라보·포르티에로 내리막, 항구는 바다 높이 */
@@ -1947,13 +1947,13 @@ function mcRock(x,z){const [rx,rz,rr,rh]=MC_ROCK,d=Math.hypot(x-rx,z-rz)/rr;retu
 function mcSea(x,z){if(mcRock(x,z)>0)return false;const [d2,i]=mcNear(x,z,3),I=MCS.i;if(i<I.s0||i>I.s1)return false;
   const s=(x-TP[i][0])*TN[i][0]+(z-TP[i][1])*TN[i][1];return s<0&&d2>(HALF+3)*(HALF+3)}
 function mcBase(x,z){const r=mcRock(x,z);if(r>0)return Math.max(r,-7);if(mcSea(x,z))return -7;
-  const [d2,i]=mcNear(x,z,3),d=Math.sqrt(d2);return TY[i]+3+Math.min(60,.14*Math.max(0,d-14))+3*Math.sin(x*.021+z*.017)*Math.min(1,d/60)}
+  const [d2,i]=mcNear(x,z,3),d=Math.sqrt(d2);return TY[i]+3+Math.min(60,.14*Math.max(0,d-(HALF+8.5)))+3*Math.sin(x*.021+z*.017)*Math.min(1,d/60)}
 function mcCol(x,y,z,col,k,lit){let c;
   if(y<-.8)c=[.62,.58,.46];
   else{const g=.5+.5*Math.sin(x*.07)*Math.sin(z*.06),hi=sm01((y-20)/60);c=[.66-.18*g*hi,.62-.08*g*hi,.55-.2*g*hi]}
   for(let q=0;q<3;q++)col[k+q]=clamp(c[q]*lit,0,1)}
-MAPS.monaco={half:5.5,wall:1.4,rail:'guard',bg:0x8fc4ee,fog:[0xc6dcee,420,2900],gnd:0x2a6a99,gy:-.6,asph:0x62666e,kerb:['#e3262e','#f5f5f5'],
-  pts:()=>closedSpline(MC_CTRL),tyFn:mcTY,prep:mcPrep,shoulder:0xb8b3a8,terrain:true,tbase:mcBase,tcol:mcCol,tcell:9,te0:14.5,tw:7,sea:true,treeN:1,mc:true,f1:true};
+MAPS.monaco={half:7,wall:1.4,rail:'guard',bg:0x8fc4ee,fog:[0xc6dcee,420,2900],gnd:0x2a6a99,gy:-.6,asph:0x62666e,kerb:['#e3262e','#f5f5f5'],
+  pts:()=>closedSpline(MC_CTRL),tyFn:mcTY,prep:mcPrep,shoulder:0xb8b3a8,terrain:true,tbase:mcBase,tcol:mcCol,tcell:9,te0:16,tw:7,sea:true,treeN:1,mc:true,f1:true};
 function buildMonaco(){
   TOBS=[];TKB=new Map();MCS.t=0;MCS.tun=0;
   let seed=19;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -7243,12 +7243,12 @@ function applyVeh(v){
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
 }
 function applyMode(){
-  document.body.dataset.mode=MODE;const F1ON=MODE==='lap'&&F1M,TRON=MODE==='lap'&&TRM,CHON=MODE==='lap'&&CHM;document.body.classList.toggle('f1',F1ON);document.body.classList.toggle('truck',TRON);document.body.classList.toggle('chase',CHON);
-  $('mbMode').textContent=F1ON?'🏁 F1 랩타임':TRON?'🚛 트럭 랩타임':CHON?'🚨 도심 추격전':MODENAME[MODE];$('mbName').textContent=PLAYER;
+  document.body.dataset.mode=MODE;const PR=MODE==='practice',F1ON=F1M&&(MODE==='lap'||PR||MODE==='duel'),TRON=TRM&&(MODE==='lap'||PR),CHON=CHM&&(MODE==='lap'||PR);   /* 연습장·1vs1도 (2026-12-12) */document.body.classList.toggle('f1',F1ON);document.body.classList.toggle('truck',TRON);document.body.classList.toggle('chase',CHON);
+  $('mbMode').textContent=PR?(F1ON?'🏁 F1 연습장':TRON?'🚛 트럭 연습장':CHON?'💥 배틀카 연습장':MODENAME[MODE]):MODE==='duel'&&F1ON?'🏁 F1 1vs1 대결':F1ON?'🏁 F1 랩타임':TRON?'🚛 트럭 랩타임':CHON?'🚨 도심 추격전':MODENAME[MODE];$('mbName').textContent=PLAYER;
   VEH=MODE==='bike'||(MODE==='practice'&&PVEH==='bike')?'bike':'car';document.body.classList.toggle('bike',VEH==='bike');if(VEH==='bike')setBike(BIKEID);else setCar(F1ON?f1Saved():TRON?trSaved():CHON?'battle':isF1(CARID)||isTruck(CARID)||isChase(CARID)?carSaved():CARID);
   $('nit').querySelector('span').textContent=VEH==='bike'?'드리프트 충전':'니트로';
   document.querySelectorAll('em[data-bike]').forEach(e=>e.textContent=e.dataset[VEH==='bike'?'bike':'car']);
-  if(CHON){setMap('city');chDiffUI()}else if(TRON){let m='sunset';try{m=localStorage.getItem('drift-trmap')||'sunset'}catch(e){}setMap(MAPS[m]&&MAPS[m].truck?m:'sunset')}else if(F1ON){let m='vegas';try{m=localStorage.getItem('drift-f1map')||'vegas'}catch(e){}setMap(MAPS[m]&&MAPS[m].f1?m:'vegas')}else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
+  if(PR){setMap('practice')}else if(MODE==='duel'&&F1ON){if(!MAPS[MAPID]||!MAPS[MAPID].f1)setMap('vegas')}else if(CHON){setMap('city');chDiffUI()}else if(TRON){let m='sunset';try{m=localStorage.getItem('drift-trmap')||'sunset'}catch(e){}setMap(MAPS[m]&&MAPS[m].truck?m:'sunset')}else if(F1ON){let m='vegas';try{m=localStorage.getItem('drift-f1map')||'vegas'}catch(e){}setMap(MAPS[m]&&MAPS[m].f1?m:'vegas')}else if(MODE==='bike'){let m='coast';try{m=localStorage.getItem('drift-bmap')||'coast'}catch(e){}setMap(MAPS[m]&&MAPS[m].bike&&(m!=='volcano'||vcOpen())?m:'coast');bmapUI()}else if(MODE==='practice'){setMap('practice')}else if(MODE==='hard'){setMap(HARD_STAGES[0])}
   else{let m='seoul';try{m=localStorage.getItem('drift-map')||'seoul'}catch(e){}if(m==='kwar'&&!KW_OK||(MAPS[m]&&(MAPS[m].f1||MAPS[m].truck||MAPS[m].chase)))m='seoul';setMap(MAPLABEL[m]?m:'seoul')}
   $('name').value=PLAYER;loadBoard();
 }
@@ -7259,8 +7259,8 @@ MC.forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==='lap'||m==='duel'||m=
 function goName(m){
   if(m==='practice'){MODE='practice';applyMode();$('modes').classList.remove('on');$('start').style.display='grid';return}  /* 연습장은 이름 입력 없이 바로 */
   MODE=m;
-  if(m!=='lap')F1M=TRM=CHM=false;
-  $('mnMode').textContent=m==='lap'&&F1M?'🏁 F1 랩타임':m==='lap'&&TRM?'🚛 트럭 랩타임':m==='lap'&&CHM?'🚨 도심 추격전':MODENAME[m];$('mnMode').classList.toggle('hard',m==='hard');
+  if(m==='duel')TRM=CHM=false;else if(m!=='lap')F1M=TRM=CHM=false;
+  $('mnMode').textContent=m==='duel'&&F1M?'🏁 F1 1vs1 대결':m==='lap'&&F1M?'🏁 F1 랩타임':m==='lap'&&TRM?'🚛 트럭 랩타임':m==='lap'&&CHM?'🚨 도심 추격전':MODENAME[m];$('mnMode').classList.toggle('hard',m==='hard');
   $('mnHint').textContent=m==='hard'?'스테이지를 클리어한 기록이 이 이름으로 하드 순위표에 올라가요.':m==='duel'?'방에서 친구에게 보여 줄 이름이에요.':m==='bike'?'이 이름으로 오토바이 순위표에 올라가요.':F1M?'이 이름으로 F1 라스베이거스 순위표에 올라가요.':TRM?'이 이름으로 트럭 맵 순위표에 올라가요.':CHM?'이 이름으로 Aurora City 추격전 순위표에 올라가요.':'이 이름으로 기록이 맵별 순위표에 올라가요.';
   $('mnHint').classList.remove('err');
   $('mnName').value=PLAYER;$('mStep1').hidden=true;$('mStepV').hidden=true;$('mStep2').hidden=false;
@@ -7275,16 +7275,22 @@ const bkOpen=()=>true;   /* 2026-11-17 오토바이 모드 공개 (예전: 관�
 function vehPick(m){
   VPM=m;$('mvMode').textContent=MODENAME[m];$('mStep1').hidden=true;$('mStep2').hidden=true;$('mStepV').hidden=false;$('mvPw').hidden=true;$('mvRow').hidden=false;
   const vi=document.querySelectorAll('#modes .vimg');vi[0].src=CARS.gtr.hero;vi[1].src=BIKES.h2r.hero;vi[2].src=CARS.f1.hero;vi[3].src=CARS.xcient.hero;vi[4].src=CARS.battle.hero;
-  document.querySelector('#modes .vc.f1').hidden=m!=='lap';document.querySelector('#modes .vc.truck').hidden=m!=='lap';document.querySelector('#modes .vc.chase').hidden=m!=='lap';document.querySelector('#modes .vcards').classList.toggle('five',m==='lap');$('mStepV').classList.toggle('wide5',m==='lap');
+  const five=m==='lap'||m==='practice',Q=q=>document.querySelector('#modes '+q);   /* 2026-12-12: 연습장 = 5장, 1vs1 = 자동차·오토바이·F1 3장 */
+  Q('.vc.f1').hidden=m==='bike';Q('.vc.truck').hidden=!five;Q('.vc.chase').hidden=!five;Q('.vcards').classList.toggle('five',five);Q('.vcards').classList.toggle('three',m==='duel');$('mStepV').classList.toggle('wide5',five);
+  if(!Q('.vc.f1 span').dataset.l){['f1','truck','chase'].forEach(k=>{const e=Q('.vc.'+k+' span');e.dataset.l=e.textContent})}
+  Q('.vc.f1 span').textContent=m==='practice'?'F1 머신 4대로 연습 🛞':m==='duel'?'F1 머신 4대 · F1 서킷 3곳 🏁':Q('.vc.f1 span').dataset.l;
+  Q('.vc.truck span').textContent=m==='practice'?'XCIENT 트럭으로 연습 🚛':Q('.vc.truck span').dataset.l;
+  Q('.vc.chase span').textContent=m==='practice'?'BATTLE CAR로 연습 💥':Q('.vc.chase span').dataset.l;
   const bc=document.querySelector('#modes .vc.bike');bc.classList.remove('lock');
   $('vbBadge').hidden=true;   /* 2026-12-11 NEW 배지 없앰 */
   $('vbSub').textContent=m==='practice'?'H2R · CBR600RR로 드리프트 연습 🛞':m==='duel'?'H2R · CBR600RR로 1vs1 🏁':'Ninja H2R · CBR600RR · 맵 3개 🌊';
 }
 document.querySelectorAll('#modes .vc').forEach(b=>b.onclick=()=>{
-  F1M=b.dataset.veh==='f1'&&VPM==='lap';TRM=b.dataset.veh==='truck'&&VPM==='lap';CHM=b.dataset.veh==='chase'&&VPM==='lap';if(F1M||TRM||CHM){DVEH='car';goName('lap');return}
-  if(VPM==='practice'){PVEH=b.dataset.veh==='bike'?'bike':'car';goName('practice');return}
-  if(b.dataset.veh==='car'){DVEH='car';goName(VPM);return}
-  if(VPM==='duel'){DVEH='bike';goName('duel');return}
+  const k=b.dataset.veh,sp=VPM==='lap'||VPM==='practice';F1M=k==='f1';TRM=k==='truck'&&sp;CHM=k==='chase'&&sp;   /* F1: 랩·연습장·1vs1, 트럭·배틀카: 랩·연습장 */
+  if(VPM==='practice'){PVEH=k==='bike'?'bike':'car';goName('practice');return}
+  if(VPM==='duel'){DVEH=k==='bike'?'bike':'car';goName('duel');return}
+  if(F1M||TRM||CHM){DVEH='car';goName('lap');return}
+  if(k==='car'){DVEH='car';goName(VPM);return}
   if(bkOpen()){goName('bike');return}
   $('mvPw').hidden=false;$('mvRow').hidden=true;$('mvHint').textContent='';$('mvPwIn').value='';setTimeout(()=>$('mvPwIn').focus(),30);
 });
@@ -7470,7 +7476,8 @@ $('failMenu').onclick=showModes;
         → 둘 다 차고에서 차 고르고 '준비' → 5,4,3,2,1 GO! → DUEL_LAPS 바퀴 먼저 도는 사람이 승리
    통신: Supabase Realtime 채널(방 비밀번호마다 하나). presence = 누가 방에 있는지, broadcast = 위치·준비·결승 메시지 */
 const DUEL_LAPS=3;                                  /* 대결 바퀴 수 */
-const DUEL_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','coast','jtouge'];        /* 방 만들 때 고를 수 있는 맵 */
+const DUEL_MAPS=['seoul','mountain','xmas','tokyo','ny','pyongyang','touge','coast','jtouge','vegas','monza','monaco'];   /* vegas·monza·monaco = F1 1vs1 (2026-12-12) */
+const dKind=id=>MAPS[id].bike?'bike':MAPS[id].f1?'f1':'car';        /* 방 만들 때 고를 수 있는 맵 */
 const DUEL_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
 const DUEL_URL='https://payqqpkkdpydypinyptz.supabase.co';
 const OPP_COL={gtr:0x2b55c9,gt3:0x8fd14f,chal:0xc9302c,f40:0xe0261d,mcl:0xff7a1a,supra:0xe8e8ea};
@@ -7594,7 +7601,7 @@ const M3D_DRACO='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/dra
 const M3D={
   gtr:{paint:/Paint_Material/,col:0x1e46be,rim:/Wheel1A/,win:/Window_Material/,pl:[.475,-2.275]},      /* 베이사이드 블루 */
   gt3:{paint:/phong2SG1|phong3SG1/,col:0xa3a7ae,rim:/Wheel1A|phong21SG1/,win:/phong18SG1/,pl:[.525,-2.29]},  /* 실버 */
-  chal:{paint:/^Carosserie$/,col:0x8e939a,rim:/^RIMS BLACK$/,win:/^Material\.001$|^Glace$/,pl:[.6,-2.52]},        /* 실버 그레이 */
+  chal:{paint:/^(Carosserie|Carbon)$/,col:0x8e939a,rim:/^RIMS BLACK$/,win:/^Material\.001$|^Glace$/,pl:[.6,-2.52]},        /* 실버 그레이 */
   f40:{paint:/^F40$/,col:0xc40f1f,rim:/^F40_Rrims$/,win:/^F40_Glass$|^F40_Window$/,pl:[.45,-2.2]},                /* 로쏘 코르사 */
   mcl:{paint:/mm_ext_Mat/,paintMap:true,col:0x16171a,rim:/mm_wheel_Mat/,rimMap:true,win:/mm_windows_Mat/,pl:[.45,-2.28]},   /* 차체 색이 그림 안에 있어서 바꿀 때만 그림을 뺌 */                                /* 원래 검정 그대로 */
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
@@ -8098,12 +8105,24 @@ function tuInit(){
   /* 니트로 불꽃·연기 미리보기 */
   TUN.fl=[0,1].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cuFlameTex(null),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));s.visible=false;S2.add(s);return s});
   for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0}));s.visible=false;s.userData={t:9};S2.add(s);TUN.sm.push(s)}
-  /* 끌어서 돌리기 */
-  cv.addEventListener('pointerdown',e=>{if(TUN.tab==='paint'&&TUN.pm!=='rot'){TUN.paint={last:null,started:false};lvStroke(e,true);TUN.idle=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}return}TUN.drag={x:e.clientX,y:e.clientY,t:performance.now()};TUN.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-  cv.addEventListener('pointermove',e=>{if(TUN.paint){lvStroke(e);return}const d=TUN.drag;if(!d)return;const now=performance.now(),dx=(e.clientX-d.x)/Math.max(200,cv.clientWidth)*6;TUN.yaw-=dx;TUN.vy=-dx/Math.max(.008,(now-d.t)/1000);
-    TUN.pit=clamp(TUN.pit+(e.clientY-d.y)/Math.max(200,cv.clientHeight)*1.6,.02,.7);d.x=e.clientX;d.y=e.clientY;d.t=now;TUN.idle=0;TUN.free=true});
-  const up=()=>{if(TUN.paint){const S=TUN.paint;TUN.paint=null;if(S.dirty){if(TUN.pm==='erase')lvSetHas(TUN.id,lvAny(lvGet(TUN.id)));lvSave(TUN.id)}}if(TUN.drag){TUN.drag=null;TUN.vy=clamp(TUN.vy,-8,8)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();TUN.dist=clamp(TUN.dist*(e.deltaY>0?1.08:.93),.55,1.3)},{passive:false});
+  /* 끌어서 돌리기 · 두 손가락(페인트 중에도): 같이 끌면 돌리기, 벌리고 오므리면 확대·축소 · 마우스: 오른쪽/가운데 버튼 끌기 = 돌리기, 휠 = 확대 (2026-12-12) */
+  const PT=TUN.pts=new Map(),gst=()=>{const a=[...PT.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.max(24,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))}};
+  const rot=(dx,dy)=>{TUN.yaw-=dx/Math.max(200,cv.clientWidth)*6;TUN.pit=clamp(TUN.pit+dy/Math.max(200,cv.clientHeight)*1.6,.02,.7);TUN.idle=0;TUN.free=true};
+  const endPaint=cancel=>{const S=TUN.paint;if(!S)return;TUN.paint=null;const L=lvGet(TUN.id);
+    if(cancel&&S.started){const u=L.und.pop();if(u){L.x.putImageData(u,0,0);L.tex.needsUpdate=true}lvSetHas(TUN.id,lvAny(L));return}   /* 두 번째 손가락이 바로 닿으면 첫 손가락이 칠한 건 취소 */
+    if(S.dirty){if(TUN.pm==='erase')lvSetHas(TUN.id,lvAny(L));lvSave(TUN.id)}};
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}TUN.idle=0;
+    if(PT.size>=2){endPaint(TUN.paint&&(performance.now()-TUN.paint.t0<700||(TUN.paint.mv|0)<12));TUN.drag=null;TUN.vy=0;TUN.g=gst();TUN.glock=true;return}
+    if(TUN.glock)return;
+    if(TUN.tab==='paint'&&TUN.pm!=='rot'&&e.button===0){TUN.paint={last:null,started:false,t0:performance.now()};lvStroke(e,true);return}
+    TUN.drag={x:e.clientX,y:e.clientY,t:performance.now()};TUN.vy=0});
+  cv.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
+    if(TUN.g){if(PT.size<2)return;const g=gst(),o=TUN.g;rot(g.x-o.x,g.y-o.y);TUN.dist=clamp(TUN.dist*o.d/g.d,TUN.tab==='paint'?.32:.5,1.4);TUN.g=g;return}
+    if(TUN.paint){TUN.paint.mv=(TUN.paint.mv|0)+1;lvStroke(e);return}const d=TUN.drag;if(!d)return;const now=performance.now(),dx=(e.clientX-d.x)/Math.max(200,cv.clientWidth)*6;
+    rot(e.clientX-d.x,e.clientY-d.y);TUN.vy=-dx/Math.max(.008,(now-d.t)/1000);d.x=e.clientX;d.y=e.clientY;d.t=now});
+  const up=e=>{PT.delete(e.pointerId);if(PT.size<2)TUN.g=null;if(!PT.size)TUN.glock=false;endPaint(false);if(TUN.drag){TUN.drag=null;TUN.vy=clamp(TUN.vy,-8,8)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();TUN.dist=clamp(TUN.dist*(e.deltaY>0?1.08:.93),TUN.tab==='paint'?.32:.5,1.4)},{passive:false});
   return true;
 }
 function glowTexA(){return tuTex(128,128,(x)=>{const q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,128,128)})}
@@ -8158,7 +8177,7 @@ function tuUI(){
     P.append(h('p','tl','붓 크기'));const r=document.createElement('input');r.type='range';r.min=1;r.max=12;r.step=.5;r.value=TUN.ps;r.className='trange';const lb=h('b','tval',LV_SZN(TUN.ps));
     r.oninput=()=>{TUN.ps=+r.value;lb.textContent=LV_SZN(TUN.ps)};P.append(r,lb);
     const ac=h('div','tseg');const u=h('button','','↶ 되돌리기');u.type='button';u.onclick=()=>lvUndo(id);const cl=h('button','','🗑️ 모두 지우기');cl.type='button';cl.onclick=()=>{if(!lvHas(id))return;if(confirm(CARS[id].name+'에 칠한 페인트를 모두 지울까요?'))lvClear(id)};ac.append(u,cl);
-    P.append(h('p','tl','고치기'),ac,h('p','tn','차를 손가락·마우스로 문질러 칠해요. 다른 면을 칠하려면 ✋ 돌리기로 돌려요. 내 화면(홈 차고·3인칭)에서만 보여요'));
+    P.append(h('p','tl','고치기'),ac,h('p','tn','한 손가락(마우스 왼쪽)으로 문질러 칠해요. ✌️ 두 손가락으로 끌면 차가 돌고, 벌리면 확대·오므리면 축소 (마우스: 오른쪽 버튼 끌기 = 돌리기, 휠 = 확대). 내 화면(홈 차고·3인칭)에서만 보여요'));
   }
   else if(T==='smoke')P.append(h('p','tl','드리프트 연기 색'),sw(TU_SMOKE,'smoke',c.smoke,'흰색','#e8e8ec'));
   else if(T==='tint'){
@@ -8191,7 +8210,7 @@ function tuFrame(now){
     if(cm[2]!=null&&!TUN.free)TUN.yaw+=wrapA(cm[2]-TUN.yaw)*Math.min(1,dt*2.5);else TUN.yaw+=(TUN.vy+(TUN.idle>2&&TUN.tab!=='paint'?.18:0))*dt;
     if(!TUN.free)TUN.pit+=(cm[0]-TUN.pit)*Math.min(1,dt*2.5)}
   const L=(M?M.len:4.5),fv=TUN.cam.fov*Math.PI/360,base=(L*1.45)/(2*Math.tan(fv)*Math.min(1.5,TUN.cam.aspect))+2.4;
-  TUN.dd=(TUN.dd||base)+(Math.min(TU_R*.78,Math.max(L*1.25+1.6,base*cm[1]*TUN.dist))-(TUN.dd||base))*Math.min(1,dt*3);
+  TUN.dd=(TUN.dd||base)+(Math.min(TU_R*.78,Math.max(TUN.tab==='paint'?L*.62+1:L*1.25+1.6,base*cm[1]*TUN.dist))-(TUN.dd||base))*Math.min(1,dt*3);
   const d=TUN.dd,ty=TUN.tab==='wheel'?.4:TUN.tab==='neon'?.25:.55;
   TUN.cam.position.set(Math.cos(TUN.yaw)*Math.cos(TUN.pit)*d,ty+Math.sin(TUN.pit)*d,Math.sin(TUN.yaw)*Math.cos(TUN.pit)*d);TUN.cam.lookAt(0,ty,0);
   /* 가운데 빈 곳(왼쪽 차 목록·오른쪽 칸 사이)에 차가 오게 화면을 옆으로 밀기 */
@@ -8329,7 +8348,7 @@ $('mStep2').addEventListener('submit',()=>setTimeout(()=>{if(!$('modes').classLi
     c.addEventListener('pointermove',mv);c.addEventListener('pointerdown',mv);c.addEventListener('pointerleave',off);c.addEventListener('pointercancel',off);c.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(off,180)});
   });
 })();
-const tpOK=()=>started&&!RP&&(MODE==='duel'||MODE==='lap'||MODE==='bike');
+const tpOK=()=>started&&!RP&&MODE!=='replay';   /* 2026-12-12: 하드·연습장 포함 모든 모드 */
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function camToggle(){
   if(!tpOK())return;VIEW3=!VIEW3;try{localStorage.setItem('drift-view',VIEW3?'3':'1')}catch(e){}
@@ -8406,8 +8425,8 @@ function dStat(id,txt,kind){
   const s=document.createElement('span');s.textContent=txt||'';e.append(s);
 }
 function duelLobby(){
-  const bk=DVEH==='bike';$('dMaps').querySelectorAll('button').forEach(b=>{b.hidden=!!MAPS[b.dataset.map].bike!==bk});
-  if(!!MAPS[dSel].bike!==bk){dSel=bk?'coast':'seoul';$('dMaps').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.map===dSel));dLapsDef()}
+  const kd=DVEH==='bike'?'bike':F1M?'f1':'car';$('dMaps').querySelectorAll('button').forEach(b=>{b.hidden=dKind(b.dataset.map)!==kd});
+  if(dKind(dSel)!==kd){dSel=kd==='bike'?'coast':kd==='f1'?'vegas':'seoul';$('dMaps').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.map===dSel));dLapsDef()}
   D.state='lobby';$('mStep1').hidden=true;$('mStep2').hidden=true;$('mStep3').hidden=false;
   dView('dPick');setTimeout(()=>$('dGoCreate').focus(),30);
 }
@@ -8528,6 +8547,8 @@ function duelGarage(){
   stopAudio();started=false;HOLD=false;DEAD=false;hideOpp();O.seen=false;
   ['dh','cd','dres','stg','lc'].forEach(i=>$(i).classList.remove('on','win'));LC.r=LC.b=LC.spin=0;
   document.body.classList.remove('dready');document.body.dataset.mode='duel';
+  const f1m=!!(MAPS[D.map]&&MAPS[D.map].f1);F1M=f1m;TRM=CHM=false;document.body.classList.toggle('f1',f1m);document.body.classList.remove('truck','chase');   /* F1 맵 방이면 F1 머신만, 아니면 F1 머신 못 고름 */
+  if(f1m&&!isF1(CARID))CARID=f1Saved();else if(!f1m&&(isF1(CARID)||isTruck(CARID)||isChase(CARID)))CARID=carSaved();
   applyVeh(MAPS[D.map]&&MAPS[D.map].bike?'bike':'car');
   if(MAPID!==D.map)setMap(D.map);
   $('mbMode').textContent='1대1 · 방 '+D.code+' · '+MAPLABEL[D.map]+' '+D.laps+'바퀴';$('mbName').textContent=PLAYER;$('mbChange').textContent='방 나가기';
