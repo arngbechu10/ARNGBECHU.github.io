@@ -3390,9 +3390,14 @@ const SMC_HEAD=new THREE.SpriteMaterial({map:glowTex(255,236,200),blending:THREE
 function smCarMesh(type,col){
   const P=[],C=new THREE.Color(col),gl=new THREE.Color(0x1b2230),blk=new THREE.Color(0x151515),chr=new THREE.Color(0xb8bcc4),add=(w,h,d,x,y,z,c)=>{const g=shadedBox().scale(w,h,d);g.translate(x,y,z);P.push({g,col:c})};
   let Lh=2.3;
-  if(type===2){add(1.6,1.5,1.75,1.6,1.15,0,C);add(.06,.6,1.5,2.41,1.5,0,gl);add(3.1,1.95,1.85,-.8,1.5,0,new THREE.Color(0xeceeef));add(4.9,.28,1.6,0,.42,0,blk);Lh=2.5}
+  if(type===3){   /* 큰 화물 트럭 (길이 9.5m, 잘 안 날아감) */
+    const bx=new THREE.Color([0xeceeef,0xd9dde2,0xc9b98a,0xe6e1d2][Math.floor(Math.random()*4)]);
+    add(2.1,2.25,2.42,3.65,1.55,0,C);add(.06,.85,2.1,4.71,2.05,0,gl);add(.5,.3,2.4,4.55,.62,0,chr);
+    add(6.9,3.15,2.46,-1.15,2.0,0,bx);add(6.95,.18,2.5,-1.15,.48,0,new THREE.Color(0xd23a2a));add(9.4,.36,2.1,0,.52,0,blk);Lh=4.75;
+    for(const ax of[3.55,-2.6,-3.75])for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.5,.5,.32,12);g.rotateX(Math.PI/2);g.translate(ax,.5,s*1.05);P.push({g,col:blk})}}
+  else if(type===2){add(1.6,1.5,1.75,1.6,1.15,0,C);add(.06,.6,1.5,2.41,1.5,0,gl);add(3.1,1.95,1.85,-.8,1.5,0,new THREE.Color(0xeceeef));add(4.9,.28,1.6,0,.42,0,blk);Lh=2.5}
   else{const Lg=type===1?4.7:4.5,Hb=type===1?.85:.68,ch=type===1?.72:.55,cl=type===1?2.7:2.15;add(Lg,Hb,1.82,0,.32+Hb/2,0,C);add(cl,ch,1.6,-.2,.32+Hb+ch/2,0,gl);add(cl*.86,.07,1.52,-.25,.32+Hb+ch+.03,0,C);add(.08,.22,1.3,Lg/2,.52,0,chr);Lh=Lg/2}
-  for(const ax of[Lh-.85,-(Lh-.9)])for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.34,.34,.24,10);g.rotateX(Math.PI/2);g.translate(ax,.34,s*.84);P.push({g,col:blk})}
+  if(type!==3)for(const ax of[Lh-.85,-(Lh-.9)])for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.34,.34,.24,10);g.rotateX(Math.PI/2);g.translate(ax,.34,s*.84);P.push({g,col:blk})}
   const grp=new THREE.Group(),m=new THREE.Mesh(tkMerge(P,true),new THREE.MeshBasicMaterial({vertexColors:true}));grp.add(m);
   const sp=(mat,x,y,z,s)=>{const o=new THREE.Sprite(mat);o.position.set(x,y,z);o.scale.set(s,s,1);grp.add(o);return o};
   const head=[-1,1].map(s=>sp(SMC_HEAD,Lh+.05,.72,s*.62,.8)),tail=[-1,1].map(s=>sp(SMC_TAIL,-Lh-.05,.8,s*.66,.45)),haz=[sp(SMC_HAZ,Lh+.06,.7,.8,.9),sp(SMC_HAZ,Lh+.06,.7,-.8,.9),sp(SMC_HAZ,-Lh-.06,.8,.8,.9),sp(SMC_HAZ,-Lh-.06,.8,-.8,.9)];
@@ -3478,7 +3483,7 @@ const CT_W=[[0,0,0],[1200,0,160],[1450,350,160],[1450,1300,180],[1100,1650,200],
 MAPS.city={half:14.6,wall:4.4,bg:0x1c1638,fog:[0x2c2150,300,1700],gnd:0x17161d,gy:-.05,asph:0x7a7e8c,kerb:['#a8aab2','#a8aab2'],pts:()=>chCourse(),prep:()=>chPrep(),city:true,chase:true,
   get start(){return[TP[0][0]+TN[0][0]*5.4,TP[0][1]+TN[0][1]*5.4,TH[0]]}};   /* 출발: 우리 방향 2차로 (가운데 선 위가 아니라) */
 SKIES.city='DATAURI';
-const CH_LANES=[1.8,5.4,9,12.6],CH_BOOM=18,CH_NCAR=100;
+const CH_LANES=[1.8,5.4,9,12.6],CH_BOOM=34,CH_NCAR=100,CH_MASS=[1,1.35,1.9,7],CH_PM=2.2;   /* 무게(승용차=1), CH_PM = BATTLE CAR */
 /* 난이도: n0 처음 경찰 수, nmax 최대, vmax 최고 속도(m/s), acc 가속, dec 감속, alat 코너 옆 가속 한계, lat 옆 이동 속도 (닿으면 체포라서 BATTLE CAR(약 86m/s)보다 조금 느리거나 비슷) */
 const CH_DIFF=[{n0:2,nmax:3,vmax:62,acc:10,dec:14,alat:11,lat:3.2,name:'쉬움'},
   {n0:3,nmax:5,vmax:76,acc:14,dec:18,alat:14,lat:5,name:'보통'},
@@ -4208,17 +4213,23 @@ function chLcdDraw(t){const x=CHS.lcd;if(!x)return;const w=512,h=256,m=Math.floo
 const CH_COLS=[0xf2f2f2,0x15161a,0xb5121b,0x1f4fa0,0xb8bcc4,0xd8b640,0x2a6a4a,0x6a6f78,0x8a1f6a,0xe8e2d0,0xf2c230,0x0f2a4a,0xc86a20,0x404550];
 function chTrafficInit(){
   CHS.cars=[];CHS.mesh=[];
-  for(let k=0;k<CH_NCAR;k++){const ty=k%9===4?2:k%3===1?1:0,m=smCarMesh(ty,k%11===10?0xf2c230:CH_COLS[k%CH_COLS.length]);m.visible=false;MG.add(m);CHS.mesh.push(m);
-    CHS.cars.push({m,ty,hl:m.userData.hl,hw:.95,st:-1,s:0,lat:0,latT:0,v:0,vb:0,dir:1,x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,dmg:0,fuse:0,fire:null,t:0,ci:0,lc:0})}
-  chReset()}
+  for(let k=0;k<CH_NCAR;k++){const ty=k%10===7?3:k%9===4?2:k%3===1?1:0,m=smCarMesh(ty,k%11===10?0xf2c230:CH_COLS[k%CH_COLS.length]);m.visible=false;MG.add(m);CHS.mesh.push(m);
+    CHS.cars.push({m,ty,mass:CH_MASS[ty],hl:m.userData.hl,hw:ty===3?1.25:.95,st:-1,wait:0,s:0,lat:0,latT:0,v:0,vb:0,dir:1,x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,wv:0,roll:0,rv:0,pitch:0,dmg:0,fuse:0,fire:null,t:0,ci:0,lc:0})}
+  /* 교통 밀도: 구간마다 많고 적게 (0.12~1.7, 고가도로는 적게) */
+  CHS.dn=new Float32Array(N);for(let i=0;i<N;i++){const f=i/N;let d=.9+.75*Math.sin(f*Math.PI*8+1.3)+.4*Math.sin(f*Math.PI*18+.4);if(chInEl(i,0))d*=.55;CHS.dn[i]=clamp(d,.12,1.7)}
+  CHS.zs=0;chReset()}
+const chDn=s=>CHS.dn?CHS.dn[Math.floor(((s%N)+N)%N)]:1;
+/* 그 자리 앞뒤 50m 안 차 수가 밀도만큼 안 넘는지 */
+function chRoom(s){const cap=1+chDn(s)*5;let n=0;for(const o of CHS.cars)if(o.st===0&&Math.abs(chWd(o.s-s))*SP<50&&++n>=cap)return false;return true}
+const chVF=s=>1.12-.28*Math.min(1,chDn(s));   /* 막히는 구간은 조금 느리게 */
 function chPlace(k,s,lane,dir,v){
-  k.st=0;k.s=s;k.dir=dir;k.lat=k.latT=dir*CH_LANES[lane];k.vb=v;k.v=v;k.dmg=0;k.fuse=0;k.td=0;k.y=0;k.vy=0;k.roll=k.rv=k.pitch=0;k.wv=0;k.t=0;k.lc=4+Math.random()*10;
+  k.st=0;k.s=s;k.dir=dir;k.lat=k.latT=dir*CH_LANES[lane];k.vb=v;k.v=v;k.dmg=0;k.fuse=0;k.burn=undefined;k.td=0;k.y=0;k.vy=0;k.roll=k.rv=k.pitch=0;k.wv=0;k.t=0;k.lc=4+Math.random()*10;
   if(k.fire){k.fire.on=false;k.fire=null}k.m.children[0].material.color.setHex(0xffffff);k.lod=true;chLights(k);chPoseLane(k);k.m.visible=true}
 function chSpawnAt(k,dm){   /* 플레이어 앞 dm 미터 근처에 새 차 */
-  const ps=CHS.ps;for(let tr=0;tr<6;tr++){const dir=Math.random()<.5?1:-1,lane=Math.floor(Math.random()*4),s=((ps+(dm+(Math.random()-.5)*60)/SP)%N+N)%N;
-    if(!chLaneOK(k,s,lane,dir))continue;
-    chPlace(k,s,lane,dir,dir>0?13+Math.random()*9:15+Math.random()*9);return true}
-  k.st=-1;k.m.visible=false;return false}
+  const ps=CHS.ps;for(let tr=0;tr<6;tr++){const dir=Math.random()<.5?1:-1,lane=k.ty===3?2+Math.floor(Math.random()*2):Math.floor(Math.random()*4),s=((ps+(dm+(Math.random()-.5)*60)/SP)%N+N)%N;
+    if(!chLaneOK(k,s,lane,dir)||!chRoom(s))continue;
+    chPlace(k,s,lane,dir,(k.ty===3?10+Math.random()*4:dir>0?13+Math.random()*9:15+Math.random()*9)*chVF(s));return true}
+  k.st=-1;k.m.visible=false;k.wait=.3+Math.random()*.4;return false}
 function chPoseLane(k){const s=((k.s%N)+N)%N,i=Math.floor(s),u=s-i,j=(i+1)%N,a=TP[i],b=TP[j],n=TN[i];
   k.x=a[0]+(b[0]-a[0])*u+n[0]*k.lat;k.z=a[1]+(b[1]-a[1])*u+n[1]*k.lat;k.ci=i;
   let th=TH[j]-TH[i];th=Math.atan2(Math.sin(th),Math.cos(th));k.h=TH[i]+th*u+(k.dir<0?Math.PI:0)+clamp((k.latT-k.lat)*.08,-.18,.18)*k.dir;
@@ -4232,8 +4243,8 @@ function chReset(){
   CHS.pol.forEach(p=>{p.st=-1;p.m.visible=false});CHS.booms.forEach(b=>{b.t=9;b.g.visible=false});CHS.fires.forEach(f=>{f.on=false;f.g.visible=false});CHS.smk.forEach(s=>s.visible=false);
   CHS.ps=0;CHS.cars.forEach(k=>{k.st=-1;k.m.visible=false});
   /* 처음 배치: 같은 방향은 앞 60m부터, 마주 오는 쪽은 앞뒤로 고르게 (출발선 근처 우리 차로는 비움) */
-  let q=0;for(const k of CHS.cars){const dir=q%2?-1:1,d=dir>0?60+(q/CH_NCAR)*760:-90+(q/CH_NCAR)*900,lane=(q*7+(q>>2))%4;q++;
-    const s=((d/SP)%N+N)%N;if(!chLaneOK(k,s,lane,dir))continue;chPlace(k,s,lane,dir,dir>0?13+Math.random()*9:15+Math.random()*9)}
+  let q=0;for(const k of CHS.cars){const dir=q%2?-1:1,d=dir>0?60+(q/CH_NCAR)*760:-90+(q/CH_NCAR)*900,lane=k.ty===3?2+(q&1):(q*7+(q>>2))%4;q++;
+    const s=((d/SP)%N+N)%N;if(!chLaneOK(k,s,lane,dir)||!chRoom(s))continue;chPlace(k,s,lane,dir,(k.ty===3?10+Math.random()*4:dir>0?13+Math.random()*9:15+Math.random()*9)*chVF(s))}
   chHud();chSirenSet(0);const b=document.getElementById('chBan');if(b){b.classList.remove('on','bust');b.textContent='🚨 경찰 출동!'}document.body.classList.remove('chpol')}
 /* 그 차로에 새 차를 둬도 되는지: 다른 차와 22m, 막힌 차로(공사·바리케이드·점프대·사고) 40m */
 function chLaneOK(k,s,lane,dir){const sl=chSlot(dir*CH_LANES[lane]);
@@ -4305,7 +4316,7 @@ function chHud(){const el=document.getElementById('chh');if(!el)return;const D=C
 function chLaneStep(k,dt){
   let vt=k.vb;const pl=CHS.ps,pside=side;
   for(const o of CHS.cars){if(o===k||o.st<0)continue;const d=chWd(o.s-k.s)*k.dir*SP;if(d<=0||d>45)continue;
-    const ol=o.st===0?o.lat:o.lat2;if(Math.abs(ol-k.lat)>2.4)continue;vt=Math.min(vt,Math.sqrt(Math.max(0,9*(d-8)))+(o.st===0&&o.dir===k.dir?o.v:0))}
+    const ol=o.st===0?o.lat:o.lat2;if(Math.abs(ol-k.lat)>2.4)continue;vt=Math.min(vt,Math.sqrt(Math.max(0,9*(d-k.hl-o.hl-3.5)))+(o.st===0&&o.dir===k.dir?o.v:0))}
   if(started&&MODE!=='replay'){const d=chWd(pl-k.s)*k.dir*SP;if(d>0&&d<40&&Math.abs(pside-k.lat)<2.6){vt=Math.min(vt,Math.max(0,(d-9)*.8));if(d<30)k.lc=Math.min(k.lc,0)}}
   /* 앞 차로가 막혔으면(공사·바리케이드·점프대·사고) 다른 차로로, 없으면 멈춤 */
   let ls=1.4;{const bd=chBlkAhead(k.s,k.dir,chSlot(k.latT),75);if(bd<75){let best=-1,bb=1e9;for(let ln=0;ln<4;ln++){if(chBlkAhead(k.s,k.dir,chSlot(k.dir*CH_LANES[ln]),95)<95)continue;const d=Math.abs(CH_LANES[ln]-Math.abs(k.latT));if(d<bb){bb=d;best=ln}}
@@ -4322,7 +4333,7 @@ function chFree(k){if(k.pol||k.st!==0)return;k.st=1;k.t=0;k.lat2=k.lat;k.vx=Math
 function chFreeStep(k,dt){
   k.t+=dt;k.vy-=19.6*dt;k.y+=k.vy*dt;k.x+=k.vx*dt;k.z+=k.vz*dt;k.h+=k.wv*dt;
   if(k.y<=0){k.y=0;if(k.vy<-5){k.dmg+=Math.abs(k.vy)*1.2;k.vy=-k.vy*.28;k.rv*=.6;chCrunch(k,Math.min(1,-k.vy/8)*.6);puff(k.x,.6+(k.gy||0),k.z,0,0,0x8a8070)}else k.vy=0;
-    const sp=Math.hypot(k.vx,k.vz);if(sp>0){const f=Math.max(0,sp-(5.5+sp*.9)*dt)/sp;k.vx*=f;k.vz*=f}k.wv*=Math.exp(-2.2*dt);
+    const sp=Math.hypot(k.vx,k.vz);if(sp>0){const f=Math.max(0,sp-(7+sp*.18)*dt)/sp;k.vx*=f;k.vz*=f}k.wv*=Math.exp(-2.2*dt);
     /* 땅에선 똑바로 또는 뒤집힌 채로 멈춤 */
     if(k.y===0&&Math.abs(k.vy)<.5){const tgt=Math.round(k.roll/Math.PI)*Math.PI;k.roll+=(tgt-k.roll)*Math.min(1,dt*6);k.rv*=Math.exp(-5*dt);k.pitch*=Math.exp(-6*dt)}}
   k.roll+=k.rv*dt;k.pitch+=k.wv*.05*dt;
@@ -4331,9 +4342,10 @@ function chFreeStep(k,dt){
     if(vn>0){k.vx-=n[0]*sg*vn*1.4;k.vz-=n[1]*sg*vn*1.4;k.dmg+=vn*.9;k.wv+=(Math.random()-.5)*vn*.3;if(vn>4){chCrunch(k,Math.min(1,vn/18));puff(k.x,.8+(k.gy||0),k.z,0,0,0x9a9088)}}}
   const sy=k.y+(k.gy||0)+.9*(1-Math.cos(k.roll));k.m.position.set(k.x,sy,k.z);k.m.rotation.set(k.roll,-k.h,k.pitch,'YXZ');
   if(k.pol){chPolWheels(k,0,dt);return}
-  if(k.dmg>=CH_BOOM&&!k.fuse&&k.st===1){k.fuse=.25+Math.random()*1.1;chFire(k)}
-  if(k.fuse>0){k.fuse-=dt;if(k.fuse<=0){k.fuse=-1;chBoom(k)}}
-  if(k.dmg>8&&Math.random()<dt*4)chSmoke(k.x,k.y+(k.gy||0)+1.2,k.z,k.dmg>14?.3:.6)}
+  /* 많이 부서지면 바로 불나지 않고: 연기 → (불붙는 차만) 몇 초 뒤 불꽃 → 1.8초 뒤 폭발 */
+  if(k.dmg>=CH_BOOM&&!k.fuse&&k.st===1){if(k.burn===undefined)k.burn=Math.random()<(k.ty===3?.25:.55);if(k.burn)k.fuse=3.2+Math.random()*4}
+  if(k.fuse>0){const f0=k.fuse;k.fuse-=dt;if(f0>1.8&&k.fuse<=1.8&&!k.fire)chFire(k);if(k.fuse<=0){k.fuse=-1;chBoom(k)}}
+  if(k.dmg>8&&Math.random()<dt*(k.fuse>0?9:4))chSmoke(k.x,k.y+(k.gy||0)+1.2,k.z,k.dmg>14?.3:.6)}
 /* 두 차 부딪힘 (같은 질량, 조금 튕김) */
 function chPair(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz,R=(a.hl+b.hl)*.5+.9;if(d2>R*R||d2<1e-6)return;if(Math.abs(a.y-b.y)>1.8)return;
@@ -4341,16 +4353,17 @@ function chPair(a,b){
   if(a.pol||b.pol){const o=a.pol?b:a,sg=a.pol?1:-1,pen=R-d;if(o.st===0)chFree(o);o.x+=nx*sg*pen;o.z+=nz*sg*pen;const vr=(o.vx-(a.pol?a:b).vx)*nx*sg+(o.vz-(a.pol?a:b).vz)*nz*sg;   /* 경찰차는 꿈쩍 안 해요 */
     if(vr<0){o.vx-=nx*sg*vr*1.4;o.vz-=nz*sg*vr*1.4;o.dmg+=-vr*.7;o.wv+=(Math.random()-.5)*-vr*.3;if(-vr>3)chCrunch(o,Math.min(1,-vr/20))}return}
   if(a.st===0)chFree(a);if(b.st===0)chFree(b);
-  const ma=1,mb=1,vr=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz,pen=R-d;
+  const ma=a.mass||1,mb=b.mass||1,vr=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz,pen=R-d;
   a.x-=nx*pen*mb/(ma+mb);a.z-=nz*pen*mb/(ma+mb);b.x+=nx*pen*ma/(ma+mb);b.z+=nz*pen*ma/(ma+mb);
-  if(vr<0){const j=-(1.3)*vr/(1/ma+1/mb);a.vx-=nx*j/ma;a.vz-=nz*j/ma;b.vx+=nx*j/mb;b.vz+=nz*j/mb;const s=Math.abs(vr);
-    a.dmg+=s*.75;b.dmg+=s*.75;a.wv+=(Math.random()-.5)*s*.35;b.wv+=(Math.random()-.5)*s*.35;if(s>9){b.vy+=s*.12;a.vy+=s*.06;b.rv+=(Math.random()-.5)*s*.25}
+  if(vr<0){const j=-(1.25)*vr/(1/ma+1/mb);a.vx-=nx*j/ma;a.vz-=nz*j/ma;b.vx+=nx*j/mb;b.vz+=nz*j/mb;const s=Math.abs(vr);
+    a.dmg+=s*.65*mb/(ma+mb)*2;b.dmg+=s*.65*ma/(ma+mb)*2;a.wv+=(Math.random()-.5)*s*.22/ma;b.wv+=(Math.random()-.5)*s*.22/mb;
+    if(s>13){const l=ma<mb?a:b;if((l.mass||1)<3){l.vy+=Math.min(2.2,(s-13)*.12);if(s>22&&Math.random()<.3)l.rv+=(Math.random()-.5)*4}}
     if(s>3)chCrunch(a,Math.min(1,s/20))}}
 /* ---------- 플레이어 ↔ 차·경찰 (step 안에서) ---------- */
 function chStep(dt){
   if(MODE==='replay')return;
   const fx=Math.cos(c.h),fz=Math.sin(c.h),rx=-fz,rz=fx,PL=2.5,PW=1.05,psp=Math.hypot(c.vx,c.vz);
-  const hit=(k)=>{if(k.st<0||k.st===3)return;const dx=k.x-c.x,dz=k.z-c.z;if(dx*dx+dz*dz>64||k.y>1.6)return;
+  const hit=(k)=>{if(k.st<0||k.st===3)return;const dx=k.x-c.x,dz=k.z-c.z;if(dx*dx+dz*dz>(k.hl+PL+1.5)**2||k.y>(k.ty===3?3:1.6))return;
     const lf=dx*fx+dz*fz,ll=dx*rx+dz*rz,a=k.h-c.h,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),eL=ca*k.hl+sa*k.hw,eW=sa*k.hl+ca*k.hw,pl=PL+eL-Math.abs(lf),pw=PW+eW-Math.abs(ll);
     if(pl<=0||pw<=0)return;
     let nx,nz,front=false;if(pl<pw){const sg=lf>0?1:-1;nx=fx*sg;nz=fz*sg;front=sg>0}else{const sg=ll>0?1:-1;nx=rx*sg;nz=rz*sg}
@@ -4358,13 +4371,19 @@ function chStep(dt){
     const pen=Math.min(pl,pw);
     if(vn>=-.3){if(k.st!==0){k.x+=nx*pen;k.z+=nz*pen}else{c.x-=nx*pen*.5;c.z-=nz*pen*.5}return}
     const s=-vn;chFree(k);k.x+=nx*pen;k.z+=nz*pen;
-    if(front){   /* 단단한 앞 범퍼: 차가 튕겨 날아감, 내 속도는 조금만 줄어요 */
-      const up=Math.min(13,2.5+s*.22),side2=(Math.random()-.5)*s*.35+ll*.6;
-      k.vx=c.vx+nx*(s*.75+5)+rx*side2;k.vz=c.vz+nz*(s*.75+5)+rz*side2;k.vy=up;k.wv=(Math.random()<.5?-1:1)*(1.5+s*.12);k.rv=(Math.random()-.5)*(s>22?9:3);k.pitch=-.2;
-      k.dmg+=s*1.25;const kk=k.pol?.86:Math.max(.9,1-s*.003);c.vx*=kk;c.vz*=kk;hitK=Math.max(hitK,Math.min(.55,s/40));
-      if(!k.pol)chTakedown(k,s)}
-    else{const j=s*.5;k.vx+=nx*j*1.3;k.vz+=nz*j*1.3;k.vy=Math.min(6,s*.1);k.wv+=(Math.random()-.5)*s*.25;k.dmg+=s*.8;c.vx-=nx*j*.35;c.vz-=nz*j*.35;hitK=Math.max(hitK,Math.min(.6,s/25));
-      if(!k.pol)chTakedown(k,s*.7)}
+    /* 무게로 나눈 충격량 (현실처럼): 가벼운 차는 밀려 미끄러지고 조금만 튀고, 트럭은 거의 안 움직이고 내가 크게 느려져요 */
+    const mk=k.mass||1,hv=mk>=3,J=(front?1.25:1.2)*s/(1/CH_PM+1/mk),dk=J/mk,dpl=J/CH_PM*(hv?.85:front?.33:.5);
+    if(front){   /* 단단한 앞 범퍼: 승용차는 밀려 날아가고 내 속도는 조금만 줄어요 */
+      const side2=((Math.random()-.5)*s*.22+(ll>=0?1:-1)*(.12*s+Math.abs(ll)*1.2))*(hv?.15:1);   /* 정면으로 맞아도 옆으로 비껴 미끄러짐 */
+      k.vx=kvx+nx*dk+rx*side2;k.vz=kvz+nz*dk+rz*side2;
+      k.vy=hv?0:s>13?Math.min(3.4,(s-13)*.16)+Math.random()*.5:Math.random()*.4;
+      k.wv=((ll>0?1:-1)*Math.min(2.2,Math.abs(ll)*.6+.3)*Math.min(1,s/20)+(Math.random()-.5)*.6)*(hv?.15:1);
+      k.rv=!hv&&s>24&&Math.random()<.3?(Math.random()-.5)*5:0;k.pitch=hv?0:-.06;
+      k.dmg+=s*(hv?.3:.9);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,hv?Math.min(1,s/16):Math.min(.5,s/40));
+      if(hv&&s>6&&CHS.t-(CHS.trT||-9)>6){CHS.trT=CHS.t;toast('🚛 트럭은 무거워서 안 밀려요!')}
+      if(!k.pol&&(!hv||s>18))chTakedown(k,s)}
+    else{k.vx=kvx+nx*dk;k.vz=kvz+nz*dk;k.vy=hv?0:Math.min(1.2,s*.04);k.wv+=(Math.random()-.5)*s*.12/mk;k.dmg+=s*.7/(hv?3:1);c.vx-=nx*dpl;c.vz-=nz*dpl;hitK=Math.max(hitK,Math.min(.6,s/(hv?14:25)));
+      if(!k.pol&&!hv)chTakedown(k,s*.7)}
     if(k.pol){k.dmg+=0;k.spinT=4;toast(front?'💥 경찰차를 날려 버렸어요!':'🚔 경찰차와 쾅!')}
     wallFx(c.x+nx*(front?2.4:1),c.z+nz*(front?2.4:1),-nx,-nz,Math.min(s*.35,6.5),psp,0);clang(Math.min(1,s/14))};
   for(const k of CHS.cars)hit(k);
@@ -4401,7 +4420,7 @@ function chBoom(k){
   /* 주변 차를 날리고 부숴요 → 연쇄 폭발 */
   for(const o of CHS.cars.concat(CHS.pol)){if(o===k||o.st<0)continue;const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);if(d>14)continue;const f=1-d/14,nx=d>.1?dx/d:1,nz=d>.1?dz/d:0;
     if(o.pol){if(o.st===0){o.stun=1.4;hitK=hitK}continue}chFree(o);
-    o.vx+=nx*15*f;o.vz+=nz*15*f;o.vy+=2+8*f;o.rv+=(Math.random()-.5)*8*f;o.wv+=(Math.random()-.5)*5*f;o.dmg+=26*f}
+    const m=o.mass||1;o.vx+=nx*12*f/m;o.vz+=nz*12*f/m;o.vy+=(1.5+5*f)/m;o.rv+=(Math.random()-.5)*5*f/m;o.wv+=(Math.random()-.5)*4*f/m;o.dmg+=40*f/Math.sqrt(m);if(f>.55&&m<3)o.burn=true}
   const dp=Math.hypot(c.x-x,c.z-z);if(dp<16){const f=1-dp/16;hitK=Math.max(hitK,.9*f);c.vx+=(c.x-x)/Math.max(dp,1)*5*f;c.vz+=(c.z-z)/Math.max(dp,1)*5*f;CHS.flash=Math.max(CHS.flash,f)}
   else if(dp<90)CHS.flash=Math.max(CHS.flash,.25*(1-dp/90));
   chBoomSnd(clamp(1.15-dp/260,.12,1))}
@@ -4448,7 +4467,8 @@ function cityFrame(dt){
     const gap=chWd(k.s-CHS.ps)*SP,ln=Math.abs(gap)<300;if(k.lod!==ln){k.lod=ln;chLights(k)}
     if(k.st===0&&(gap<-170||gap>820)){chSpawnAt(k,480+Math.random()*320);continue}
     if(k.st>0&&(gap<-230||k.t>40)&&!(k.fire&&k.fire.on&&gap>-60))chSpawnAt(k,480+Math.random()*320)}
-  for(const k of CHS.cars)if(k.st<0)chSpawnAt(k,480+Math.random()*320)
+  for(const k of CHS.cars)if(k.st<0&&(k.wait-=dt)<=0)chSpawnAt(k,480+Math.random()*320);
+  if(run){const dn=chDn(CHS.ps),z=dn>1.25?1:dn<.35?-1:0;if(z!==CHS.zs){if(z&&CHS.t>3)toast(z>0?'🚗🚗🚗 교통 혼잡 구간!':'🛣️ 뻥 뚫린 구간');CHS.zs=z}}
   free.forEach((a,q)=>{a._fi=q});
   for(const a of free)for(const b of CHS.cars){if(b===a||b.st<0||(b.st>0&&b._fi<a._fi))continue;chPair(a,b)}
   /* 경찰 */
