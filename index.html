@@ -5030,15 +5030,17 @@ function buildJungle(){
   tkFlush();
   jgGimBuild();chTrafficInit()}
 /* ---------- 공룡 ---------- */
-function jgDinoMat(id,root){const P=JG_DINO[id];if(!P)return;const [hy,hz]=P.hip,zw=P.zw||[hy*.55,hy*.95],off=P.off||[0,0],tlt=Math.max(.5,P.len/2+P.tz),tc=(.07*P.len/(tlt*tlt)).toFixed(4),f=v=>(+v).toFixed(4);
-  root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(m.userData.jg)return;m.userData.jg=1;m.metalness=0;m.roughness=.8;m.envMapIntensity=.4;
-    m.onBeforeCompile=sh=>{sh.uniforms.jT=JGU.t;sh.vertexShader='uniform float jT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+function jgDinoMat(id,root,K){const P=JG_DINO[id];if(!P)return;const [hy,hz]=P.hip,zw=P.zw||[hy*.55,hy*.95],off=P.off||[0,0],tlt=Math.max(.5,P.len/2+P.tz),tc=(.07*P.len/(tlt*tlt)).toFixed(4),f=v=>(+v).toFixed(4);
+  root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(m.userData.jg&&!K)return;m.userData.jg=1;m.metalness=0;m.roughness=.8;m.envMapIntensity=.4;
+    m.onBeforeCompile=sh=>{sh.uniforms.jT=JGU.t;if(K){sh.uniforms.jKA=K.a;sh.uniforms.jKS=K.s}sh.vertexShader='uniform float jT;\n'+(K?'uniform float jKA,jKS;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       {vec3 jp=vec3(modelMatrix[3]);vec3 jf=vec3(modelMatrix*vec4(0.,0.,1.,0.));vec2 jd=normalize(jf.xz+vec2(1e-5));float ph=dot(jp.xz,jd)/${f(P.st)}*6.2832;
        float sd=transformed.x>0.?0.:3.1416;float wx=smoothstep(${f(P.xm)},${f(P.xm*2.5)},abs(transformed.x));float dy=transformed.y-${f(hy)},dz=transformed.z-${f(hz)};
        float w=wx*smoothstep(0.,${f(hy*.35)},-dy)*(1.-smoothstep(${f(zw[0])},${f(zw[1])},abs(dz)));float a=(sin(ph+sd)*${f(P.amp)}+(transformed.x>0.?${f(off[1])}:${f(off[0])}))*w,ca=cos(a),sa=sin(a);
        transformed.y=${f(hy)}+dy*ca-dz*sa;transformed.z=${f(hz)}+dy*sa+dz*ca;transformed.y+=abs(cos(ph))*${f(.035*hy)};
+       ${K?`if(transformed.x*jKS>0.){float th=jKS*jKA*.95*w,kx=transformed.x-jKS*${f(P.xm)},ky=transformed.y-${f(hy)},kz=transformed.z-${f(hz)},cf=jKA*.55*w;   /* 발차기: 차 쪽 다리를 옆으로 차올림 + 살짝 앞으로 */
+         transformed.x=jKS*${f(P.xm)}+kx*cos(th)-ky*sin(th);ky=kx*sin(th)+ky*cos(th);transformed.y=${f(hy)}+ky*cos(cf)-kz*sin(cf);transformed.z=${f(hz)}+ky*sin(cf)+kz*cos(cf);}`:''}
        float tl=max(0.,${f(P.tz)}-transformed.z);transformed.x+=sin(ph*.5+jT*1.7)*tl*tl*${tc};}`)};
-    m.customProgramCacheKey=()=>'jg_'+id;m.needsUpdate=true})})}
+    m.customProgramCacheKey=()=>(K?'jgk_':'jg_')+id;m.needsUpdate=true})})}
 function jgTrafficInit(){m3dLoad('raptor1');m3dLoad('shadow');
   for(let k=0;k<CH_NCAR;k++){const g=new THREE.Group();g.visible=false;g.userData={hl:1.9,head:[],tail:[],haz:[]};MG.add(g);CHS.mesh.push(g);
     const sh=k%10===7;   /* 10마리 중 1마리는 검은 랩터 (트럭처럼 크고 무거움, 바깥 차로·느리게) */
@@ -5377,10 +5379,17 @@ function jgFling(px,pz,str,msg){const fx=Math.cos(TH[ci]),fz=Math.sin(TH[ci]),v=
   hitK=1;clang(1);thump(.9);CHS.flash=Math.max(CHS.flash,.45);{const el=document.getElementById('chfx');if(el)el.classList.remove('water')}const G=JGS.gim;if(!G||CHS.t-G.msgT>1.5){if(G)G.msgT=CHS.t;toast(msg)}}
 /* ---- 길 건너는 거대 티라노 ---- */
 function jgAmbBuild(){JGS.amb={z:JG_AMB.map(([i,sd])=>({i,sd,st:0,t:0,hl:0,hit:false})),rex:null,box:null,ft:0};m3dLoad('trex2');for(const [i] of JG_AMB)jgSign(i-34,'🦖 공룡 횡단','큰 티라노가 길을 건너요!','#ff5a3c')}
-function jgAmbReset(){const A=JGS.amb;if(!A)return;A.z.forEach(z=>{z.st=0;z.t=0;z.hit=false;if(z.zone)z.zone.visible=false});if(A.rex)A.rex.visible=false}
+function jgAmbReset(){const A=JGS.amb;if(!A)return;A.z.forEach(z=>{z.st=0;z.t=0;z.hit=false;z.kt=null;z.k=0;z.kc=0;if(z.zone)z.zone.visible=false});if(A.kick)A.kick.a.value=0;if(A.rex)A.rex.visible=false}
 function jgAmbRex(){const A=JGS.amb;if(A.rex)return A.rex;const st=M3S.trex2;if(!st||!st.val)return null;if(!st.val.jgm){jgDinoMat('trex2',st.val.holder);st.val.jgm=1}chRootInit();
   const g=new THREE.Group(),h=st.val.holder.clone(true),S=JG_DINO.trex2.sc||5.2;h.scale.multiplyScalar(S);g.add(h);g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);
-  A.box=[b.min.x,b.max.x,b.min.y,(b.max.z-b.min.z)/2*.55,(b.max.z+b.min.z)/2];g.visible=false;CHS.root.add(g);return A.rex=g}
+  A.box=[b.min.x,b.max.x,b.min.y,(b.max.z-b.min.z)/2*.55,(b.max.z+b.min.z)/2];
+  /* 발차기용: 이 티라노만 재질을 따로(쫓는 티라노는 안 참), 발 자리(아래 20% 꼭짓점)로 맞는 범위 계산 */
+  A.kick={a:{value:0},s:{value:1}};h.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone()});jgDinoMat('trex2',h,A.kick);
+  {const v=new THREE.Vector3(),pt=[];let y0=1e9,y1=-1e9,mz=0;h.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position,sp=Math.max(1,Math.floor(P.count/8000));
+      if(!mz){const d=new THREE.Vector3(1,0,0).transformDirection(o.matrixWorld);mz=d.z>=0?1:-1}
+      for(let k=0;k<P.count;k+=sp){v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pt.push(v.x,v.y,v.z);if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y}});
+    const yc=y0+(y1-y0)*.2;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<pt.length;k+=3)if(pt[k+1]<yc){x0=Math.min(x0,pt[k]);x1=Math.max(x1,pt[k]);z0=Math.min(z0,pt[k+2]);z1=Math.max(z1,pt[k+2])}   /* 옆(z)은 두 발 사이까지 다 넣으면 넓어서 .7배 */
+    if(x0>x1){x0=b.min.x*.2;x1=b.max.x*.2;z0=-3;z1=3}A.ft={x0:x0-.6,x1:x1+.6,zc:(z0+z1)/2,zw:(z1-z0)/2*.7+.5,mz,R:4.5}}g.visible=false;CHS.root.add(g);return A.rex=g}
 /* 길 건너는 티라노 공격 범위 (2026-12-13, "발로 걷어찰 때 공격 범위 보여줘"):
    z.zone = 길을 가로지르는 빨강·노랑 줄무늬 띠(티라노가 걸어갈 길, 걷는 쪽으로 흐름) + 지금 몸이 있는 빨간 상자(= jgAmb의 맞는 범위 그대로).
    지나간 뒤쪽은 띠에서 빠짐. 쿵쿵 소리(st 1)부터 보임. 로컬 x = 걷는 방향(fx,fz), z = 그 옆 (티라노 그룹과 같은 축) */
@@ -5389,36 +5398,44 @@ function jgAmbZoneTex(k){const cv=document.createElement('canvas');cv.width=cv.h
     x.strokeStyle='rgba(255,230,200,.95)';x.lineWidth=6;x.strokeRect(3,3,122,122)}
   else{for(let q=-2;q<4;q++){x.fillStyle=q%2?'rgba(255,196,26,.8)':'rgba(255,36,18,.85)';x.beginPath();x.moveTo(q*64,0);x.lineTo(q*64+64,0);x.lineTo(q*64+128,128);x.lineTo(q*64+64,128);x.fill()}}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-function jgAmbZone(z){const A=JGS.amb,B=A.box,i=z.i,w=B[3]+1.2,R=HALF+3,fx=-z.sd*TN[i][0],fz=-z.sd*TN[i][1];
+function jgAmbZone(z){const A=JGS.amb,F=A.ft,i=z.i,w=F.zw,R=HALF+3,fx=-z.sd*TN[i][0],fz=-z.sd*TN[i][1];
   const mk=(tx)=>new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
   const pg=()=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);g.translate(.5,0,0);return g};
   const G=new THREE.Group();G.position.set(TP[i][0],(TY[i]||0)+.14,TP[i][1]);G.rotation.y=Math.atan2(-fz,fx);
-  const st=jgAmbZoneTex(0);st.repeat.set(2*R/11,2*w/11);st.anisotropy=8;const band=new THREE.Mesh(pg(),mk(st));band.scale.set(2*R,1,2*w);band.position.set(-R,0,B[4]);band.renderOrder=3;G.add(band);
-  const foot=new THREE.Mesh(pg(),mk(jgAmbZoneTex(1)));foot.scale.set(1,1,2*w);foot.position.set(0,.04,B[4]);foot.renderOrder=4;G.add(foot);
+  const st=jgAmbZoneTex(0);st.repeat.set(2*R/11,2*w/11);st.anisotropy=8;const band=new THREE.Mesh(pg(),mk(st));band.scale.set(2*R,1,2*w);band.position.set(-R,0,F.zc);band.renderOrder=3;G.add(band);
+  const foot=new THREE.Mesh(pg(),mk(jgAmbZoneTex(1)));foot.scale.set(1,1,2*w);foot.position.set(0,.04,F.zc);foot.renderOrder=4;G.add(foot);
   for(const s of[-1,1]){const e=new THREE.Mesh(pg(),new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
-    e.scale.set(2*R,1,.7);e.position.set(-R,.06,B[4]+s*(w+.35));e.renderOrder=4;G.add(e);(G.userData.ed=G.userData.ed||[]).push(e)}
+    e.scale.set(2*R,1,.7);e.position.set(-R,.06,F.zc+s*(w+.35));e.renderOrder=4;G.add(e);(G.userData.ed=G.userData.ed||[]).push(e)}
   G.userData.band=band;G.userData.foot=foot;G.userData.R=R;G.visible=false;MG.add(G);return G}
 function jgAmbViz(z,dt){const A=JGS.amb;if(z.st===0||z.st===3){if(z.zone)z.zone.visible=false;return}
-  if(!z.zone){if(!jgAmbRex()||!A.box)return;z.zone=jgAmbZone(z)}const G=z.zone,U=G.userData,B=A.box,R=U.R,t=CHS.t||0;G.visible=true;
+  if(!z.zone){if(!jgAmbRex()||!A.box)return;z.zone=jgAmbZone(z)}const G=z.zone,U=G.userData,F=A.ft,R=U.R,t=CHS.t||0;G.visible=true;
   U.band.material.map.offset.x-=dt*.9;   /* 줄무늬가 티라노가 걷는 쪽으로 흐름 */
   if(z.st===1){const k=.32+.18*Math.sin(t*9);U.band.material.opacity=k;U.foot.visible=false;U.band.scale.x=2*R;U.band.position.x=-R;U.ed.forEach(e=>{e.material.opacity=k*.8;e.scale.x=2*R;e.position.x=-R})}
-  else{const gx=-z.sd*z.hl-B[1],x0=Math.max(-R,gx+B[0]*.85),x1=gx+B[1]+1.2,pul=.5+.5*Math.sin(t*14);
+  else{const gx=-z.sd*z.hl-A.box[1],x0=Math.max(-R,gx+F.x0),x1=gx+F.x1,pul=.5+.5*Math.sin(t*14);
     /* 남은 띠 = 몸 뒤끝부터 길 끝까지 */
     const L=Math.max(.01,R-x0);U.band.scale.x=L;U.band.position.x=x0;U.band.material.opacity=.42+.12*pul;U.band.visible=L>.1;
     U.ed.forEach(e=>{e.scale.x=L;e.position.x=x0;e.material.opacity=.7+.3*pul;e.visible=L>.1});
-    const fl=Math.min(x1,R)-x0;U.foot.visible=fl>.1;if(fl>.1){U.foot.scale.x=fl;U.foot.position.x=x0;U.foot.material.opacity=.7+.3*pul}}}
+    const fl=Math.min(x1,R)-x0;U.foot.visible=fl>.1;if(fl>.1){U.foot.scale.x=fl;U.foot.position.x=x0;
+      /* 차가 오는 쪽으로 발차기 닿는 곳까지 (차는 순간 더 진하게) */
+      const s=z.side||1,ext=F.R*(.55+.45*(z.k||0)),lo=F.zc-F.zw-(s<0?ext:0),hi=F.zc+F.zw+(s>0?ext:0);U.foot.scale.z=hi-lo;U.foot.position.z=(lo+hi)/2;U.foot.material.opacity=Math.min(1,.7+.3*pul+(z.k||0)*.3)}}}
 function jgAmb(dt){const A=JGS.amb;if(!A)return;for(const z of A.z)jgAmbViz(z,dt);const v=Math.max(9,Math.hypot(c.vx,c.vz)),diff=CHS.diff||0,U=21;
   const lead=[.6,.78,.95][diff];for(const z of A.z){if(z.st===3)continue;const dm=chWd(z.i-ci)*SP,sd=z.sd,i=z.i;
     if(z.st===0){if(dm>0&&dm/v<6.2){z.st=1;z.t=0;z.w=0;toast('🦖 쿵… 쿵… 땅이 울려요! '+(sd>0?'오른쪽':'왼쪽')+' 숲에서 뭔가 나와요 — '+(sd>0?'왼쪽':'오른쪽')+'으로 빠져나가요!');jgRoar('trex2',.6,{x:TP[i][0]+TN[i][0]*sd*80,z:TP[i][1]+TN[i][1]*sd*80})}continue}
     if(z.st===1){z.t+=dt;z.w=(z.w||0)+dt;if(z.t>.55){z.t=0;thump(.5);hitK=Math.max(hitK,.22)}
       if(dm<-10){z.st=3;continue}if(dm/v<=60/U+lead||z.w>4&&dm<160){const g=jgAmbRex();if(!g){z.st=3;continue}if(A.cur&&A.cur!==z)A.cur.st=3;A.cur=z;
-        z.st=2;z.hl=sd*(HALF+60);z.hit=false;z.ft=0;g.visible=true;jgRoar('trex2',1.1,{x:TP[i][0]+TN[i][0]*sd*40,z:TP[i][1]+TN[i][1]*sd*40});hitK=Math.max(hitK,.6);toast('🦖 티라노가 길을 건너요! '+(sd>0?'왼쪽':'오른쪽')+' 끝으로 코앞을 빠져나가요!')}continue}
+        z.st=2;z.hl=sd*(HALF+60-(A.ft?A.box[1]-(A.ft.x0+A.ft.x1)/2:0));   /* 발이 길가 60m 밖에서 시작 (머리는 발보다 앞) */z.hit=false;z.ft=0;g.visible=true;jgRoar('trex2',1.1,{x:TP[i][0]+TN[i][0]*sd*40,z:TP[i][1]+TN[i][1]*sd*40});hitK=Math.max(hitK,.6);toast('🦖 티라노가 길을 건너요! '+(sd>0?'왼쪽':'오른쪽')+' 끝으로 코앞을 빠져나가요!')}continue}
     /* st 2: 걷기 — 내가 늦게 와도 빨리 와도 도착 lead초 전에 머리가 길가에 오게 걸음 빠르기를 맞춤 */
-    const g=A.rex,B=A.box;{const us=dm>0?clamp((z.hl*sd-(HALF+U*(dm/v-lead)))*3,3,36):U;z.hl-=sd*us*dt}const fx=-sd*TN[i][0],fz=-sd*TN[i][1],hp=tkAt(i,z.hl),gx=hp[0]-fx*B[1],gz=hp[1]-fz*B[1];g.position.set(gx,(TY[i]||0)-B[2]-.3,gz);g.rotation.y=Math.atan2(-fz,fx);
+    const g=A.rex,B=A.box;{const fo=A.ft?A.box[1]-(A.ft.x0+A.ft.x1)/2:0,us=dm>0?clamp(U+(z.hl*sd-(HALF-fo+U*(dm/v-lead)))*3,3,40):U;   /* 발(맞는 곳)이 도착 lead초 전에 길가에 */z.hl-=sd*us*dt}const fx=-sd*TN[i][0],fz=-sd*TN[i][1],hp=tkAt(i,z.hl),gx=hp[0]-fx*B[1],gz=hp[1]-fz*B[1];g.position.set(gx,(TY[i]||0)-B[2]-.3,gz);g.rotation.y=Math.atan2(-fz,fx);
     z.ft+=dt;if(z.ft>.62){z.ft=0;const d=Math.hypot(gx-c.x,gz-c.z);thump(Math.max(.2,1-d/260));hitK=Math.max(hitK,.7*clamp(1-d/200,0,1));for(let q=0;q<6;q++)puff(gx+(Math.random()-.5)*16,(TY[i]||0)+.6,gz+(Math.random()-.5)*16,(Math.random()-.5)*3,(Math.random()-.5)*3,0x8a7050)}
     jgKnock(hp[0],hp[1],B[3]+2,fx,fz,14);{const m=tkAt(i,z.hl+sd*(B[1]-B[0])*.4);jgKnock(m[0],m[1],B[3]+2,fx,fz,14)}
-    if(!z.hit&&!CHS.busted){const dx=c.x-gx,dz=c.z-gz,a=dx*fx+dz*fz,p=-dx*fz+dz*fx-B[4];if(a>B[0]*.85&&a<B[1]+1.2&&Math.abs(p)<B[3]+1.2&&!(AIR&&cy-(TY[ci]||0)>6)){z.hit=true;
-        if(diff===2)chBusted('길을 건너던 티라노에게 밟혔어요');else{jgFling(gx+fx*a,gz+fz*a,1.25,'🦖 티라노 발에 걷어차였어요!');jgRoar('trex',1)}}}
+    /* 발차기 (2026-12-13): 맞는 범위 = 발 자리만 + 차가 다가오면 그쪽 다리로 옆차기(최대 F.R m 더) */
+    const F=A.ft,dx=c.x-gx,dz=c.z-gz,a=dx*fx+dz*fz,p=-dx*fz+dz*fx,pd=p-F.zc,vp=-c.vx*fz+c.vz*fx,ac=(F.x0+F.x1)/2,ah=(F.x1-F.x0)/2;
+    z.side=pd>=0?1:-1;z.kc=(z.kc||0)-dt;
+    if(z.kt==null&&z.kc<=0&&Math.abs(a-ac)<ah+5&&Math.abs(pd)<F.zw+F.R+Math.abs(vp)*.32+2&&pd*vp<0){z.kt=0;z.ks=z.side;z.kb=false;A.kick.s.value=z.side*F.mz}
+    if(z.kt!=null){z.kt+=dt;const u=z.kt;z.k=u<.16?(u/.16)*(u/.16):u<.42?1:u<.8?1-(u-.42)/.38:0;if(z.k>.9&&!z.kb){z.kb=true;thump(.9);hitK=Math.max(hitK,.7);jgSnapSnd(.5)}if(u>=.8){z.kt=null;z.k=0;z.kc=.9}}
+    A.kick.a.value=z.k||0;
+    if(!z.hit&&!CHS.busted){const reach=F.zw+((z.k||0)>.45&&pd*z.ks>0?F.R*z.k:0);if(a>F.x0&&a<F.x1&&Math.abs(pd)<reach&&!(AIR&&cy-(TY[ci]||0)>6)){z.hit=true;
+        if(diff===2)chBusted('길을 건너던 티라노에게 밟혔어요');else{jgFling(gx+fx*a,gz+fz*a,1.25,(z.k||0)>.45?'🦖 티라노 발차기에 걷어차였어요!':'🦖 티라노 발에 걷어차였어요!');jgRoar('trex',1)}}}
     if(z.hl*sd<-(HALF+(B[1]-B[0])+20)){z.st=3;g.visible=false;A.cur=null}}}
 /* ---- 심장 소리 + 빨간 화면 가장자리 (쫓는 티라노가 가까울 때) ---- */
 function jgFear(dt,on){const J=JGS;let el=J.fearEl;if(!el){el=J.fearEl=document.createElement('div');el.id='jgFear';el.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,rgba(150,0,0,.55) 82%,rgba(90,0,0,.9) 100%)';document.body.appendChild(el)}
