@@ -4475,7 +4475,7 @@ function chCrunch(k,v){if(!AC||AC.state!=='running'||v<.08)return;if(JG()){jgThu
 function chPolStart(){
   CHS.on=true;CHS.spawnT=0;const D=chD();for(let q=0;q<D.n0;q++)chPolSpawn(q);
   const b=document.getElementById('chBan');if(b){b.textContent=JG()?'🦖 공룡 출몰!':'🚨 경찰 출동!';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}CHS.banT=2.6;document.body.classList.add('chpol');
-  if(JG()){toast('🦖 공룡이 깨어났어요! 잡아먹히지 말고 배까지 도망쳐요 (난이도: '+D.name+')');jgRoar('trex',1);return}
+  if(JG()){toast('🦖 공룡이 깨어났어요! 잡아먹히지 말고 배까지 도망쳐요 (난이도: '+D.name+')');jgHowl();return}
   toast('🚨 경찰 출동! 잡히지 말고 도망쳐요 (난이도: '+D.name+')');chSirenSet(1)}
 function chPolModel(p){
   const want=JG()?JG_POL[CHS.pol.indexOf(p)%JG_POL.length]:'police';
@@ -4928,7 +4928,8 @@ function jgFrame(dt,t){const J=JGS;JGU.t.value=t;
   /* 동굴 안은 어둡게 */
   {const want=jgInTun(ci)?1:0;J.dk+=(want-J.dk)*Math.min(1,dt*2.5);const D=MAPS.jungle;if(S.fog&&(J.dk>.002||J.dkOn)){J.dkOn=J.dk>.002;S.fog.color.setHex(D.fog[0]).lerp(_chDark,J.dk*.85);S.fog.near=D.fog[1]*(1-J.dk)+8*J.dk;S.fog.far=D.fog[2]*(1-J.dk)+160*J.dk;S.background.copy(S.fog.color)}}
   if(!started||MODE==='replay')return;
-  jgEat(dt);{const act=!HOLD&&!CHS.busted&&CHS.sink<=0;jgLava(dt,act);if(act){jgGim(dt);jgRidge(dt);jgAmb(dt)}jgFear(dt,act)}
+  jgEat(dt);{const act=!HOLD&&!CHS.busted&&CHS.sink<=0;jgLava(dt,act);if(act){jgGim(dt);jgRidge(dt);jgAmb(dt);jgAmbRoar(dt)}jgFear(dt,act)}
+  if(J.howlT>0){J.howlT-=dt;hitK=Math.max(hitK,.5*Math.min(1,J.howlT/2)*(.6+.4*Math.sin(t*23)))}
   /* 큰 공룡: 울음 + 쿵쿵 발소리·흔들림 */
   for(const p of CHS.pol){if(p.st!==0||!p.mt||!JG_DINO[p.mt])continue;const P=JG_DINO[p.mt],d=Math.hypot(p.x-c.x,p.z-c.z);
     p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<450){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5;if(d<260)hitK=Math.max(hitK,.5*(1-d/260))}
@@ -4944,13 +4945,15 @@ function jgNoise(){if(JGS.nb&&JGS.nb.sampleRate===AC.sampleRate)return JGS.nb;co
 function jgShaper(){if(JGS.ws&&JGS.ws.context===AC)return JGS.ws;const w=AC.createWaveShaper(),n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*3.2)}w.curve=cv;return w}
 function jgRoar(kind,vol,src){if(!AC||AC.state!=='running')return;const now=AC.currentTime,J=JGS;if(now-(J.rT[kind]||-9)<(kind==='raptor'||kind==='yelp'?.35:1.3))return;J.rT[kind]=now;
   vol=(vol==null?1:vol)*({trex:.6,trex2:.55,shadow:1.1,raptor:3.2,yelp:2.2}[kind]||1);let pan=0;if(src){const d=Math.hypot(src.x-c.x,src.z-c.z);vol*=clamp(1.15-d/240,.06,1);const a=Math.atan2(src.z-c.z,src.x-c.x)-c.h;pan=clamp(Math.sin(a),-1,1)*.7}
-  if(vol<.03)return;const out=AC.createGain();out.gain.value=vol;let dst=AC.destination;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;p.connect(dst);dst=p}out.connect(dst);
+  if(vol<.03)return;let out=AC.createGain();out.gain.value=vol;let dst=AC.destination;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;p.connect(dst);dst=p}out.connect(dst);
   const T=now+.02,pts=(prm,L)=>{prm.setValueAtTime(L[0][1],T+L[0][0]);for(let q=1;q<L.length;q++)prm.linearRampToValueAtTime(L[q][1],T+L[q][0])};
   const env=(L)=>{const g=AC.createGain();g.gain.value=0;pts(g.gain,L);g.connect(out);return g};
   const osc=(type,F,E,filt,vib)=>{const o=AC.createOscillator();o.type=type;pts(o.frequency,F);let n=o;if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(T);l.stop(T+E[E.length-1][0]+.1)}
     if(filt)filt.forEach(([ty,f,q])=>{const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;n.connect(b);n=b});n.connect(env(E));o.start(T);o.stop(T+E[E.length-1][0]+.1)};
   const nz=(E,filt,am)=>{const s=AC.createBufferSource();s.buffer=jgNoise();let n=s;filt.forEach(([ty,f,q])=>{const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;n.connect(b);n=b});const g=env(E);
     if(am){const m=AC.createGain();m.gain.value=.5;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=am;lg.gain.value=.5;l.connect(lg);lg.connect(m.gain);n.connect(m);m.connect(g);l.start(T);l.stop(T+E[E.length-1][0]+.1)}else n.connect(g);s.start(T,Math.random());s.stop(T+E[E.length-1][0]+.1)};
+  if((kind==='trex'||kind==='trex2')&&ROARB){/* 녹음 울음(짧은 구간 하나를 골라) + 밑에 합성 울림을 작게 */
+    const sd=src?Math.hypot(src.x-c.x,src.z-c.z):0;jgRec(out,JG_RSEG[Math.floor(Math.random()*JG_RSEG.length)],kind==='trex2'?.84:1,2.4,sd);const so=AC.createGain();so.gain.value=.35;so.connect(out);out=so}
   if(kind==='trex'||kind==='trex2'){const k2=kind==='trex2',sc=k2?1.25:1,D=k2?3.1:2.6;
     /* 낮은 웅웅(입 다문 울림, 악어·타조처럼) + 거친 목 울림(찌그러뜨림) + 숨소리, trex2는 코끼리 같은 높은 소리가 처음에 섞임 */
     {const o=AC.createOscillator();o.type='sawtooth';pts(o.frequency,[[0,60*sc],[.45,118*sc],[1.4,92*sc],[D,44*sc]]);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=7;lg.gain.value=7;l.connect(lg);lg.connect(o.frequency);
@@ -4968,6 +4971,31 @@ function jgRoar(kind,vol,src){if(!AC||AC.state!=='running')return;const now=AC.c
     for(const t0 of[0,.3]){osc('square',[[t0,520],[t0+.08,780],[t0+.22,470]],[[t0,0],[t0+.03,.22],[t0+.18,.12],[t0+.24,0]],[['bandpass',1500,4]]);nz([[t0,0],[t0+.03,.12],[t0+.22,0]],[['bandpass',2600,2]])}}
   else if(kind==='yelp'){/* 맞은 랩터: 내려가는 비명 */
     osc('sawtooth',[[0,1250],[.34,420]],[[0,0],[.02,.4],[.3,.2],[.36,0]],[['bandpass',1400,3]],[18,30]);nz([[0,0],[.02,.25],[.2,0]],[['bandpass',2400,1.5]])}}
+/* ---------- 티라노 녹음 울음 (2026-12-13) ----------
+   JG_RSEG: 녹음에서 잘라 쓰는 짧은 울음 구간 [시작, 끝](초). JG_HOWL: 공룡 출몰 때 크게 트는 긴 하울링.
+   jgRec: 구간을 틀고(앞뒤 페이드, 낮은 소리 강조), 멀수록 높은 소리를 깎음(멀리서 울리는 느낌).
+   jgHowl: 공룡 출몰! — 아주 크게(압축기로 찢어지지 않게) + 32Hz 울림 + 화면 흔들림 5초.
+   jgAmbRoar: 정글 달리는 동안 14~28초마다 맵 어딘가(150~420m 떨어진 숲)에서 티라노가 울음. */
+const JG_RSEG=[[0,1.05],[1.35,2.45],[2.5,4.3],[8.7,10.35],[10.35,12.3]],JG_HOWL=[1.35,8.7];
+function jgRec(dst,seg,rate,gain,dist){if(!ROARB)return 0;const s=AC.createBufferSource();s.buffer=ROARB;rate*=.97+Math.random()*.06;s.playbackRate.value=rate;
+  const T=AC.currentTime+.02,L=(seg[1]-seg[0])/rate,g=AC.createGain();g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(gain,T+.05);g.gain.setValueAtTime(gain,T+Math.max(.06,L-.35));g.gain.linearRampToValueAtTime(0,T+L);
+  const ls=AC.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=140;ls.gain.value=6;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=clamp(9000-(dist||0)*22,550,9000);
+  s.connect(ls);ls.connect(lp);lp.connect(g);g.connect(dst);s.start(T,seg[0],L*rate+.02);s.stop(T+L+.05);return L}
+function jgHowl(){JGS.howlT=5.2;hitK=Math.max(hitK,.9);if(!AC||AC.state!=='running')return;if(!ROARB){jgRoar('trex',1.6);return}JGS.rT.trex=JGS.rT.trex2=AC.currentTime+5;
+  const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=6;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.25;const mk=AC.createGain();mk.gain.value=1.6;cp.connect(mk);mk.connect(AC.destination);
+  const L=jgRec(cp,JG_HOWL,.92,3.2,0);
+  {const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime;o.type='sine';o.frequency.setValueAtTime(30,T);o.frequency.linearRampToValueAtTime(42,T+1.2);o.frequency.linearRampToValueAtTime(26,T+L);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.9,T+.6);g.gain.linearRampToValueAtTime(.6,T+L*.7);g.gain.linearRampToValueAtTime(0,T+L);o.connect(g);g.connect(cp);o.start(T);o.stop(T+L+.1)}}
+function jgAmbRoar(dt){const J=JGS;J.arT=(J.arT==null?9:J.arT)-dt;if(J.arT>0)return;J.arT=14+Math.random()*14;
+  const sd=Math.random()<.5?1:-1,d=150+Math.random()*270,ah=(Math.random()-.3)*300,i=(ci+Math.round(ah/SP)+N)%N;
+  jgRoar(Math.random()<.5?'trex':'trex2',1.3,{x:TP[i][0]+TN[i][0]*sd*d,z:TP[i][1]+TN[i][1]*sd*d})}
+/* 익룡 3D 모델 (2026-12-13, 사용자 USDZ "Pterosaur_Quetzalcoatlus" → assets/models/ptero.glb, 날개폭 9.9m를 약 32m로 크게).
+   불러오기 전·실패하면 예전 원뿔 익룡 그대로. 날개짓은 셰이더: 몸통 옆 0.7m 밖(모델 x)을 위아래로 접음(JGS.ptU = 각도). */
+JGS.ptU={value:0};
+function jgPtModel(k){if(k.mdl)return;const st=M3S.ptero;if(!st||!st.val)return;
+  if(!st.val.ptm){st.val.ptm=1;st.val.holder.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{m.side=THREE.DoubleSide;m.onBeforeCompile=sh=>{sh.uniforms.jgPtA=JGS.ptU;
+    sh.vertexShader='uniform float jgPtA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float ax=abs(transformed.x),d=max(ax-70.,0.);transformed.x=sign(transformed.x)*(min(ax,70.)+d*cos(jgPtA));transformed.z-=d*sin(jgPtA);}')};m.needsUpdate=true})})}
+  const w=new THREE.Group(),h=st.val.holder.clone(true);h.position.x=-4;w.add(h);w.scale.setScalar(1.54);k.g.children.forEach(o=>o.visible=false);k.g.add(w);k.mdl=w;
+  w.traverse(o=>{if(o.isMesh)o.frustumCulled=false})}
 /* ---------- 정글 기믹 (2026-12-12): 굴러오는 바위 · 익룡 급강하 · 쓰러지는 나무 ----------
    JG_ROCKZ: 낙석 구간(코스 칸) — 다가가면 산 쪽에서 바위 3개가 길을 가로질러 굴러옴, 맞으면 크게 느려짐.
    JG_PTZ: 익룡 구간 — 빨간 원(내가 갈 자리)에 익룡이 1.6초 뒤 내리꽂힘, 원 안이면 느려짐.
@@ -4999,8 +5027,8 @@ function jgGimBuild(){const G=JGS.gim={rz:[],rocks:[],pt:[],ring:[],atk:null,ptT
     for(let q=0;q<8;q++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(2.4+Math.random()*1.8,0),leaf);s.position.set((Math.random()-.5)*5,L-2.5+(Math.random()-.5)*4,(Math.random()-.5)*5);g.add(s)}
     for(let q=0;q<4;q++){const r=new THREE.Mesh(new THREE.ConeGeometry(.5,3,5),bark);r.position.set(Math.cos(q*1.6)*1.2,.6,Math.sin(q*1.6)*1.2);r.rotation.set(Math.sin(q*1.6)*.9,0,-Math.cos(q*1.6)*.9);g.add(r)}
     MG.add(g);G.tz.push({i,sg,L,g,st:0,t:0,ob:null,blk:null,ax:new THREE.Vector3(Math.cos(TH[i])*-sg,0,Math.sin(TH[i])*-sg)})}}
-function jgGimReset(){if(JG())selfModel(CARID);   /* 잡아먹히는 연출용 3인칭 차 미리 */
-jgRidgeReset();jgAmbReset();if(JGS.lava)JGS.lava.in=0;const G=JGS.gim;if(!G)return;G.rocks.forEach(r=>{r.on=false;r.m.visible=false});G.rz.forEach(z=>z.done=false);G.atk=null;G.ptT=2;G.ptIn=-1;G.pt.forEach(p=>p.g.visible=false);G.ring.forEach(r=>r.g.visible=false);
+function jgGimReset(){if(JG()){selfModel(CARID);m3dLoad('ptero')}   /* 잡아먹히는 연출용 3인칭 차 미리 */
+jgRidgeReset();jgAmbReset();JGS.howlT=0;JGS.arT=9;if(JGS.lava)JGS.lava.in=0;const G=JGS.gim;if(!G)return;G.rocks.forEach(r=>{r.on=false;r.m.visible=false});G.rz.forEach(z=>z.done=false);G.atk=null;G.ptT=2;G.ptIn=-1;G.pt.forEach(p=>p.g.visible=false);G.ring.forEach(r=>r.g.visible=false);
   for(const z of G.tz){z.st=0;z.t=0;z.g.quaternion.identity();z.g.position.y=TY[z.i];if(z.ob){const k=TOBS.indexOf(z.ob);if(k>=0)TOBS.splice(k,1);const k2=TOBS.indexOf(z.ob2);if(k2>=0)TOBS.splice(k2,1);z.ob=z.ob2=null}if(z.blk){z.blk.forEach(([j,v])=>CHS.blk[j]=v);z.blk=null}}}
 function jgHitCar(k,msg){c.vx*=k;c.vz*=k;hitK=Math.max(hitK,.9);clang(1);const G=JGS.gim;if(CHS.t-G.msgT>2.5){G.msgT=CHS.t;toast(msg)}}
 function jgKnock(x,z,r,dx,dz,f){for(const o of CHS.cars){if(o.st!==0)continue;const ex=o.x-x,ez=o.z-z;if(ex*ex+ez*ez>(r+1.4)**2)continue;chFree(o);o.vx+=dx*f;o.vz+=dz*f;o.vy=4+Math.random()*3;o.wv=(Math.random()-.5)*4;o.dmg+=30}}
@@ -5021,11 +5049,11 @@ function jgGim(dt){const G=JGS.gim;if(!G)return;const v=Math.hypot(c.vx,c.vz),py
   if(!G.atk&&zi>=0){G.ptT-=dt;if(G.ptT<=0){const T=1.6,n=TN[ci],off=(Math.random()-.5)*7;let tx=c.x+c.vx*T+n[0]*off,tz=c.z+c.vz*T+n[1]*off;const ti=nearest(tx,tz,ci,60);
       const lt=(tx-TP[ti][0])*TN[ti][0]+(tz-TP[ti][1])*TN[ti][1],cl=clamp(lt,-HALF+2,HALF-2);tx+=TN[ti][0]*(cl-lt);tz+=TN[ti][1]*(cl-lt);const ty=TY[ti]||0,sd=Math.random()<.5?1:-1,fx=Math.cos(TH[ti]),fz=Math.sin(TH[ti]);
       G.atk={t:0,T,tx,tz,ty,s:[tx+n[0]*sd*45+fx*150,ty+30,tz+n[1]*sd*45+fz*150],e:[tx-fx*70-n[0]*sd*40,ty+55,tz-fz*70-n[1]*sd*40],k:G.pt[0],r:G.ring[0],hit:false};
-      G.atk.k.g.visible=G.atk.r.g.visible=true;G.atk.r.g.position.set(tx,ty+.25,tz);jgScreech(.45)}}
+      jgPtModel(G.atk.k);G.atk.k.g.visible=G.atk.r.g.visible=true;G.atk.r.g.position.set(tx,ty+.25,tz);jgScreech(.45)}}
   if(G.atk){const A=G.atk;A.t+=dt;const P=A.k.g;let a,b,u,mid;
     if(A.t<A.T){u=A.t/A.T;a=A.s;b=[A.tx,A.ty+2.2,A.tz];mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+4,(a[2]+b[2])/2]}else{u=Math.min(1,(A.t-A.T)/1.3);a=[A.tx,A.ty+2.2,A.tz];b=A.e;mid=[(a[0]+b[0])/2,a[1]+4,(a[2]+b[2])/2]}
     const q=(i)=>(1-u)*(1-u)*a[i]+2*(1-u)*u*mid[i]+u*u*b[i],q2=(i)=>2*(1-u)*(mid[i]-a[i])+2*u*(b[i]-mid[i]);P.position.set(q(0),q(1),q(2));const dx=q2(0),dy=q2(1),dz=q2(2);P.rotation.set(0,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)));
-    const fold=A.t<A.T?.15+.35*u:0,fl=A.t<A.T?Math.sin(A.t*9)*.25:Math.sin(A.t*16)*.6;A.k.wings[0].rotation.x=-(fold+fl);A.k.wings[1].rotation.x=fold+fl;
+    const fold=A.t<A.T?.15+.35*u:0,fl=A.t<A.T?Math.sin(A.t*9)*.25:Math.sin(A.t*16)*.6;A.k.wings[0].rotation.x=-(fold+fl);A.k.wings[1].rotation.x=fold+fl;JGS.ptU.value=A.t<A.T?.42-.55*u+.22*Math.sin(A.t*9):.75*Math.sin(A.t*16);
     const rk=Math.min(1,A.t/A.T);A.r.ring.material.opacity=.4+.6*Math.abs(Math.sin(A.t*(6+10*rk)));A.r.disc.material.opacity=.1+.25*rk;A.r.g.scale.setScalar(1.15-.15*rk);
     if(A.t>=A.T&&!A.hit){A.hit=true;A.r.g.visible=false;const d=Math.hypot(c.x-A.tx,c.z-A.tz);jgScreech(Math.max(.3,1-d/120));if(d<5.6&&Math.abs(py-A.ty)<4){jgHitCar(.6,'🦅 익룡이 덮쳤어요!');hitK=1}jgKnock(A.tx,A.tz,4.5,Math.cos(TH[ci]),Math.sin(TH[ci]),6);
       for(let k=0;k<8;k++)puff(A.tx+(Math.random()-.5)*8,A.ty+.6,A.tz+(Math.random()-.5)*8,(Math.random()-.5)*4,(Math.random()-.5)*4,0x8a7050)}
@@ -7192,8 +7220,10 @@ const CRASH_S="DATAURI";
 const CRASH_M="DATAURI";
 const CRASH_L="DATAURI";
 const CRASH_X="DATAURI";   /* 폭발: 사용자 사고 녹음 2개를 낮게·길게 섞음 (assets/sounds/crash_x.mp3) */
-var CRB=null,CRBL=0;
-function crashLoad(){if(CRBL||!AC)return;CRBL=1;Promise.all([CRASH_S,CRASH_M,CRASH_L,CRASH_X].map(u=>AC.decodeAudioData(b64buf(u)))).then(b=>{CRB=b}).catch(()=>{CRBL=0})}
+/* 티라노 울음 = 사용자 녹음 (assets/sounds/original/trex_roar.mp3 → 소리 크기 맞춤 assets/sounds/trex_roar.mp3, 12.8초, 2026-12-13) */
+const TREX_ROAR="DATAURI";
+var CRB=null,CRBL=0,ROARB=null,ROARL=0;
+function crashLoad(){if(AC&&!ROARL){ROARL=1;AC.decodeAudioData(b64buf(TREX_ROAR)).then(b=>{ROARB=b}).catch(()=>{ROARL=0})}if(CRBL||!AC)return;CRBL=1;Promise.all([CRASH_S,CRASH_M,CRASH_L,CRASH_X].map(u=>AC.decodeAudioData(b64buf(u)))).then(b=>{CRB=b}).catch(()=>{CRBL=0})}
 /* k: 0~1 세기, vol: 소리 크기 */
 function crashPlay(k,vol){if(!CRB)return false;const s=AC.createBufferSource();s.buffer=CRB[k>.75?2:k>.42?1:0];s.playbackRate.value=.9+Math.random()*.2;
   const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(AC.destination);s.start();return true}
@@ -8363,7 +8393,7 @@ const M3D={
   supra:{paint:/^Paint$/,col:0xe9e9ec,glass:/glass|window/i,dark:/^(Parchii|Plastik dashboard|Rpm kilometer|Interior|Farman|Pedal)$/,rim:/^Aluminium$/,win:/^glass$/i,pl:[.5,-2.27]},   /* 슈퍼 화이트 */
   h2r:{paint:null,bike:true,rotY:Math.PI,fix:true},   /* fix: 어두운 거울 금속 → 검정 광택 페인트 (예전엔 하늘을 비춰 은색·파랑으로 보였음) */
   f1:{paint:null,pl:null},
-  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},demon:{paint:null,pl:null,redL:true},vortex:{paint:null,pl:null},raptor1:{paint:null,pl:null},trex1:{paint:null,pl:null},trex2:{paint:null,pl:null},shadow:{paint:null,pl:null},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
+  mcl39:{paint:null,pl:null},  w17:{paint:null,pl:null},rb22:{paint:null,pl:null},battle:{paint:null,pl:null,stMax:.26},demon:{paint:null,pl:null,redL:true},vortex:{paint:null,pl:null},raptor1:{paint:null,pl:null},ptero:{paint:null,pl:null},trex1:{paint:null,pl:null},trex2:{paint:null,pl:null},shadow:{paint:null,pl:null},police:{paint:null,pl:null},   /* BATTLE CAR(사용자 USDZ), 경찰차(Sketchfab "Los Angeles Police Department car" by Mateusz Woliński, CC-BY-4.0) */
   xcient:{paint:null,pl:null,wr:.66,dress:b=>trDress(b)},   /* 트럭: Sketchfab "Truck"(ROY, CC-BY) 길이 14m, 바퀴 4축(WHEEL_FL/FR, FL2/FR2 = 앞 두 축 조향, RL/RR, RL2/RR2) */   /* Mercedes W17 2026: Sketchfab gltf(CC-BY, Dave Love) → glb, 원래 색(타이어 글씨 흰색), 앞이 +z */
    /* McLaren MCL39 2025: USDZ를 glb로 바꿈, 원래 색, 앞이 +z */   /* Ferrari F1 2019: 원래 색 그대로, 앞이 +z */
   cbr:{paint:null,bike:true,rotY:0}   /* Honda CBR600RR: 무비스타 색으로 다시 칠한 텍스처, 앞이 +x */   /* 오토바이: 모델 앞이 -x라 반 바퀴 돌림, 바퀴 분리 없음 */
