@@ -99,6 +99,7 @@ body:not(.chase) #start .cars button[data-car=battle],body:not(.chase) #start .c
 #chPop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;opacity:0;font:900 italic clamp(22px,3.4vw,40px) system-ui,sans-serif;color:#ffd24a;text-shadow:0 2px 0 #b03010,0 0 18px #ff7a1a;white-space:nowrap}#chPop.on{animation:chpop 1s ease-out}@keyframes chpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}}
 #chfx{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(255,200,120,.3) 10%,rgba(255,90,20,.75) 100%)}#chfx.water{background:radial-gradient(ellipse at 50% 40%,rgba(60,130,190,.55) 10%,rgba(8,30,60,.95) 100%)}
 #chh.near{animation:chhn .35s steps(2) infinite}#chh.near .bar i{background:#ff2a2a}@keyframes chhn{0%{background:#5a0c0ccc}50%{background:#0b0d14cc}}
+#jgJaw{position:fixed;inset:0;z-index:55;pointer-events:none;display:none}#jgJaw.on{display:block}#jgJaw.blk{background:#000!important;transition:background .5s}#jgJaw .jt,#jgJaw .jb{position:absolute;left:-2%;width:104%;height:57%}#jgJaw .jt{top:0}#jgJaw .jb{bottom:0;transform-origin:50% 50%}#jgJaw i{position:absolute;left:0;right:0;top:0;bottom:9vh;background:linear-gradient(#120101,#4a0707 60%,#8c1616)}#jgJaw b{position:absolute;left:0;right:0;bottom:-2vh;height:13vh;background:linear-gradient(#efe4c2,#b9a774)}body.jgeat .cab,body.jgeat #bk{visibility:hidden}
 #chOver{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.72);backdrop-filter:blur(3px)}#chOver.on{display:flex}body:not(.chase) #chOver{display:none}
 #chOver .box{min-width:min(420px,90vw);padding:22px 26px;border-radius:18px;background:linear-gradient(160deg,#151a2c,#0b0e18);border:2px solid #ff3a3a;box-shadow:0 0 40px #ff2a2a66,0 0 70px #2a6cff44;text-align:center;color:#eef2ff;font:700 14px system-ui,sans-serif}
 #chOver h2{margin:0 0 6px;font:900 clamp(30px,5vw,52px)/1.05 system-ui,sans-serif;color:#ffd24a;text-shadow:0 0 18px #ff2a2a}#chOver .r{margin:0 0 12px;color:#ffb0a8}
@@ -3712,7 +3713,7 @@ function chObb(x,z,h,hl,hw){const fx=Math.cos(c.h),fz=Math.sin(c.h),dx=x-c.x,dz=
 function chCatch(dt){
   if(CHS.shield>0){CHS.shield-=dt;return}if(CHS.busted||MODE==='replay')return;
   for(const r of CHS.rb)if(chObb(r.x,r.z,r.h,2.5,1))return chBusted('바리케이드 경찰차에 닿았어요');
-  const py=chPY();for(const p of CHS.pol)if(p.st===0&&Math.abs((p.gy||0)-py)<3&&chObb(p.x,p.z,p.h,p.hl-.05,p.hw-.05))return chBusted(JG()?(JG_DINO[p.mt]||{}).nm+'에게 잡혔어요':'경찰차에 닿았어요')}
+  const py=chPY();for(const p of CHS.pol)if(p.st===0&&Math.abs((p.gy||0)-py)<3&&chObb(p.x,p.z,p.h,p.hl-.05,p.hw-.05)){chBusted(JG()?(JG_DINO[p.mt]||{}).nm+'에게 잡혔어요':'경찰차에 닿았어요');if(JG())jgEatStart(p);return}}
 function chBusted(why,ttl){
   if(CHS.busted)return;CHS.busted=true;CHS.ttl=ttl||'';CHS.overT=lapStart===null?0:performance.now()-lapStart;CHS.why=why||'';HOLD=true;
   {const sp=Math.hypot(c.vx,c.vz);hitK=Math.max(hitK,Math.min(1,sp/20));clang(Math.min(1,sp/14));c.vx*=.2;c.vz*=.2}
@@ -3726,7 +3727,7 @@ function chOverShow(){
   const st=el.querySelector('.st');st.textContent='';
   [['⏱ 달린 시간',fmt(CHS.overT)],['🏁 진행',Math.min(99,Math.floor(prog/LAPEND*100))+'%'],[JG()?'🦖 쓰러뜨린 랩터':'💥 부순 차',CHS.kills+(JG()?'마리':'대')],['🔥 최고 콤보','×'+CHS.maxCombo],['🚔 난이도',CH_DIFF[CHS.diff].name]].forEach(([a,v])=>{const d=document.createElement('div');const i=document.createElement('i');i.textContent=a;const s=document.createElement('b');s.textContent=v;d.append(i,s);st.appendChild(d)});
   el.classList.add('on')}
-function chOverHide(){const el=document.getElementById('chOver');if(el)el.classList.remove('on');clearTimeout(CHS.overTm)}
+function chOverHide(){jgEatStop();const el=document.getElementById('chOver');if(el)el.classList.remove('on');clearTimeout(CHS.overTm)}
 {const a=document.getElementById('chAgain'),h=document.getElementById('chHome');
   if(a)a.onclick=()=>{chOverHide();if(!chMap()||!started)return;reset();soloCount()};
   if(h)h.onclick=()=>{chOverHide();goBack()}}
@@ -4315,6 +4316,7 @@ function chPolRamp(p,dt){
   const sl=sc.sl?sc.sl[k]:0;p.gy=sc.y?sc.y[k]+sl*du:0;p.m.position.set(p.x,p.gy,p.z);p.m.rotation.set(0,-p.h,Math.atan(sl||0));chPolWheels(p,p.v,dt);
   return true}
 function chPolAI(p,dt){
+  if(p.eat)return;   /* 잡아먹는 연출 중 (jgEat) */
   if(p.on&&chPolRamp(p,dt))return;
   const D=chD(),sci=CHS.scI,pvR=Math.hypot(c.vx,c.vz),pv=sci?pvR:Math.max(0,c.vx*Math.cos(TH[ci])+c.vz*Math.sin(TH[ci])),gap=chWd(CHS.ps-p.s)*SP;
   /* 내가 램프에 있으면: 입구 뒤 경찰은 램프로 들어감 */
@@ -4926,7 +4928,7 @@ function jgFrame(dt,t){const J=JGS;JGU.t.value=t;
   /* 동굴 안은 어둡게 */
   {const want=jgInTun(ci)?1:0;J.dk+=(want-J.dk)*Math.min(1,dt*2.5);const D=MAPS.jungle;if(S.fog&&(J.dk>.002||J.dkOn)){J.dkOn=J.dk>.002;S.fog.color.setHex(D.fog[0]).lerp(_chDark,J.dk*.85);S.fog.near=D.fog[1]*(1-J.dk)+8*J.dk;S.fog.far=D.fog[2]*(1-J.dk)+160*J.dk;S.background.copy(S.fog.color)}}
   if(!started||MODE==='replay')return;
-  {const act=!HOLD&&!CHS.busted&&CHS.sink<=0;jgLava(dt,act);if(act){jgGim(dt);jgRidge(dt);jgAmb(dt)}jgFear(dt,act)}
+  jgEat(dt);{const act=!HOLD&&!CHS.busted&&CHS.sink<=0;jgLava(dt,act);if(act){jgGim(dt);jgRidge(dt);jgAmb(dt)}jgFear(dt,act)}
   /* 큰 공룡: 울음 + 쿵쿵 발소리·흔들림 */
   for(const p of CHS.pol){if(p.st!==0||!p.mt||!JG_DINO[p.mt])continue;const P=JG_DINO[p.mt],d=Math.hypot(p.x-c.x,p.z-c.z);
     p.rt=(p.rt||3)-dt;if(p.rt<=0&&d<450){jgRoar(P.roar,1,p);p.rt=4+Math.random()*5;if(d<260)hitK=Math.max(hitK,.5*(1-d/260))}
@@ -4997,7 +4999,8 @@ function jgGimBuild(){const G=JGS.gim={rz:[],rocks:[],pt:[],ring:[],atk:null,ptT
     for(let q=0;q<8;q++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(2.4+Math.random()*1.8,0),leaf);s.position.set((Math.random()-.5)*5,L-2.5+(Math.random()-.5)*4,(Math.random()-.5)*5);g.add(s)}
     for(let q=0;q<4;q++){const r=new THREE.Mesh(new THREE.ConeGeometry(.5,3,5),bark);r.position.set(Math.cos(q*1.6)*1.2,.6,Math.sin(q*1.6)*1.2);r.rotation.set(Math.sin(q*1.6)*.9,0,-Math.cos(q*1.6)*.9);g.add(r)}
     MG.add(g);G.tz.push({i,sg,L,g,st:0,t:0,ob:null,blk:null,ax:new THREE.Vector3(Math.cos(TH[i])*-sg,0,Math.sin(TH[i])*-sg)})}}
-function jgGimReset(){jgRidgeReset();jgAmbReset();if(JGS.lava)JGS.lava.in=0;const G=JGS.gim;if(!G)return;G.rocks.forEach(r=>{r.on=false;r.m.visible=false});G.rz.forEach(z=>z.done=false);G.atk=null;G.ptT=2;G.ptIn=-1;G.pt.forEach(p=>p.g.visible=false);G.ring.forEach(r=>r.g.visible=false);
+function jgGimReset(){if(JG())selfModel(CARID);   /* 잡아먹히는 연출용 3인칭 차 미리 */
+jgRidgeReset();jgAmbReset();if(JGS.lava)JGS.lava.in=0;const G=JGS.gim;if(!G)return;G.rocks.forEach(r=>{r.on=false;r.m.visible=false});G.rz.forEach(z=>z.done=false);G.atk=null;G.ptT=2;G.ptIn=-1;G.pt.forEach(p=>p.g.visible=false);G.ring.forEach(r=>r.g.visible=false);
   for(const z of G.tz){z.st=0;z.t=0;z.g.quaternion.identity();z.g.position.y=TY[z.i];if(z.ob){const k=TOBS.indexOf(z.ob);if(k>=0)TOBS.splice(k,1);const k2=TOBS.indexOf(z.ob2);if(k2>=0)TOBS.splice(k2,1);z.ob=z.ob2=null}if(z.blk){z.blk.forEach(([j,v])=>CHS.blk[j]=v);z.blk=null}}}
 function jgHitCar(k,msg){c.vx*=k;c.vz*=k;hitK=Math.max(hitK,.9);clang(1);const G=JGS.gim;if(CHS.t-G.msgT>2.5){G.msgT=CHS.t;toast(msg)}}
 function jgKnock(x,z,r,dx,dz,f){for(const o of CHS.cars){if(o.st!==0)continue;const ex=o.x-x,ez=o.z-z;if(ex*ex+ez*ez>(r+1.4)**2)continue;chFree(o);o.vx+=dx*f;o.vz+=dz*f;o.vy=4+Math.random()*3;o.wv=(Math.random()-.5)*4;o.dmg+=30}}
@@ -5205,6 +5208,59 @@ function jgFear(dt,on){const J=JGS;let el=J.fearEl;if(!el){el=J.fearEl=document.
   el.style.opacity=(k*(.45+.55*pulse)).toFixed(3)}
 function jgBeat(vol){if(!AC||AC.state!=='running')return;const now=AC.currentTime;for(const [t0,f,v] of[[0,62,1],[.16,52,.7]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f*1.6,now+t0);o.frequency.exponentialRampToValueAtTime(f,now+t0+.08);
   g.gain.setValueAtTime(0,now+t0);g.gain.linearRampToValueAtTime(vol*v,now+t0+.012);g.gain.exponentialRampToValueAtTime(.001,now+t0+.22);o.connect(g);g.connect(AC.destination);o.start(now+t0);o.stop(now+t0+.25)}}
+/* ---------- 쫓아오는 티라노에게 잡아먹히는 연출 (2026-12-13) ----------
+   사용자 요청: "티렉스가 쫓아와서 발에 닿으면 끝나는데 잡아먹히는 모션".
+   chCatch에서 쫓는 공룡에 닿으면 jgEatStart(p): 그 공룡이 고개를 숙여 차를 덮치고(0~.55초) → 콱 물어(.55) → 차를 문 채 고개를 들고 흔듦(~2.15) →
+   화면 위아래에서 이빨 턱이 닫힘(#jgJaw, 2.15~2.45) → EATEN! → 3.2초(연출 시간)에 결과 창. 카메라는 옆에서 보는 연출 카메라(jgEatCam), 내 차는 3인칭 모델을 잠깐 씀.
+   머리 자리 = JGS.eye[공룡](p.m 좌표, 앞 +x), 고개 숙임 축 = 눈 높이의 절반. */
+function jgEatStart(p){const J=JGS,E=J.eye&&J.eye[p.mt];if(!p.model||!E||!p.m.visible)return false;
+  const mo=jgEatMouth(E),fx=Math.cos(p.h),fz=Math.sin(p.h);
+  const T={p,E,t:0,gy:p.gy||0,yaw0:p.h,yaw:Math.atan2(c.z-p.z,c.x-p.x),car:{x:c.x,y:chPGA(),z:c.z},ch:c.h,cam0:cam.position.clone(),cr:.85,bit:false,jaw:false,
+    m0:{x:p.m.position.x+fx*mo[0],y:(p.gy||0)+mo[1],z:p.m.position.z+fz*mo[0]}};
+  {const d=Math.hypot(T.car.x-p.x,T.car.z-p.z);if(d<E[3]*.3)T.yaw=p.h}   /* 너무 가까우면 지금 방향 그대로 */
+  {const sx=-Math.sin(T.yaw),sz=Math.cos(T.yaw);T.side=((cam.position.x-c.x)*sx+(cam.position.z-c.z)*sz)>=0?1:-1}
+  p.eat=true;J.eat=T;c.vx=c.vz=0;selfModel(CARID);document.body.classList.add('jgeat');
+  const b=document.getElementById('chBan');if(b)b.classList.remove('on','bust');
+  clearTimeout(CHS.overTm);CHS.overTm=setTimeout(chOverShow,9000);return true}   /* 결과 창은 jgEat가 3.2초에 (느린 기기에서도 연출 끝난 뒤) */
+function jgEatMouth(E){const L=E[3];return[E[0]+L*.05,E[1]-L*.035]}
+/* 입이 월드 점 M에 오도록 공룡 자리·고개 숙임을 맞춤 (yaw = 공룡 방향) */
+function jgEatPose(T,M,yaw){const p=T.p,E=T.E,ky=E[1]*.5,mo=jgEatMouth(E),dy=mo[1]-ky,Lr=Math.hypot(mo[0],dy),ph=Math.atan2(dy,mo[0]);
+  const f=Math.asin(clamp((M.y-T.gy-ky)/Lr,-.95,.95)),a=ph-f,hx=Lr*Math.cos(f),fx=Math.cos(yaw),fz=Math.sin(yaw),sa=Math.sin(a),ca=Math.cos(a);
+  p.m.position.set(M.x-fx*hx-fx*ky*sa,T.gy+ky-ky*ca,M.z-fz*hx-fz*ky*sa);p.m.rotation.set(0,-yaw,-a)}
+function jgEatStop(){const J=JGS,T=J.eat;if(T){T.p.eat=false;J.eat=null;AIR=false}document.body.classList.remove('jgeat');
+  if(J.jawEl)J.jawEl.classList.remove('on','blk');const b=document.getElementById('chBan');if(b)b.style.zIndex=''}
+function jgJawEl(){const J=JGS;if(J.jawEl)return J.jawEl;const el=document.createElement('div');el.id='jgJaw';
+  const teeth=s=>{let q=['0% 0%'];const n=13;for(let k=0;k<n;k++){const t=62+((k*37+s*11)%5)*9;q.push((k/n*100).toFixed(1)+'% 0%',((k+.5)/n*100).toFixed(1)+'% '+t+'%',((k+1)/n*100).toFixed(1)+'% 0%')}return'polygon('+q.join(',')+')'};
+  for(const [cl,s] of[['jt',0],['jb',1]]){const h=document.createElement('div');h.className=cl;const g=document.createElement('i'),b=document.createElement('b');b.style.clipPath=b.style.webkitClipPath=teeth(s);h.append(g,b);el.appendChild(h)}
+  document.body.appendChild(el);J.jawEl=el;return el}
+function jgJawSet(u){const el=jgJawEl(),e=u*u*(3-2*u);el.querySelector('.jt').style.transform='translateY('+((e-1)*100).toFixed(1)+'%)';el.querySelector('.jb').style.transform='translateY('+((1-e)*100).toFixed(1)+'%) scaleY(-1)';el.style.background='rgba(70,0,0,'+(e*.55).toFixed(3)+')'}
+function jgEat(dt){const T=JGS.eat;if(!T)return;if(!CHS.busted){jgEatStop();return}T.t+=dt;const t=T.t,p=T.p,E=T.E,L=E[3],ease=u=>u*u*(3-2*u);
+  const fx=Math.cos(T.yaw),fz=Math.sin(T.yaw),sx=-fz,sz=fx;let M,yaw=T.yaw;
+  if(t<.55){const u=t/.55,e=u*u;yaw=T.yaw0+wrapA(T.yaw-T.yaw0)*ease(Math.min(1,u*1.6));
+    M={x:T.m0.x+(T.car.x-T.m0.x)*e,y:T.m0.y+(T.car.y+.9-T.m0.y)*e,z:T.m0.z+(T.car.z-T.m0.z)*e}}
+  else{if(!T.bit){T.bit=true;jgSnapSnd(1.3);clang(1);thump(1);hitK=1;CHS.flash=1;{const el=document.getElementById('chfx');if(el)el.classList.remove('water')}}
+    const u=ease(Math.min(1,(t-.55)/.65)),k=Math.min(1,(t-.55)/.3)*(t<2?1:Math.max(0,1-(t-2)/.4)),sh=Math.sin(t*19)*k;
+    yaw=T.yaw+sh*.1;const up=u*E[1]*.85,bk=u*L*.1;
+    M={x:T.car.x-fx*bk+sx*sh*2.4,y:T.car.y+.9+up,z:T.car.z-fz*bk+sz*sh*2.4};
+    if((T.cr-=dt)<=0&&t<2.2){T.cr=.24+Math.random()*.12;clang(.45+Math.random()*.3);jgSnapSnd(.4);hitK=Math.max(hitK,.5)}
+    /* 차는 입에 물린 채 (가로로) */
+    AIR=true;cy=M.y-.55;c.x=M.x+fx*.3;c.z=M.z+fz*.3;c.vx=c.vz=0;c.h=yaw+Math.PI/2+sh*.35;
+    if(typeof SELF!=='undefined'&&SELF.visible){SELF.position.set(c.x,cy,c.z);SELF.rotation.set(Math.sin(t*15)*.3*k+.15,-c.h,-.35+Math.sin(t*11)*.25*k)}}
+  jgEatPose(T,M,yaw);if(p.eyes)p.eyes.visible=true;
+  if(t>=2.15&&!T.jaw){T.jaw=true;const el=jgJawEl();el.classList.add('on');el.classList.remove('blk');jgJawSet(0)}
+  if(T.jaw){const u=Math.min(1,(t-2.15)/.3);jgJawSet(u);if(u>=1&&!T.shut){T.shut=true;jgSnapSnd(1.5);thump(1);hitK=1;jgRoar(JG_DINO[p.mt]&&JG_DINO[p.mt].roar||'trex',.8,{x:c.x,z:c.z});
+      const b=document.getElementById('chBan');if(b){b.textContent='🦖 EATEN!';b.style.zIndex=58;b.classList.add('bust','on')}}
+    if(t>2.75&&!T.blk){T.blk=1;jgJawEl().classList.add('blk')}
+    if(t>3.2&&!T.over){T.over=1;clearTimeout(CHS.overTm);chOverShow()}}}
+/* 연출 카메라: 공룡 옆에서 입과 차를 같이 봄 */
+function jgEatCam(){const T=JGS.eat;if(!T)return;const L=T.E[3],fx=Math.cos(T.yaw),fz=Math.sin(T.yaw),sx=-fz*T.side,sz=fx*T.side;
+  const hd=new THREE.Vector3(c.x,(AIR?cy:T.car.y)+1,c.z);   /* 차 너머(길 앞쪽) 위에서 다가오는 공룡을 봄 — 옆은 숲이라 가려짐 */
+  const tg=new THREE.Vector3(T.car.x+fx*L*.36+sx*L*.13,T.car.y+L*.17,T.car.z+fz*L*.36+sz*L*.13);
+  const k=Math.min(1,T.t/.5),e=k*k*(3-2*k);cam.position.lerpVectors(T.cam0,tg,e);
+  if(hitK>0){cam.position.x+=(Math.random()-.5)*.5*hitK;cam.position.y+=(Math.random()-.5)*.4*hitK}
+  const lk=hd.clone().addScaledVector(new THREE.Vector3(-fx,0,-fz),L*.12);lk.y+=L*.05;cam.lookAt(lk);
+  if(Math.abs(cam.fov-58)>.02){cam.fov=58;cam.updateProjectionMatrix()}
+  sky.position.set(cam.position.x,cam.position.y+SKY_Y-1.15,cam.position.z)}
 /* === Jungle Escape 끝 === */
 
 /* ================= Japan Touge (오토바이 전용 맵) =================
@@ -7406,7 +7462,7 @@ function loop(now){
   beam.visible=!TPV.on&&MAPID!=='pyongyang'&&MAPID!=='monza'&&MAPID!=='monaco'&&!(MAPID==='volcano'&&ci>=VCB[0]-4&&ci<=VCB[1]+4);beam.position.set(c.x+fx*22,camY+.06,c.z+fz*22);beam.rotation.set(-Math.PI/2,-c.h-Math.PI/2,0);beam.material.color.setHex(CARID==='demon'?0xff2a1a:0xffffff);   /* TRACK DEMON: 빨간 헤드라이트 */
   drawMap();
   {const C=CARS[CARID],deg=steer*(C.wdeg||130);wheelEl.style.transform='translate(-50%,-50%) '+(C.wk?'scaleY('+C.wk+') rotate('+deg.toFixed(1)+'deg) scaleY('+(1/C.wk).toFixed(4)+')':'rotate('+deg.toFixed(1)+'deg)');if(C.arm)armFrame(C.arm,deg,C.wk);if(F1TY.on)tyreFrame(dt)}
-  if(started){chMirror();R.render(S,cam)}
+  if(started){if(JGS.eat)jgEatCam();chMirror();R.render(S,cam)}
 }
 /* 추격전 후방 화면 (2026-12-11, "미니맵 옆에 뒤에서 경찰차 쫓아오는 거 보이는 작은 화면"):
    본 화면을 그리기 전에 같은 캔버스 한 귀퉁이에 뒤를 보는 카메라로 그리고, 바로 작은 2D 캔버스로 복사 (2프레임에 한 번).
@@ -9063,7 +9119,7 @@ $('camBtn').onclick=e=>{e.preventDefault();e.currentTarget.blur();camToggle()};
 function selfFrame(dt){
   const ok=tpOK();if(ok!==TPV.ok){TPV.ok=ok;document.body.classList.toggle('tpok',ok)}
   const id=VEH==='bike'?BIKEID:CARID;let M=null;
-  if(ok&&VIEW3){M=selfModel(id);const st=M3S[id];
+  if(ok&&(VIEW3||JGS.eat)){M=selfModel(id);const st=M3S[id];
     if(!M&&st&&st.failed&&!TPV.failT){TPV.failT=1;toast('3D 차를 불러오지 못했어요. 1인칭으로 달려요')}}
   const on=!!M;
   if(on!==TPV.on){TPV.on=on;TPV.snap=true;document.body.classList.toggle('tp',on)}
