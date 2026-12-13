@@ -5377,11 +5377,37 @@ function jgFling(px,pz,str,msg){const fx=Math.cos(TH[ci]),fz=Math.sin(TH[ci]),v=
   hitK=1;clang(1);thump(.9);CHS.flash=Math.max(CHS.flash,.45);{const el=document.getElementById('chfx');if(el)el.classList.remove('water')}const G=JGS.gim;if(!G||CHS.t-G.msgT>1.5){if(G)G.msgT=CHS.t;toast(msg)}}
 /* ---- 길 건너는 거대 티라노 ---- */
 function jgAmbBuild(){JGS.amb={z:JG_AMB.map(([i,sd])=>({i,sd,st:0,t:0,hl:0,hit:false})),rex:null,box:null,ft:0};m3dLoad('trex2');for(const [i] of JG_AMB)jgSign(i-34,'🦖 공룡 횡단','큰 티라노가 길을 건너요!','#ff5a3c')}
-function jgAmbReset(){const A=JGS.amb;if(!A)return;A.z.forEach(z=>{z.st=0;z.t=0;z.hit=false});if(A.rex)A.rex.visible=false}
+function jgAmbReset(){const A=JGS.amb;if(!A)return;A.z.forEach(z=>{z.st=0;z.t=0;z.hit=false;if(z.zone)z.zone.visible=false});if(A.rex)A.rex.visible=false}
 function jgAmbRex(){const A=JGS.amb;if(A.rex)return A.rex;const st=M3S.trex2;if(!st||!st.val)return null;if(!st.val.jgm){jgDinoMat('trex2',st.val.holder);st.val.jgm=1}chRootInit();
   const g=new THREE.Group(),h=st.val.holder.clone(true),S=JG_DINO.trex2.sc||5.2;h.scale.multiplyScalar(S);g.add(h);g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);
   A.box=[b.min.x,b.max.x,b.min.y,(b.max.z-b.min.z)/2*.55,(b.max.z+b.min.z)/2];g.visible=false;CHS.root.add(g);return A.rex=g}
-function jgAmb(dt){const A=JGS.amb;if(!A)return;const v=Math.max(9,Math.hypot(c.vx,c.vz)),diff=CHS.diff||0,U=21;
+/* 길 건너는 티라노 공격 범위 (2026-12-13, "발로 걷어찰 때 공격 범위 보여줘"):
+   z.zone = 길을 가로지르는 빨강·노랑 줄무늬 띠(티라노가 걸어갈 길, 걷는 쪽으로 흐름) + 지금 몸이 있는 빨간 상자(= jgAmb의 맞는 범위 그대로).
+   지나간 뒤쪽은 띠에서 빠짐. 쿵쿵 소리(st 1)부터 보임. 로컬 x = 걷는 방향(fx,fz), z = 그 옆 (티라노 그룹과 같은 축) */
+function jgAmbZoneTex(k){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
+  if(k){const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,40,20,1)');g.addColorStop(.12,'rgba(255,40,20,.55)');g.addColorStop(.5,'rgba(255,20,10,.38)');g.addColorStop(.88,'rgba(255,40,20,.55)');g.addColorStop(1,'rgba(255,40,20,1)');x.fillStyle=g;x.fillRect(0,0,128,128);
+    x.strokeStyle='rgba(255,230,200,.95)';x.lineWidth=6;x.strokeRect(3,3,122,122)}
+  else{for(let q=-2;q<4;q++){x.fillStyle=q%2?'rgba(255,196,26,.8)':'rgba(255,36,18,.85)';x.beginPath();x.moveTo(q*64,0);x.lineTo(q*64+64,0);x.lineTo(q*64+128,128);x.lineTo(q*64+64,128);x.fill()}}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function jgAmbZone(z){const A=JGS.amb,B=A.box,i=z.i,w=B[3]+1.2,R=HALF+3,fx=-z.sd*TN[i][0],fz=-z.sd*TN[i][1];
+  const mk=(tx)=>new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+  const pg=()=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);g.translate(.5,0,0);return g};
+  const G=new THREE.Group();G.position.set(TP[i][0],(TY[i]||0)+.14,TP[i][1]);G.rotation.y=Math.atan2(-fz,fx);
+  const st=jgAmbZoneTex(0);st.repeat.set(2*R/11,2*w/11);st.anisotropy=8;const band=new THREE.Mesh(pg(),mk(st));band.scale.set(2*R,1,2*w);band.position.set(-R,0,B[4]);band.renderOrder=3;G.add(band);
+  const foot=new THREE.Mesh(pg(),mk(jgAmbZoneTex(1)));foot.scale.set(1,1,2*w);foot.position.set(0,.04,B[4]);foot.renderOrder=4;G.add(foot);
+  for(const s of[-1,1]){const e=new THREE.Mesh(pg(),new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
+    e.scale.set(2*R,1,.7);e.position.set(-R,.06,B[4]+s*(w+.35));e.renderOrder=4;G.add(e);(G.userData.ed=G.userData.ed||[]).push(e)}
+  G.userData.band=band;G.userData.foot=foot;G.userData.R=R;G.visible=false;MG.add(G);return G}
+function jgAmbViz(z,dt){const A=JGS.amb;if(z.st===0||z.st===3){if(z.zone)z.zone.visible=false;return}
+  if(!z.zone){if(!jgAmbRex()||!A.box)return;z.zone=jgAmbZone(z)}const G=z.zone,U=G.userData,B=A.box,R=U.R,t=CHS.t||0;G.visible=true;
+  U.band.material.map.offset.x-=dt*.9;   /* 줄무늬가 티라노가 걷는 쪽으로 흐름 */
+  if(z.st===1){const k=.32+.18*Math.sin(t*9);U.band.material.opacity=k;U.foot.visible=false;U.band.scale.x=2*R;U.band.position.x=-R;U.ed.forEach(e=>{e.material.opacity=k*.8;e.scale.x=2*R;e.position.x=-R})}
+  else{const gx=-z.sd*z.hl-B[1],x0=Math.max(-R,gx+B[0]*.85),x1=gx+B[1]+1.2,pul=.5+.5*Math.sin(t*14);
+    /* 남은 띠 = 몸 뒤끝부터 길 끝까지 */
+    const L=Math.max(.01,R-x0);U.band.scale.x=L;U.band.position.x=x0;U.band.material.opacity=.42+.12*pul;U.band.visible=L>.1;
+    U.ed.forEach(e=>{e.scale.x=L;e.position.x=x0;e.material.opacity=.7+.3*pul;e.visible=L>.1});
+    const fl=Math.min(x1,R)-x0;U.foot.visible=fl>.1;if(fl>.1){U.foot.scale.x=fl;U.foot.position.x=x0;U.foot.material.opacity=.7+.3*pul}}}
+function jgAmb(dt){const A=JGS.amb;if(!A)return;for(const z of A.z)jgAmbViz(z,dt);const v=Math.max(9,Math.hypot(c.vx,c.vz)),diff=CHS.diff||0,U=21;
   const lead=[.6,.78,.95][diff];for(const z of A.z){if(z.st===3)continue;const dm=chWd(z.i-ci)*SP,sd=z.sd,i=z.i;
     if(z.st===0){if(dm>0&&dm/v<6.2){z.st=1;z.t=0;z.w=0;toast('🦖 쿵… 쿵… 땅이 울려요! '+(sd>0?'오른쪽':'왼쪽')+' 숲에서 뭔가 나와요 — '+(sd>0?'왼쪽':'오른쪽')+'으로 빠져나가요!');jgRoar('trex2',.6,{x:TP[i][0]+TN[i][0]*sd*80,z:TP[i][1]+TN[i][1]*sd*80})}continue}
     if(z.st===1){z.t+=dt;z.w=(z.w||0)+dt;if(z.t>.55){z.t=0;thump(.5);hitK=Math.max(hitK,.22)}
