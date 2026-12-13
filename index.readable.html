@@ -4546,7 +4546,7 @@ function cityFrame(dt){
     if(k.st===0&&(gap<-170||gap>820||JG()&&jgNoTraffic(k.s))){chSpawnAt(k,480+Math.random()*320);continue}
     if(k.st>0&&(gap<-230||k.t>40)&&!(k.fire&&k.fire.on&&gap>-60))chSpawnAt(k,480+Math.random()*320)}
   for(const k of CHS.cars)if(k.st<0&&(k.wait-=dt)<=0)chSpawnAt(k,480+Math.random()*320);
-  if(run){const dn=chDn(CHS.ps),z=dn>1.25?1:dn<.35?-1:0;if(z!==CHS.zs){if(z&&CHS.t>3)toast(z>0?'🚗🚗🚗 교통 혼잡 구간!':'🛣️ 뻥 뚫린 구간');CHS.zs=z}}
+  if(run){const dn=chDn(CHS.ps),z=dn>1.25?1:dn<.35?-1:0;if(z!==CHS.zs){if(z&&CHS.t>3)toast(JG()?(z>0?'🦖🦖🦖 공룡이 많이 나와요!':'🌿 공룡이 뜸한 구간'):(z>0?'🚗🚗🚗 교통 혼잡 구간!':'🛣️ 뻥 뚫린 구간'));CHS.zs=z}}
   free.forEach((a,q)=>{a._fi=q});
   for(const a of free)for(const b of CHS.cars){if(b===a||b.st<0||(b.st>0&&b._fi<a._fi))continue;chPair(a,b)}
   /* 경찰 */
@@ -4849,11 +4849,13 @@ function buildJungle(){
       if(ty<1.2||dAt(p[0],p[1])<WALL+8.5)continue;const k=rnd(),[M,w,h]=k<.42?[M1,9+rnd()*8,16+rnd()*14]:k<.68?[M4,16+rnd()*10,26+rnd()*18]:k<.86?[M2,8+rnd()*4,14+rnd()*8]:[M3,5+rnd()*4,3+rnd()*2];cross(w,h).forEach(q=>tkAdd(q,M,p[0],ty-.4,p[1],rnd()*6));m++}
     /* 좁은 능선 아래 정글: 낭떠러지 비탈에 큰 나무 (길 가까운 나무는 꼭대기가 길보다 3m 아래 → 높은 곳 느낌) + 길 바로 옆 덤불 (티라노 머리가 튀어나오는 곳) */
     {const a=JG_NR[0]-JG_NRT,b=JG_NR[1]+JG_NRT;
-      for(let q=0;q<1400;q++){const i=a+Math.floor(rnd()*(b-a)),sd=rnd()<.5?-1:1,rw=jgRW(i),off=3+Math.pow(rnd(),1.25)*55,p=tkAt(i,sd*(rw+off),rnd()*SP),ty=jgH(p[0],p[1]),top=TY[i]-ty;if(top<5)continue;
-        const k=rnd(),[M,w]=k<.45?[M4,14+rnd()*10]:k<.8?[M1,9+rnd()*7]:[M2,8+rnd()*4];const h=top*(.6+rnd()*.6)+6+rnd()*10;cross(w,h).forEach(g=>tkAdd(g,M,p[0],ty-.4,p[1],rnd()*6))}
+      /* 2026-12-13 "도로에는 나뭇잎 없게": 판(가로 w)이 어느 방향으로 돌아도 길 위로 안 넘어오게, 가까운 길 점(±25칸)까지 거리 ≥ 길 반폭 + w/2 + .3 */
+      const offRd=(x,z,i,w)=>{for(let k=i-25;k<=i+25;k++){const j=(k+N)%N;if(Math.hypot(x-TP[j][0],z-TP[j][1])<jgRW(j)+w/2+.3)return false}return true};
+      for(let q=0;q<1400;q++){const i=a+Math.floor(rnd()*(b-a)),sd=rnd()<.5?-1:1,rw=jgRW(i),k=rnd(),[M,w]=k<.45?[M4,14+rnd()*10]:k<.8?[M1,9+rnd()*7]:[M2,8+rnd()*4],off=w/2+.5+Math.pow(rnd(),1.25)*55,p=tkAt(i,sd*(rw+off),rnd()*SP),ty=jgH(p[0],p[1]),top=TY[i]-ty;if(top<5||!offRd(p[0],p[1],i,w))continue;
+        const h=top*(.6+rnd()*.6)+6+rnd()*10;cross(w,h).forEach(g=>tkAdd(g,M,p[0],ty-.4,p[1],rnd()*6))}
       /* 2026-12-13 "배경 안 보일 만큼 빼곡히": 길 바로 옆 덤불 벽 + 그 뒤 큰 나무 벽 (티라노 머리가 숲에서 갑자기 튀어나옴) */
-      for(let i=a;i<=b;i++){const rw=jgRW(i);if(rw>HALF-1)continue;for(const sd of[-1,1]){for(let q=0;q<3;q++){const w=3+rnd()*2.5,p=tkAt(i,sd*(rw+1.1+rnd()*2.5),rnd()*SP);cross(w,2.5+rnd()*2).forEach(g=>tkAdd(g,rnd()<.7?MBu:MGr,p[0],TY[i]-.6,p[1],rnd()*6))}
-        for(let q=0;q<2;q++){const p=tkAt(i,sd*(rw+3+rnd()*7),rnd()*SP),ty=jgH(p[0],p[1]),M=rnd()<.5?M1:M4,w=9+rnd()*6;cross(w,TY[i]-ty+8+rnd()*8).forEach(g=>tkAdd(g,M,p[0],ty-.4,p[1],rnd()*6))}}}}}
+      for(let i=a;i<=b;i++){const rw=jgRW(i);if(rw>HALF-1)continue;for(const sd of[-1,1]){for(let q=0;q<3;q++){const w=3+rnd()*2.5,p=tkAt(i,sd*(rw+w/2+.4+rnd()*2.5),rnd()*SP);if(!offRd(p[0],p[1],i,w))continue;cross(w,2.5+rnd()*2).forEach(g=>tkAdd(g,rnd()<.7?MBu:MGr,p[0],TY[i]-.6,p[1],rnd()*6))}
+        for(let q=0;q<2;q++){const w=9+rnd()*6,p=tkAt(i,sd*(rw+w/2+.5+rnd()*6),rnd()*SP),ty=jgH(p[0],p[1]),M=rnd()<.5?M1:M4;if(!offRd(p[0],p[1],i,w))continue;cross(w,TY[i]-ty+8+rnd()*8).forEach(g=>tkAdd(g,M,p[0],ty-.4,p[1],rnd()*6))}}}}}
   /* 헬리콥터 (탐조등) */
   {const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x26302a}),dk=new THREE.MeshBasicMaterial({color:0x101412});
     const body=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,2.6),bm);g.add(body);const tail=new THREE.Mesh(new THREE.BoxGeometry(7,.6,.6),bm);tail.position.set(-6,.6,0);g.add(tail);
