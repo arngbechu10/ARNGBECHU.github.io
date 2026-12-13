@@ -52,3 +52,6 @@ This work is based on "Off-Road Dodge Challenger SRT Demon SDC" (https://sketchf
 
 ## raptor1.glb · trex1.glb · trex2.glb · shadow.glb (정글 탈출 맵 공룡, 2026-12-12)
 사용자가 보낸 USDZ 5개(Sketchfab에서 받은 것으로 보이지만 파일에 작가·라이선스 정보가 없어서 **출처 모름** — 사용자가 원본 출처를 알면 여기에 적어 주세요). 원래 파일 이름: Raptor_Delta(초록 랩터) → `raptor1`, Photogrammetry 랩터(갈색) → `raptor2`, TYRANNO → `trex1`, rexy → `trex2`, 검은 랩터(indoraptor) → `shadow`(게임 안 이름은 지어낸 "검은 랩터 (SHADOW RAPTOR)", 작은 장식 공·상자 뺌). 애니메이션·뼈는 빼고 제자리 자세로 굳힘(scratchpad `jg/usd2gltf.py`, `STATIC=1`), 앞 +z, 발 y=0, 길이 랩터 3.8m·검은 랩터 7m·티라노 12m, simplify·webp·draco(`jg/build.mjs`) 57~417KB. 2026-12-12 랩터 2개는 마릿수를 늘리려고 3.2천 면·텍스처 512로 더 줄임(약 50KB). 달리는 다리는 게임 셰이더(`jgDinoMat`)가 움직임. **2026-12-12 `raptor2.glb`(Photogrammetry 갈색 랩터)는 지움**: 모델 자세가 비틀려 있어서(꼬리가 옆으로 휘고 몸이 기울어짐) 걷는 모습이 이상했음 → 주황 랩터는 `raptor1`을 게임에서 주황으로 칠해 씀(`jgOrange`).
+
+## ptero.glb (정글 탈출 맵 익룡, 2026-12-13)
+사용자가 보낸 USDZ "Pterosaur_Quetzalcoatlus"(파일에 작가·라이선스 정보가 없어서 **출처 모름** — 원본 출처를 알면 여기에 적어 주세요). 뼈·애니메이션은 빼고 날개 편 자세로 굳힘(scratchpad `jg/usd2gltf.py STATIC=1`), 원래 세로로 서 있던 모델을 앞 +z·위 +y로 돌림, 날개폭 9.9m. 텍스처 조각이 흩어져 있어 줄이면 색이 깨져서 텍스처 대신 꼭짓점 색으로 구움(`jg/pt/build4.mjs`), 20만 → 1.7만 면, draco 158KB. 날개짓은 게임 셰이더(`jgPtModel`).
