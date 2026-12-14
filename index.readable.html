@@ -3964,8 +3964,12 @@ function chBuildSC(sc,rnd,glowP,cone,obs,sign){
    CT_ELEV: [시작 위치, 끝 위치, 꼭대기 높이 m, 이름]. 시작에서 빠르게 올라가(앞 35%) 끝까지 길게 내려와요.
    높이는 MAPS.city.tyFn(=chTY)으로 TY에 들어가서 도로·벽·내 차는 그대로 따라가요. 교통·경찰·날아가는 차는 k.y가 "도로 위 높이"이고 그릴 때 k.gy(그 자리 도로 높이)를 더해요.
    길가 장식은 buildCity 동안 TK_YF(도로 옆 WALL+6 안 물체를 그 자리 도로 높이만큼 올림)로 같이 올라가요. 아래는 기둥·상판 + 층층 바위 지형(chTerrAt). */
-let CT_ELEV=[[[890,0],[1450,490],30,'SKYWAY 1',1,58],[[404,2064],[-92,2048],28,'SKYWAY 2',1,57],[[-151,1696],[-382,1300],18,'SKYWAY 3',1,52],[[-950,-697],[-485,-791],20,'SKYWAY 4',1,53],[[-487,-105],[-130,-40],15,'SKYWAY 5',1,50]];   /* [시작, 끝, 높이, 이름, 나선 쪽(±1, 0=없음), 나선 반지름] */
+let CT_ELEV=[[[890,0],[1450,490],30,'SKYWAY 1',1,58],[[404,2064],[-92,2048],28,'SKYWAY 2',0,57],[[-151,1696],[-382,1300],18,'SKYWAY 3',0,52],[[-950,-697],[-485,-791],20,'SKYWAY 4',1,53],[[-487,-105],[-130,-40],15,'SKYWAY 5',0,50]];   /* [시작, 끝, 높이, 이름, 나선 쪽(±1, 0=없음), 나선 반지름] */
 const CH_TR=175;
+/* 2026-12-14 "첫 번째 맵 줄여줘, 최대 3분": 위 좌표는 예전 크기 그대로 두고 여기서 한 번에 줄임 (CT_S배, 코너 반지름은 CT_SR배). 나선 반지름·길이(m) 값은 그대로, 나선 없는 고가도로 높이만 같이 줄임(경사 너무 급해지지 않게) */
+const CT_S=.56,CT_SR=1;(()=>{const P=p=>{p[0]*=CT_S;p[1]*=CT_S};CT_W.forEach(w=>{w[0]*=CT_S;w[1]*=CT_S;w[2]*=CT_SR});
+  CT_TUN.forEach(t=>{P(t[0]);P(t[1])});[CT_RAMP,CT_WATER,CT_OIL,CT_WORK,CT_BLOCK,CT_SPIKE,CT_PAD].forEach(L=>L.forEach(t=>P(t[0])));
+  CT_ELEV.forEach(t=>{P(t[0]);P(t[1]);if(!t[4])t[2]=Math.round(t[2]*CT_S)});CT_SC.forEach(d=>{P(d.a);P(d.b);d.pts.forEach(P);(d.oil||[]).forEach(P)})})();
 const CH_CITY={W:CT_W,TUN:CT_TUN,RAMP:CT_RAMP,WATER:CT_WATER,OIL:CT_OIL,WORK:CT_WORK,BLOCK:CT_BLOCK,SPIKE:CT_SPIKE,PAD:CT_PAD,SC:CT_SC,ELEV:CT_ELEV,NCAR:100};   /* 추격전 맵마다 자료를 바꿔 끼움 (chUse) */
 function chUse(d){CT_W=d.W;CT_TUN=d.TUN;CT_RAMP=d.RAMP;CT_WATER=d.WATER;CT_OIL=d.OIL;CT_WORK=d.WORK;CT_BLOCK=d.BLOCK;CT_SPIKE=d.SPIKE;CT_PAD=d.PAD;CT_SC=d.SC;CT_ELEV=d.ELEV;CH_NCAR=d.NCAR;CH_HT=null;CH_EZ=[];CH_DR=[]}   /* 고가도로 둘레 지형 반지름 (건물 안 지음) */
 var CH_EZ=[],TK_YF=null,CH_DR=[];   /* CH_DR: 장식 램프 점 [x,y,z] (지형이 램프 밑으로) */
