@@ -4625,9 +4625,9 @@ const CH_JG={W:JG_W,TUN:[[[-400,-878],[-230,-884],'SKULL CAVE'],[[1026,-212],[97
 const JG_POL=['trex1','trex2'];   /* 쫓아오는 공룡 2마리 (검은 랩터는 이제 교통 = 트럭처럼 무거운 랩터) */
 /* 공룡 다리 움직임 값: hip=[엉덩이 높이, 앞뒤 위치](모델 m, 앞 +z), xm 다리 옆 위치, amp 흔들기, st 한 걸음(m), tz 꼬리 시작, len 길이. 경찰 공룡은 hl/hw 충돌 상자, vm 최고 속도 배수 */
 const JG_DINO={raptor1:{hip:[.92,.62],xm:.06,amp:.45,zw:[.34,.52],st:2.6,tz:-.6,len:3.8},raptor2:{hip:[.92,.62],xm:.06,amp:.45,zw:[.34,.52],st:2.6,tz:-.6,len:3.8},
-  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:30,tz:-1.5,len:12,sc:5.2,hl:27,hw:7.2,vm:.7,jaw:[4.72,4.02,-.065,.004],jo:[.32,-.26],nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
+  trex1:{hip:[2.9,1.6],xm:.3,amp:.42,st:30,tz:-1.5,len:12,sc:5.2,hl:27,hw:7.2,vm:.8,jaw:[4.72,4.02,-.065,.004],jo:[.32,-.26],nm:'폭군 티라노 (TYRANT KING)',roar:'trex'},
   shadow:{hip:[1.62,1.25],xm:.2,amp:.5,zw:[.36,.5],st:7,tz:-.8,len:7,sc:1.8,hl:6,hw:1.5,vm:.95,nm:'검은 랩터 (SHADOW RAPTOR)',roar:'shadow'},
-  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:30,tz:-1.8,len:12,sc:5.2,hl:27,hw:7,vm:.67,jaw:[4.8,3.88,-.19,.004],jred:1,jo:[.55,.03],nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
+  trex2:{hip:[2.6,1.1],xm:.2,amp:.42,st:30,tz:-1.8,len:12,sc:5.2,hl:27,hw:7,vm:.77,jaw:[4.8,3.88,-.19,.004],jred:1,jo:[.55,.03],nm:'거대 티라노 (BIG REX)',roar:'trex2'}};
 const JGS={grid:null,rT:{},spots:[],falls:[],heli:null,sea:null,torch:null,dk:0,nb:null,ws:null,raT:3};
 /* ---------- 좁은 능선 RAZOR RIDGE (2026-12-13) ----------
    사용자 요청: "도로가 너무 큼, 위로 올라가서 도로가 완전 좁아지는 구간에서 옆에서 티렉스 머리가 튀어나와 잡아먹으려는 긴장감".
@@ -5077,7 +5077,7 @@ function jgEyes(p,id){if(p.eyes){p.m.remove(p.eyes);p.eyes=null}if(!p.model)retu
   const g=new THREE.Group(),tex=JGS.eyeT||(JGS.eyeT=glowTex(255,30,10));for(const s of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(E[0],E[1],s*E[2]);const k=E[3]*.05;sp.scale.set(k,k,1);g.add(sp)}
   p.m.add(g);p.eyes=g}
 /* 부두에선 공룡이 멈춰서 울기만 (배까지는 못 옴) */
-function jgPolCap(p,vt){const s=p.s;{let km=0;for(let j=0;j<14;j+=2)km=Math.max(km,CHS.K[(Math.floor(s)+j)%N]);if(km>1e-4)vt=Math.min(vt,Math.sqrt(7.2/km)*(p.mt==='shadow'?1:.9))}   /* 공룡은 급커브에서 차보다 조금 느림 */
+function jgPolCap(p,vt){const s=p.s;{let km=0;for(let j=0;j<14;j+=2)km=Math.max(km,CHS.K[(Math.floor(s)+j)%N]);if(km>1e-4)vt=Math.min(vt,Math.sqrt(7.2/km)*(p.mt==='shadow'?1:.96))}   /* 공룡은 급커브에서 차보다 조금 느림 (2026-12-14 .9→.96, 더 빠르게) */
   if(s>JGS.iCoast-40&&s<N-3)return Math.min(vt,Math.max(0,(JGS.iLip-30-s)*SP*.6));
   if(jgInNR(Math.floor(s)%N,10)&&jgInNR(ci,10)){const pv=Math.max(0,c.vx*Math.cos(TH[ci])+c.vz*Math.sin(TH[ci]));vt=Math.min(vt,Math.max(9,pv*.93))}   /* 좁은 능선에선 나보다 조금 느리게 (옆에서 튀어나오는 머리가 주인공) */
   {const fd=[3.5,2.5,0][CHS.diff||0];if(JGS.flT!=null&&CHS.t-JGS.flT<fd)vt=Math.min(vt,8)}   /* 쉬움·보통: 뒤로 날아간 뒤 잠깐 공룡도 멈칫 */
@@ -5244,7 +5244,7 @@ function jgGim(dt){const G=JGS.gim;if(!G)return;const v=Math.hypot(c.vx,c.vz),py
    능선 양옆 바위 비탈, 밧줄 난간·기둥·횃불, 입구 경고판, 머리가 덮칠 자리마다 바닥 빨간 위험 구역(평소엔 숨김).
    공격 순서(jgRidge): 다가가면(앞 60m 또는 1.9초) 덤불이 흔들리고 빨간 눈 + 으르렁 + 바닥 빨간 구역 깜빡 → 내가 거기 도착할 즈음
    머리가 길 반 넘게 덮치며 콱! → 다시 정글로. 빨간 구역(그쪽 절반 + 가운데)에 있으면 물림:
-   쉬움 = 크게 느려짐만, 보통 = 첫 번째는 느려짐·두 번째부터 잡아먹힘, 어려움 = 바로 잡아먹힘. 티라노 모델은 trex1을 복제(최대 3마리 돌려 씀, CHS.root). */
+   (2026-12-14부터) 물리면 게임 끝 아님, 크게 느려짐만 (쉬움·보통·어려움 ×.3/.22/.15). 티라노 모델은 trex1을 복제(최대 3마리 돌려 씀, CHS.root). */
 function jgRidgeBuild(fire){const J=JGS,a=JG_NR[0]-JG_NRT+1,b=JG_NR[1]+JG_NRT-1;
   const rib=(i0,i1,f,mat)=>{const pos=[],uv=[],ix=[];for(let i=i0;i<=i1;i++){const [l0,y0,l1,y1]=f(i),p0=tkAt(i,l0),p1=tkAt(i,l1);pos.push(p0[0],TY[i]+y0,p0[1],p1[0],TY[i]+y1,p1[1]);uv.push(0,TS[i]/7,1,TS[i]/7);if(i<i1){const q=(i-i0)*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);MG.add(new THREE.Mesh(g,mat))};
@@ -5288,8 +5288,7 @@ function jgSnapSnd(vol){if(!AC||AC.state!=='running')return;const now=AC.current
 function jgRustle(vol){if(!AC||AC.state!=='running')return;const now=AC.currentTime,s=AC.createBufferSource();s.buffer=jgNoise();const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=2200;b.Q.value=.8;const g=AC.createGain();g.gain.setValueAtTime(0,now);
   for(let k=0;k<6;k++){g.gain.linearRampToValueAtTime(vol*(.4+Math.random()*.6),now+k*.09+.03);g.gain.linearRampToValueAtTime(vol*.1,now+k*.09+.08)}g.gain.linearRampToValueAtTime(0,now+.6);s.connect(b);b.connect(g);g.connect(AC.destination);s.start(now,Math.random());s.stop(now+.65)}
 function jgBite(z){const d=CHS.diff||0,G=JGS.nr;hitK=Math.max(hitK,1);clang(1);CHS.flash=.95;{const el=document.getElementById('chfx');if(el)el.classList.remove('water')}
-  if(d===2||d===1&&G.bit>=1){chBusted('티라노 머리에 물렸어요');return}
-  G.bit++;c.vx*=.22;c.vz*=.22;toast(d===1?'🦷 콱! 간신히 빠져나왔어요! 한 번 더 물리면 잡아먹혀요':'🦷 콱! 티라노에게 물려서 느려졌어요!')}
+  G.bit++;const k=[.3,.22,.15][d];c.vx*=k;c.vz*=k;toast('🦷 콱! 티라노에게 물려서 확 느려졌어요!')}   /* 2026-12-14: 물려도 게임 끝 아님, 감속만 (쉬움·보통·어려움 ×.3/.22/.15) */
 function jgRidge(dt){const J=JGS,G=J.nr;if(!G||!J.nrZ)return;const v=Math.max(6,Math.hypot(c.vx,c.vz)),diff=CHS.diff||0;
   if(!G.in&&ci>JG_NR[0]-40&&ci<JG_NR[0]){G.in=1;toast('🦖 좁은 능선! 양옆 정글에 티라노가 숨어 있어요 — 바닥이 빨간 쪽을 피해요!');jgRoar('trex2',.7,{x:c.x+TN[ci][0]*40,z:c.z+TN[ci][1]*40})}
   for(const z of G.z){const zm=J.nrZ[z.q];
