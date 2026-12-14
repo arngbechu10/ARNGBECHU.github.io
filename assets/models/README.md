@@ -55,3 +55,6 @@ This work is based on "Off-Road Dodge Challenger SRT Demon SDC" (https://sketchf
 
 ## ptero.glb (정글 탈출 맵 익룡, 2026-12-13)
 사용자가 보낸 USDZ "Pterosaur_Quetzalcoatlus"(파일에 작가·라이선스 정보가 없어서 **출처 모름** — 원본 출처를 알면 여기에 적어 주세요). 뼈·애니메이션은 빼고 날개 편 자세로 굳힘(scratchpad `jg/usd2gltf.py STATIC=1`), 원래 세로로 서 있던 모델을 앞 +z·위 +y로 돌림, 날개폭 9.9m. 텍스처 조각이 흩어져 있어 줄이면 색이 깨져서 텍스처 대신 꼭짓점 색으로 구움(`jg/pt/build4.mjs`), 20만 → 1.7만 면, draco 158KB. 날개짓은 게임 셰이더(`jgPtModel`).
+
+## fish1.glb · fish2.glb · grouper.glb · megalodon.glb (심해 추격전 맵 Deep Ocean, 2026-12-14)
+사용자가 보낸 USDZ 4개(파일에 작가·라이선스 정보가 없어서 **출처 모름** — 원본 출처를 알면 여기에 적어 주세요). 뼈·애니메이션은 빼고 제자리 자세로 굳힘, 앞 +z. `fish1`·`fish2` = 작은 물고기(교통), `grouper` = 큰 바리(무거운 "트럭" 물고기), `megalodon` = 쫓아오는 메갈로돈(길이 20m, 게임에서 1.6배). 헤엄치는 꼬리·입 벌리기는 게임 셰이더(`jgDinoMat`)가 움직임. draco 39~164KB.
