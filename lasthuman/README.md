@@ -25,7 +25,7 @@
 - 서울 지도: 도로 격자 `ROADS`(80m 간격), 장소 `LOC`, 블록별 특별 건물(`blk` 안 key). 남쪽 한강, 나머지 봉쇄선.
 
 ## 로그인·저장
-- Supabase(레이싱 게임과 같은 프로젝트) Auth를 fetch로 직접 씀. 아이디 → `아이디@lasthuman.example.com` 가짜 이메일.
+- Supabase(**LAST HUMAN 전용 새 프로젝트** `cefnwcsriisrznigpsue`, 레이싱 게임과 따로) Auth를 fetch로 직접 씀. 아이디 → `아이디@lasthuman.example.com` 가짜 이메일.
 - 한 번 로그인한 기기는 `localStorage lh-session`(refresh token)으로 자동 로그인 → "이어하기".
 - 저장: 표 `lh_saves`(사람마다 1줄, jsonb), 30초마다·퀘스트 바뀔 때·탭 숨길 때. 기기에도 `lh-save:<uid>`로 같이 저장하고 불러올 땐 더 최근 것.
 - "로그인 없이 해 보기" = 손님, 이 기기에만 저장.
