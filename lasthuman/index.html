@@ -1194,7 +1194,7 @@ function fxFrame(dt,t,day,sunDir){
     u.ph+=dt*(2+f.s*.2);const k=(u.ph%1);s.position.set(f.x+u.ox*(1-k*.5),f.y+k*f.s*1.6,f.z+u.oz*(1-k*.5));const sc=f.s*(1.2-k*.7)*(.8+.2*Math.sin(t*13+u.ox));s.scale.set(sc*.7,sc*1.4,1);s.material.opacity=1}
   for(const s of FX.smoke){const u=s.userData,sm=u.sm;u.t=(u.t+dt*(sm.far?.01:.025))%1;const k=u.t,H=sm.far?260:sm.cafe?50:70;
     s.position.set(sm.x+Math.sin(k*7+u.r*6)*2*sm.s+k*H*.35,sm.y+k*H,sm.z+k*H*.15+Math.cos(k*5+u.r*6)*2);const sc=(2+k*(sm.far?60:16))*sm.s;s.scale.set(sc,sc,1);
-    s.material.opacity=(sm.far?.35:.55)*Math.min(1,k*8)*(1-k);s.material.rotation=u.r*6+k*2}
+    const cd=s.position.distanceTo(CAM.position);s.material.opacity=(sm.far?.35:.55)*Math.min(1,k*8)*(1-k)*clamp((cd-sc*.6-2)/14,0,1);s.material.rotation=u.r*6+k*2}
   if(FX.dust){const p=FX.dust.geometry.attributes.position;
     const a=p.array,cx=CAM.position.x,cy=CAM.position.y,cz=CAM.position.z,wr=(v,c,r)=>c+((((v-c+r)%(2*r))+2*r)%(2*r))-r;   // 카메라 근처에 두기
     for(let i=0;i<a.length;i+=3){a[i]=wr(a[i]+Math.sin(t*.3+i)*.004,cx,12);a[i+1]=wr(a[i+1]+.003+Math.sin(t*.5+i*.7)*.003,cy+1,4);a[i+2]=wr(a[i+2]+Math.cos(t*.27+i)*.004,cz,12)}
@@ -1240,6 +1240,73 @@ function human(o){
   for(const [l,k] of[[lL,kL],[lR,kR]]){part(pants,.16,.43,.17,0,-.21,0,l);part(pants,.14,.42,.15,0,-.21,0,k);part(shoe,.14,.09,.26,0,-.46,.04,k)}
   if(o.eyes){const em=new THREE.MeshBasicMaterial({color:0xd84a28});part(em,.05,.025,.02,-.065,.18,.14,head);part(em,.05,.025,.02,.065,.18,.14,head)}
   g.userData={aL,aR,eL,eR,lL,lR,kL,kR,head,torso,hips,mats:[skin,shirt,pants,hair,shoe,face]};
+  return g;
+}
+
+
+/* ---------------- 무서운 감염자 ---------------- */
+// 썩은 피부: 잿빛 녹색 + 보랏빛 멍 + 검푸른 핏줄 + 상처
+const T_ZSK=(()=>{const c=mkCv(128,128),g=c.getContext('2d');g.fillStyle='#b8bca6';g.fillRect(0,0,128,128);
+  const id=g.getImageData(0,0,128,128),d=id.data,N=fbm(128,4,4,313),M=fbm(128,3,8,517);
+  for(let i=0;i<128*128;i++){const n=N[i],m=M[i];d[i*4]=d[i*4]*(.75+n*.4)+(m>.6?20:0);d[i*4+1]=d[i*4+1]*(.72+n*.38)-(m>.6?10:0);d[i*4+2]=d[i*4+2]*(.7+n*.45)+(m>.6?18:0)}
+  g.putImageData(id,0,0);
+  for(let i=0;i<7;i++)blotch(g,RND()*128,RND()*128,8+RND()*16,'rgba(70,40,80,.45)');
+  g.strokeStyle='rgba(30,40,60,.55)';g.lineWidth=1.2;for(let i=0;i<9;i++){let x=RND()*128,y=RND()*128;g.beginPath();g.moveTo(x,y);for(let k=0;k<7;k++){x+=(RND()-.5)*16;y+=(RND()-.5)*16;g.lineTo(x,y);if(RND()<.3){g.moveTo(x,y)}}g.stroke()}
+  for(let i=0;i<4;i++){const x=RND()*128,y=RND()*128,r=4+RND()*7;blotch(g,x,y,r*1.8,'rgba(90,20,10,.6)');g.fillStyle='rgba(40,6,4,.9)';g.beginPath();g.ellipse(x,y,r,r*.6,RND()*3,0,7);g.fill()}
+  return texOf(c)})();
+// 피 묻고 찢어진 옷
+const T_ZCL=(()=>{const c=mkCv(128,128),g=c.getContext('2d');g.drawImage(T_CLOTH.image,0,0,128,128);
+  for(let i=0;i<6;i++){const x=RND()*128,y=RND()*60;blotch(g,x,y,14+RND()*20,'rgba(90,8,4,.75)');g.fillStyle='rgba(80,6,3,.7)';for(let k=0;k<4;k++){const w=2+RND()*3;g.fillRect(x+(RND()-.5)*16,y,w,20+RND()*50)}}
+  g.fillStyle='rgba(10,8,6,.85)';for(let i=0;i<5;i++){g.beginPath();const x=RND()*128,y=RND()*128;g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+(RND()-.5)*26,y+(RND()-.5)*26);g.fill()}
+  return texOf(c)})();
+// 얼굴: 퀭한 눈구멍, 찢어진 입술과 이, 입에서 흐르는 피, 볼의 상처
+function zFace(v){const c=mkCv(128,128),g=c.getContext('2d');g.drawImage(T_ZSK.image,0,0);
+  for(const x of[38,90]){const gr=g.createRadialGradient(x,50,2,x,50,22);gr.addColorStop(0,'rgba(5,0,0,1)');gr.addColorStop(.55,'rgba(25,10,15,.9)');gr.addColorStop(1,'rgba(40,20,30,0)');g.fillStyle=gr;g.fillRect(x-24,26,48,48)}
+  g.fillStyle='rgba(15,5,5,.9)';g.beginPath();g.moveTo(60,66);g.lineTo(68,66);g.lineTo(66,80);g.lineTo(62,80);g.fill();   // 코 구멍
+  g.fillStyle='#2a0604';g.beginPath();g.moveTo(34,94);g.quadraticCurveTo(64,86-v*4,96,94);g.lineTo(94,128);g.lineTo(34,128);g.fill();   // 벌어진 입
+  g.fillStyle='#d8cfa0';for(let i=0;i<8;i++){const x=38+i*7.2,h=6+RND()*5;g.beginPath();g.moveTo(x,92-(i%7?0:2));g.lineTo(x+5.6,92);g.lineTo(x+2.8,92+h);g.fill()}   // 윗니
+  g.strokeStyle='rgba(120,10,6,.95)';g.lineWidth=3;g.beginPath();g.moveTo(34,94);g.lineTo(18,104+v*6);g.stroke();   // 찢어진 입꼬리
+  g.fillStyle='rgba(110,6,3,.85)';for(let i=0;i<5;i++){g.fillRect(38+RND()*50,100,2+RND()*3,28)}
+  g.fillStyle='rgba(120,8,4,.7)';for(const x of[36,88])if(RND()<.7)g.fillRect(x,64,2.5,20+RND()*20);   // 피눈물
+  g.strokeStyle='rgba(60,5,3,.85)';g.lineWidth=2;g.beginPath();g.moveTo(96,30+v*8);g.lineTo(116,70);g.stroke();
+  return texOf(c)}
+const T_ZFACES=[zFace(0),zFace(1),zFace(2)];
+// 드러난 갈비뼈
+const T_RIBS=cvTex(64,64,g=>{g.fillStyle='#3a0a06';g.fillRect(0,0,64,64);g.fillStyle='#cfc49a';for(let i=0;i<5;i++){const y=6+i*11;g.beginPath();g.ellipse(18,y,15,3.2,.25,0,7);g.fill();g.beginPath();g.ellipse(46,y,15,3.2,-.25,0,7);g.fill()}
+  g.fillStyle='#bdb28a';g.fillRect(29,0,6,64);for(let i=0;i<14;i++)blotch(g,RND()*64,RND()*64,4+RND()*6,'rgba(110,10,6,.7)')});
+const T_ZGLOW=cvTex(64,64,g=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,200,150,.7)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+const ZGLOW=new THREE.SpriteMaterial({map:T_ZGLOW,color:0xff5a2a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.3});
+const ZEYE=new THREE.MeshBasicMaterial({color:0xfff0c0}),ZMOUTH=new THREE.MeshBasicMaterial({color:0x1a0302}),ZRIB=new THREE.MeshLambertMaterial({map:T_RIBS}),ZBONE=new THREE.MeshLambertMaterial({color:0xcfc49a});
+// 손톱 달린 손 (손가락 4개를 한 덩어리로)
+const ZCLAW=(()=>{const parts=[];const add=(sx,sy,sz,x,y,z,rx)=>{const b=new THREE.BoxGeometry(sx,sy,sz);b.rotateX(rx||0);b.translate(x,y,z);parts.push(b.toNonIndexed())};
+  add(.085,.09,.045,0,0,0);for(let i=0;i<4;i++){const x=-.03+i*.02;add(.016,.085,.018,x,-.08,.012,.35);add(.013,.05,.014,x,-.14,.04,.9)}add(.018,.06,.018,.05,-.03,.02,.3);
+  let n=0;for(const p of parts)n+=p.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+  for(const p of parts){const c=p.attributes.position.count;P.set(p.attributes.position.array,o*3);N.set(p.attributes.normal.array,o*3);U.set(p.attributes.uv.array,o*2);o+=c}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));return G})();
+function zombie(o){
+  const g=new THREE.Group(),M=(c,map)=>new THREE.MeshLambertMaterial({color:c,map:map||null});
+  const skin=M(o.skin,T_ZSK),shirt=M(o.shirt,T_ZCL),pants=M(o.pants,T_ZCL),hair=M(0x1a1612),shoe=M(0x2a2622,T_CLOTH),hand=M(o.skin*0+0x8a7a6a,T_ZSK);
+  const face=M(o.skin,T_ZFACES[(rnd()*3)|0]);
+  const part=(m,sx,sy,sz,px,py,pz,parent)=>{const k=new THREE.Mesh(BOXG,m);k.scale.set(sx,sy,sz);k.position.set(px,py,pz);k.castShadow=true;(parent||g).add(k);return k};
+  const piv=(x,y,z,parent)=>{const p=new THREE.Group();p.position.set(x,y,z||0);(parent||g).add(p);return p};
+  const hips=piv(0,.95,0);part(pants,.32,.2,.2,0,0,0,hips);
+  const torso=piv(0,.08,0,hips);part(shirt,.32,.3,.19,0,.16,0,torso);
+  const ribs=rnd()<.45;part(shirt,.44,.32,.24,0,.45,0,torso);
+  if(ribs){const r=part(ZRIB,.2,.22,.02,rr(-.06,.06),.42,.122,torso)}
+  part(skin,.085,.14,.085,0,.68,.02,torso);   // 길쭉한 목
+  const head=piv(0,.74,.03,torso);
+  const hd=new THREE.Mesh(BOXG,[skin,skin,hair,skin,face,hair]);hd.scale.set(.24,.24,.25);hd.position.y=.17;hd.castShadow=true;head.add(hd);
+  part(skin,.25,.05,.2,0,.06,-.02,head);   // 광대·볼
+  const jaw=piv(0,.075,.02,head);part(skin,.2,.06,.19,0,-.03,.03,jaw);part(ZMOUTH,.16,.02,.15,0,0,.035,jaw);
+  for(let i=0;i<5;i++)part(ZBONE,.022,.03,.02,-.06+i*.03,.005,.115,jaw);   // 아랫니
+  const hairN=rnd()<.7;if(hairN){part(hair,.25,.05,.26,rr(-.02,.02),.305,-.01,head);if(rnd()<.6)part(hair,.24,.16,.05,0,.2,-.12,head)}
+  for(const s of[-1,1]){part(ZEYE,.035,.025,.015,s*.055,.19,.122,head);const gl=new THREE.Sprite(ZGLOW);gl.scale.set(.13,.13,1);gl.position.set(s*.055,.19,.14);head.add(gl)}
+  const aL=piv(-.27,.56,0,torso),aR=piv(.27,.56,0,torso);
+  const eL=piv(0,-.3,0,aL),eR=piv(0,-.3,0,aR);
+  for(const [a,e] of[[aL,eL],[aR,eR]]){part(rnd()<.5?skin:shirt,.105,.32,.105,0,-.15,0,a);part(skin,.085,.29,.085,0,-.14,0,e);const c=new THREE.Mesh(ZCLAW,hand);c.position.set(0,-.32,0);c.castShadow=true;e.add(c)}
+  const lL=piv(-.1,0,0,hips),lR=piv(.1,0,0,hips),kL=piv(0,-.42,0,lL),kR=piv(0,-.42,0,lR);
+  for(const [l,k] of[[lL,kL],[lR,kR]]){part(pants,.14,.43,.15,0,-.21,0,l);part(rnd()<.25?skin:pants,.12,.42,.13,0,-.21,0,k);if(rnd()<.85)part(shoe,.13,.09,.25,0,-.46,.04,k);else part(skin,.1,.07,.22,0,-.46,.04,k)}
+  g.userData={aL,aR,eL,eR,lL,lR,kL,kR,head,torso,hips,jaw,mats:[skin,shirt,pants,hair,shoe,face,hand]};
   return g;
 }
 
@@ -1306,9 +1373,9 @@ function zSpawn(z,x,zz,home){
 }
 function makeZombies(){
   SEED=999;
-  const skins=[0x7d8a6a,0x8a8f78,0x6e7a62,0x9a9480],shirts=[0x4a3f38,0x3a4450,0x5c5244,0x6a2a24,0x2f3a2c,0x777066],pants=[0x2a2c30,0x3e3428,0x34383a];
+  const skins=[0xa8b098,0x9aa48c,0xb4b0a0,0x98a090],shirts=[0x4a3f38,0x3a4450,0x5c5244,0x6a2a24,0x2f3a2c,0x777066],pants=[0x2a2c30,0x3e3428,0x34383a];
   for(let i=0;i<ZN;i++){
-    const m=human({skin:skins[i%4],shirt:shirts[(rnd()*6)|0],pants:pants[(rnd()*3)|0],hair:rnd()<.6?0x1e1a16:null,eyes:true});
+    const m=zombie({skin:skins[i%4],shirt:shirts[(rnd()*6)|0],pants:pants[(rnd()*3)|0]});
     m.scale.setScalar(rr(.92,1.06));S.add(m);const z={m};Z.push(z);
     let sp;if(i<6)sp=[LOC.hosp.x+rr(-10,10),LOC.hosp.z+8+rr(-6,6)];
     else{const h=ZSPOTS[i%ZSPOTS.length];sp=[h[0]+rr(-25,25),h[1]+rr(-25,25)]}
@@ -1361,11 +1428,17 @@ function zUpdate(dt){
     const reach=ch?-1.4:-.15-z.lean*.4;u.aL.rotation.x=reach+Math.sin(z.phase*.5)*.15;u.aR.rotation.x=(z.arm?-.05:reach)-Math.sin(z.phase*.5+1)*.15;
     u.eL.rotation.x=ch?-.35:-.2;u.eR.rotation.x=ch?-.3:-.15;u.aL.rotation.z=-.08;u.aR.rotation.z=.08;
     u.torso.rotation.x=z.lean+(ch?.18:0);u.torso.rotation.z=Math.sin(z.phase*.5)*.07;
-    u.head.rotation.z=Math.sin(z.phase*.3)*.25+z.tilt;u.head.rotation.x=ch?-.2:.15;m.rotation.z=Math.sin(z.phase*.5)*.05*(1+z.limp);
+    if(Math.random()<dt*(ch?1.2:.5)){z.twT=.16;z.twA=rr(-.9,.9);z.twB=rr(-.5,.4)}   // 고개를 홱 꺾는 경련
+    let tw=0,tb=0;if(z.twT>0){z.twT-=dt;tw=z.twA;tb=z.twB}
+    const lunge=ch&&d<3.2?1:0;
+    u.head.rotation.z=Math.sin(z.phase*.3)*.25+z.tilt+tw;u.head.rotation.x=(ch?-.25:.2)+tb;m.rotation.z=Math.sin(z.phase*.5)*.05*(1+z.limp);
+    if(u.jaw)u.jaw.rotation.x=ch?.35+.35*Math.abs(Math.sin(z.phase*3.5)):.18+.06*Math.sin(z.phase*.7);   // 쫓을 땐 턱을 딱딱
+    if(lunge){u.torso.rotation.x+=.3;u.aL.rotation.x=-1.65+Math.sin(z.phase*4)*.2;u.aR.rotation.x=-1.6-Math.sin(z.phase*4)*.2;u.eL.rotation.x=u.eR.rotation.x=-.05}
     if(z.flash>0){z.flash-=dt;u.mats[1].emissive.setHex(z.flash>0?0x661111:0)}
     if(d<25&&Math.random()<dt*.12)zGroan(z,0);
   }
   P.noise=Math.max(0,P.noise-dt*30);
+  ZGLOW.opacity=night?.95:.28;
 }
 
 /* ---------------- 플레이어 ---------------- */
@@ -1717,9 +1790,17 @@ function sfx(k){if(!AC)return;
   else if(k==='quest'){tone(392,392,.18,'triangle',.18);tone(523,523,.25,'triangle',.18,.15)}
   else if(k==='tick')tone(900,900,.03,'square',.03);
   else if(k==='radio'){burst(3,2500,'bandpass',.25,.4);for(let i=0;i<6;i++)tone(880,880,.08,'square',.06,1+i*.18)}}
-function zGroan(z,loud){if(!AC)return;const d=Math.hypot(z.x-P.x,z.z-P.z);const v=(loud?.35:.16)*Math.max(0,1-d/30);if(v<.01)return;
+function zScream(z){const d=Math.hypot(z.x-P.x,z.z-P.z),v=.5*Math.max(0,1-d/45);if(v<.01)return;const t=AC.currentTime,out=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  const ws=AC.createWaveShaper(),cu=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cu[i]=Math.tanh(x*4)}ws.curve=cu;
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v,t+.06);out.gain.setValueAtTime(v,t+.5);out.gain.exponentialRampToValueAtTime(.001,t+1.4);
+  for(const [f0,f1,ty] of[[rr(380,460),rr(150,190),'sawtooth'],[rr(560,640),rr(260,300),'square']]){const o=AC.createOscillator(),gg=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+1.3);
+    const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=rr(18,26);lg.gain.value=f0*.06;lf.connect(lg).connect(o.frequency);lf.start(t);lf.stop(t+1.5);gg.gain.value=ty==='square'?.25:.5;o.connect(gg).connect(ws);o.start(t);o.stop(t+1.5)}
+  const n=AC.createBufferSource();n.buffer=noiseBuf(1.5);const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(2400,t);bp.frequency.exponentialRampToValueAtTime(900,t+1.3);const ng=AC.createGain();ng.gain.value=.6;n.connect(bp).connect(ng).connect(ws);n.start(t);
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;ws.connect(f).connect(out);
+  if(pn){const a=Math.atan2(z.x-P.x,z.z-P.z)-P.yaw;pn.pan.value=clamp(-Math.sin(a),-1,1);out.connect(pn).connect(MASTER)}else out.connect(MASTER)}
+function zGroan(z,loud){if(!AC)return;if(loud){zScream(z);return}const d=Math.hypot(z.x-P.x,z.z-P.z);const v=(loud?.35:.16)*Math.max(0,1-d/30);if(v<.01)return;
   const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null;const t=AC.currentTime;
-  o.type='sawtooth';const b=rr(70,110);o.frequency.setValueAtTime(b,t);o.frequency.linearRampToValueAtTime(b*rr(.6,.8),t+.9);f.type='bandpass';f.frequency.value=rr(400,700);f.Q.value=3;
+  o.type='sawtooth';const b=rr(55,95);o.frequency.setValueAtTime(b,t);o.frequency.linearRampToValueAtTime(b*rr(.55,.8),t+.9);{const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=rr(7,13);lg.gain.value=b*.12;lf.connect(lg).connect(o.frequency);lf.start(t);lf.stop(t+1.2)}   // 그르렁f.type='bandpass';f.frequency.value=rr(400,700);f.Q.value=3;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+1.1);
   o.connect(f).connect(g);if(pn){const a=Math.atan2(z.x-P.x,z.z-P.z)-P.yaw;pn.pan.value=clamp(-Math.sin(a),-1,1);g.connect(pn).connect(MASTER)}else g.connect(MASTER);o.start(t);o.stop(t+1.2)}
 
@@ -1966,6 +2047,7 @@ function loop(now){
     zUpdate(dt);TITLE_T+=dt;const k=TITLE_T*.9;CAM.position.set(-40-k%220,5.5+Math.sin(TITLE_T*.2)*.6,-163);CAM.rotation.set(.06,Math.PI/2+.12+Math.sin(TITLE_T*.07)*.18,0)}
   const day=skyFrame(G.on?G.time:17.7*60);
   if(G.on){clockUI();hudFrame(dt);miniDraw(dt);handFrame(dt);findNear();propsFrame(t);ambFrame(dt,day)}
+  else{ARMR.a.visible=RIGR.up.visible=RIGR.fo.visible=ARML.a.visible=RIGL.up.visible=RIGL.fo.visible=false}   // 타이틀 화면에선 팔·손전등 숨김 (카메라 앞에 검은 구멍처럼 보였음)
   fxFrame(dt,t,day,SUND);
   R.render(S,CAM);
 }
