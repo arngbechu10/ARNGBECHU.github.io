@@ -64,7 +64,13 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cineT{top:0}#cineB{bottom:0}body.cine .cineb{height:9vh}
 #clock{position:absolute;right:calc(var(--mm) + 32px);top:14px;text-align:right;font-size:13px;color:#cfd6c0;text-shadow:0 1px 3px #000}
 #clock b{font-size:18px}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px #000}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px #000;transition:all .12s}
+#cross.near{width:16px;height:16px;margin:-8px;background:none;border:2px solid rgba(255,208,64,.8)}
+#cross.hit{width:22px;height:22px;margin:-11px;background:rgba(255,50,30,.25);border:2px solid #ff4a30;box-shadow:0 0 10px #ff3020}
+#atkTip{position:absolute;left:50%;top:calc(50% + 20px);transform:translateX(-50%);font-size:15px;font-weight:700;color:#ffd040;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+#atkTip.hit{color:#ff6a50}
+#tAtk.ready{background:rgba(230,50,30,.75)!important;box-shadow:0 0 18px #ff3020;animation:atkP .5s infinite alternate}
+@keyframes atkP{to{transform:scale(1.08)}}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:rgba(0,0,0,.6);font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.15)}
 #prompt kbd{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:5px;background:#e8e4da;color:#111;font-size:13px}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:9px 16px;border-radius:9px;background:rgba(0,0,0,.7);font-weight:700;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
@@ -209,7 +215,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
   <canvas id="compass" width="840" height="80"></canvas>
   <div id="clock"><b id="cT">08:00</b><div id="cDay">D+412</div></div>
   <div id="saveI">● 저장됨</div>
-  <div id="cross"></div>
+  <div id="cross"></div><div id="atkTip"></div>
   <div id="prompt" class="hide"></div>
   <div id="toast"></div>
   <div id="stealth">조용히</div>
@@ -948,6 +954,7 @@ function build(){
   for(const [x,z] of[[0,-120],[160,-80],[-160,200],[80,160]]){const g=new THREE.CircleGeometry(5.5,20);g.rotateX(-Math.PI/2);put(g,'water',x,.05,z,0,0x6a7a78);
     for(let k=0;k<12;k++){const a=k/12*6.3;box(x+Math.cos(a)*6.2,-.3,z+Math.sin(a)*6.2,rr(2,3.4),rr(.4,.9),rr(1.4,2.2),0x4a4a46,'asph',-a,false)}rubble(x,z,6,14)}
   /* 불 (거리의 불탄 차·드럼통) */
+  {const sv=SEED;SEED=24680;buildCh2();SEED=sv}   // 챕터 2 장소 (지도 나머지는 그대로)
   for(const [x,z] of[[-160,-150],[0,40],[80,-200],[-240,60],[200,-40],[120,240]])FIRES.push({x,y:.6,z,s:1.2,street:1});
   flush();
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(WIRES,3));S.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x1a1a1a,transparent:true,opacity:.75})));
@@ -1119,6 +1126,91 @@ function park(cx,cz){
   {const g=new THREE.CircleGeometry(6,24);g.rotateX(-Math.PI/2);put(g,'water',cx+10,.1,cz+10,0,0x6a8a7a)}   // 고인 연못
   MAPDATA.marks.push({x:cx,z:cz,t:'🌳 공원'});
 }
+/* ================= 챕터 2 「사라진 사람들」 — 장소 만들기 ================= */
+const CAMP={x:120,z:122,r:21};                 // 생존자 캠프 「새벽」 (공원 안)
+const C2={van:{x:164,z:-128},sub:{x:200,z:160},gate:{x:120,z:122-21},
+  posters:[{x:170.6,z:-52,ry:-Math.PI/2},{x:170.6,z:22,ry:-Math.PI/2},{x:104,z:70.2,ry:0}],
+  leader:{x:125,z:126},guard:{x:123.5,z:104.5},granny:{x:111,z:128}};
+const C2FX={lights:[],van:null,npcs:[]};
+function posterTex(k){const c=mkCv(512,320),g=c.getContext('2d');g.fillStyle='#5a5246';g.fillRect(0,0,512,320);for(let i=0;i<10;i++)blotch(g,RND()*512,RND()*320,30+RND()*50,'rgba(30,26,20,.35)');
+  const names=[['실종','김민지 (17)','특별관리 검사 받으러 간 뒤 연락 끊김'],['찾습니다','이준호 (9)','밤에 사라짐 — 문은 안에서 잠겨 있었음'],['보신 분','박서연 (34)','흰 트럭에 태워지는 걸 봤다는 사람 연락 바람'],['실종','정우성 (52)','D+390 마트 간다고 나간 뒤 안 돌아옴'],['기다릴게','엄마·아빠','우리는 새벽 캠프에 있어 (공원)']];
+  for(let i=0;i<5;i++){const x=14+(i%3)*166+RND()*8,y=10+((i/3)|0)*156+RND()*6,w=150,h=146,rot=(RND()-.5)*.12;g.save();g.translate(x+w/2,y+h/2);g.rotate(rot);g.translate(-w/2,-h/2);
+    g.fillStyle=['#e6dcc4','#ddd4bc','#e8e2cc'][i%3];g.fillRect(0,0,w,h);g.fillStyle='#8a2418';g.font='900 22px sans-serif';g.textAlign='center';g.fillText(names[(i+k)%5][0],w/2,26);
+    g.fillStyle='#4a4038';g.fillRect(w/2-28,34,56,58);g.fillStyle='#8a7a6a';g.beginPath();g.arc(w/2,56,14,0,7);g.fill();g.fillRect(w/2-20,72,40,20);
+    g.fillStyle='#2a2420';g.font='700 13px sans-serif';g.fillText(names[(i+k)%5][1],w/2,108);g.font='10px sans-serif';const t=names[(i+k)%5][2];g.fillText(t.slice(0,16),w/2,124);g.fillText(t.slice(16),w/2,137);
+    for(let j=0;j<5;j++)blotch(g,RND()*w,RND()*h,6+RND()*14,'rgba(90,70,40,.3)');g.fillStyle='#bbb';g.fillRect(w/2-4,-3,8,8);g.restore()}
+  return texOf(c)}
+function stairTex(){const c=mkCv(256,128),g=c.getContext('2d');for(let i=0;i<16;i++){const k=1-i/15;const v=Math.round(110*k*k);g.fillStyle=`rgb(${v},${v},${v-4<0?0:v-4})`;g.fillRect(i*16,0,16,128);g.fillStyle=`rgba(0,0,0,${.5})`;g.fillRect(i*16+13,0,3,128)}
+  const gr=g.createLinearGradient(0,0,256,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,256,128);
+  for(let i=0;i<5;i++)blotch(g,10+RND()*90,RND()*128,8+RND()*12,'rgba(80,6,4,.55)');return texOf(c)}
+function buildCh2(){
+  const C=CAMP,R=C.r;
+  /* --- 캠프 벽: 컨테이너 · 함석판 · 쌓은 차 (북쪽에 문) --- */
+  const NS=18;
+  for(let i=0;i<NS;i++){const a0=i/NS*Math.PI*2,a1=(i+1)/NS*Math.PI*2,am=(a0+a1)/2;if(Math.abs(am-Math.PI)<.2)continue;
+    const L=2*R*Math.sin(Math.PI/NS)+.4,x=C.x+Math.sin(am)*R,z=C.z+Math.cos(am)*R,t=i%3;
+    if(t===0){box(x,0,z,L,2.6,2.4,[0x7a3a28,0x3a5a6a,0x6a6a3a,0x8a6a2a][i%4],'rust',am,true);box(x,2.6,z,L,.08,2.5,0x3a3a36,'rust',am)}
+    else if(t===1){box(x,0,z,L,3,.3,0x7a7a74,'rust',am,true);for(const s of[-1,0,1]){const ox=Math.cos(am)*s*L*.4,oz=-Math.sin(am)*s*L*.4;box(x+ox-Math.sin(am)*.4,0,z+oz-Math.cos(am)*.4,.25,2.6,.25,0x5a4a38,'wood',am)}}
+    else{box(x,0,z,L,1.5,2,[0x2a4a8a,0xb8b4aa,0x6a2a24][i%3],'car',am,true);box(x,1.5,z,L*.8,1.3,1.8,[0x5a5a5a,0x2a6a3a,0x9a9488][i%3],'car',am+.2,true);box(x,2.8,z,L*.6,.4,1.6,0x3a3a36,'rust',am-.15)}
+    for(let k=0;k<3;k++){const h=(t===1?3:t===0?2.7:3.2)+k*.18;box(x,h,z,L,.03,.03,0x5a5a56,'rust',am)}   // 철조망
+  }
+  // 문 기둥 + 간판 + 망루
+  const g0=C2.gate;for(const s of[-1,1]){box(g0.x+s*4.6,0,g0.z,.9,4.6,.9,0x5a4a38,'wood',0,true);box(g0.x+s*4.6,4.6,g0.z,1.2,.3,1.2,0x3a3026,'wood')}
+  box(g0.x,4.4,g0.z,10,.35,.4,0x4a3a2c,'wood');
+  {const sp=signPlane('새벽 캠프 · 물린 사람 출입 금지',8,1.1,'#2c2a24','#e8dcc0');sp.position.set(g0.x,3.75,g0.z-.25);sp.rotation.y=Math.PI;S.add(sp)}
+  {const tx=g0.x-7.5,tz=g0.z+3.5;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])box(tx+a*1.2,0,tz+b*1.2,.22,5,.22,0x5a4a38,'wood');box(tx,5,tz,3,.2,3,0x6a5440,'wood');box(tx,5.2,tz-1.45,3,1,.1,0x6a5440,'wood');box(tx,6.6,tz,3.4,.12,3.4,0x4a5a3a,'rust');
+    for(const [a,b] of[[-1,-1],[1,1]])box(tx+a*1.5,5.2,tz+b*1.5,.12,1.4,.12,0x5a4a38,'wood');addCol(tx,tz,1.4,1.4,0,7)}
+  // 텐트·모닥불·탁자·물탱크·텃밭
+  const tents=[[-10,2,0x2a5a8a],[-8,10,0x8a5a2a],[0,13,0x3a6a3a],[9,11,0x9a8a6a],[12,-2,0x6a2a2a],[-12,-7,0x4a4a6a]];
+  for(const [dx,dz,col] of tents){let x=C.x+dx,z=C.z+dz;if(solidAt(x,z,1.6)){x+=2.2;z-=1.5}const g=new THREE.ConeGeometry(2.3,2.5,4,1,true);put(g,'plain',x,1.25,z,Math.PI/4+rnd(),col);
+    box(x,0,z,3.2,.04,3.2,0x3a3428,'wood');addCol(x,z,1.5,1.5,0,2.5)}
+  {const fx=C.x-3,fz=C.z+3;for(let k=0;k<9;k++){const a=k/9*6.28;box(fx+Math.cos(a)*1,0,fz+Math.sin(a)*1,.45,.3,.45,0x6a6a64,'conc',a)}FIRES.push({x:fx,y:.35,z:fz,s:.7,street:1});
+    for(const [dx,dz,ry] of[[-2.6,0,1.57],[2.6,0,1.57],[0,2.6,0]])box(fx+dx,0,fz+dz,2.2,.45,.5,0x6a5038,'wood',ry,true)}
+  {const L=C2.leader;box(L.x,0,L.z+1.2,2.6,.8,1.2,0x6a5440,'wood',0,true);box(L.x-.6,.8,L.z+1.1,.5,.02,.7,0xe8dcc0,'plain',.2);box(L.x+.7,.8,L.z+1.3,.2,.35,.2,0xc8a040,'rust')}
+  for(const [dx,dz] of[[13,6],[14.5,8]]){const g=new THREE.CylinderGeometry(.9,.9,2,12);put(g,'plain',C.x+dx,1,C.z+dz,0,0x2a5a9a);addCol(C.x+dx,C.z+dz,.9,.9,0,2)}
+  for(const [dx,dz] of[[-4,-9],[0,-9]]){box(C.x+dx,0,C.z+dz,3.2,.4,1.6,0x5a4030,'wood',0,true);for(let k=0;k<6;k++){const g=new THREE.PlaneGeometry(.7,.7);put(g,'leaf',C.x+dx-1.2+k*.5,.75,C.z+dz+rr(-.4,.4),rnd()*3,0x9ad070,0,0,true)}}
+  for(let k=0;k<7;k++){const a=k/7*6.28,x=C.x+Math.sin(a)*9,z=C.z+Math.cos(a)*9;box(x,0,z,.14,3.4,.14,0x4a3a2c,'wood');C2FX.lights.push([x,3.3,z])}
+  MAPDATA.marks.push({x:C.x,z:C.z,t:'⛺ 새벽 캠프'});
+  /* --- 방송 차량 --- */
+  {const V=C2.van;box(V.x,.45,V.z,2.3,2.5,5.6,0xd8d6ce,'car',0,true);box(V.x,.45,V.z-3.3,2.2,1.6,1.4,0xd0cec6,'car');box(V.x,1.4,V.z-3.6,2.1,.75,.9,0x222,'glassd');
+    for(const [a,b] of[[-1,-2],[1,-2],[-1,2],[1,2]]){const g=new THREE.CylinderGeometry(.42,.42,.3,12);g.rotateZ(Math.PI/2);put(g,'plain',V.x+a*1.1,.42,V.z+b*1.6,0,0x1a1a1a)}
+    box(V.x,2.95,V.z+1,.2,4.8,.2,0x8a8a88,'rust');{const g=new THREE.CylinderGeometry(.9,.2,.3,16);g.rotateX(-1);put(g,'plain',V.x,3.25,V.z-.8,0,0xdddddd)}
+    const sp=signPlane('LIVE · 생존자 방송',4.6,.8,'#8a2418','#f4ead4');sp.position.set(V.x-1.17,2.1,V.z+.4);sp.rotation.y=-Math.PI/2;S.add(sp);
+    MAPDATA.marks.push({x:V.x,z:V.z,t:'📡 방송 차량'})}
+  /* --- 실종자 벽보 게시판 3곳 --- */
+  C2.posters.forEach((p,i)=>{const c=Math.cos(p.ry),s=Math.sin(p.ry);for(const t of[-1.3,1.3])box(p.x+c*t,0,p.z-s*t,.14,2.4,.14,0x4a4a46,'rust');
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.62),new THREE.MeshLambertMaterial({map:posterTex(i)}));m.position.set(p.x,1.5,p.z);m.rotation.y=p.ry;S.add(m);
+    const bk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.8),new THREE.MeshLambertMaterial({color:0x3a3630}));bk.position.set(p.x-s*-.02,1.5,p.z-c*.02);bk.rotation.y=p.ry+Math.PI;S.add(bk);addCol(p.x,p.z,.3,.3,p.ry,2.4)});
+  /* --- 무너진 지하철 입구 (도로 한가운데) --- */
+  {const B=C2.sub,x0=B.x,z0=B.z;
+    const st=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),new THREE.MeshBasicMaterial({map:stairTex()}));st.rotation.x=-Math.PI/2;st.position.set(x0+.5,.04,z0);S.add(st);
+    box(x0+.5,0,z0-1.95,7.6,1.1,.4,0x8a8a84,'conc',0,true);box(x0+.5,0,z0+1.95,7.6,1.1,.4,0x8a8a84,'conc',0,true);box(x0+4.3,0,z0,.4,1.1,4.3,0x8a8a84,'conc',0,true);
+    addCol(x0+.6,z0,3.5,1.7,0,1);
+    for(const [a,b] of[[-3,-1.9],[-3,1.9],[3.9,-1.9],[3.9,1.9]])box(x0+a,1.1,z0+b,.15,1.6,.15,0x3a4a5a,'rust');
+    box(x0+.5,2.7,z0,7.8,.12,4.4,0x6a7a7a,'glass');box(x0+3,2.82,z0+1.2,3,.4,1.6,0x4a4a46,'rust',.3);   // 지붕 + 떨어진 판
+    const sp=signPlane('지하철 2호선  한결역',3.6,.7,'#1f4a3a','#f2f2ea');sp.position.set(x0-3.08,2.35,z0);sp.rotation.y=-Math.PI/2;S.add(sp);
+    for(let k=0;k<3;k++)box(x0-3.1,.5+k*.35,z0+rr(-1.4,1.4),.04,.06,rr(1.2,3.4),0xd8c020,'plain',rr(-.3,.3));   // 끊어진 출입금지 테이프
+    rubble(x0+6,z0+3,3,6);rubble(x0-2,z0-5,2,4);
+    MAPDATA.marks.push({x:x0,z:z0,t:'🚇 지하철 입구'})}
+}
+/* 캠프 사람들 (NPC) */
+function buildCh2People(){
+  const mk=(o,p,ry)=>{const m=human(o);m.position.set(p.x,0,p.z);m.rotation.y=ry;m.traverse(k=>{if(k.isMesh)k.castShadow=true});S.add(m);C2FX.npcs.push(m);return m};
+  mk({skin:0xe0b090,shirt:0x3a4a3a,pants:0x2a2a30,hair:0x18140f},C2.leader,Math.PI);
+  const gd=mk({skin:0xc89870,shirt:0x4a4a38,pants:0x2e3028,hair:0x1a1612},C2.guard,Math.PI);gd.userData.aR.rotation.x=-.9;gd.userData.eR.rotation.x=-.8;
+  {const rf=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,1),new THREE.MeshLambertMaterial({color:0x1a1a1a}));rf.position.set(0,-.25,-.4);gd.userData.eR.add(rf)}   // 총
+  const gr=mk({skin:0xd8b8a0,shirt:0x7a5a6a,pants:0x3a3a40,hair:0xb8b8b0},C2.granny,.6);gr.scale.setScalar(.9);gr.userData.torso.rotation.x=.25;
+  // 줄 조명
+  const pos=[];for(let i=0;i<C2FX.lights.length;i++){const a=C2FX.lights[i],b=C2FX.lights[(i+1)%C2FX.lights.length];for(let k=0;k<6;k++){const t=k/6;pos.push(a[0]+(b[0]-a[0])*t,a[1]-Math.sin(t*Math.PI)*.6,a[2]+(b[2]-a[2])*t)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  C2FX.bulbs=new THREE.Points(g,new THREE.PointsMaterial({map:T_ZGLOW,color:0xffc870,size:.55,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(C2FX.bulbs);
+  // 방송 차량 빨간 불
+  C2FX.van=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));C2FX.van.position.set(C2.van.x,5.4,C2.van.z+1);S.add(C2FX.van);
+  // 정찰대원 가방
+  const pk=new THREE.Group();const bm=new THREE.MeshLambertMaterial({color:0x3a4a30});const b1=new THREE.Mesh(new THREE.BoxGeometry(.45,.55,.28),bm);b1.position.y=.28;b1.rotation.set(.2,.5,1.2);pk.add(b1);
+  const b2=new THREE.Mesh(new THREE.BoxGeometry(.4,.2,.12),new THREE.MeshLambertMaterial({color:0x5a2a1a}));b2.position.set(.1,.12,.2);pk.add(b2);pk.position.set(C2.sub.x-4,0,C2.sub.z+.8);S.add(pk);
+}
+
 function signPlane(text,w,h,bg,fg){
   const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');
   g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font='900 '+Math.round(c.height*.55)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -1362,6 +1454,12 @@ function placeInter(){
   for(const c of CARS)INTER.push({id:c.id,x:c.x,z:c.z,r:c.police?4.2:3.6,label:c.police?'경찰차 뒤지기':'차 뒤지기',kind:'car',car:c});
   INTER.push({id:'npc',x:LOC.cafe.x+1,z:LOC.cafe.z-2,r:2.6,label:'말 걸기',kind:'npc'});
   INTER.push({id:'cal',x:LOC.home.x+.4,z:LOC.home.z-3,r:1.8,label:'달력 보기',kind:'cal'});
+  INTER.push({id:'van',x:C2.van.x-1.8,z:C2.van.z+.4,r:3,label:'방송 차량 살펴보기',kind:'van'});
+  C2.posters.forEach((p,i)=>INTER.push({id:'poster'+i,x:p.x+Math.sin(p.ry)*.9,z:p.z+Math.cos(p.ry)*.9,r:2.6,label:'실종자 벽보 읽기',kind:'poster',n:i}));
+  INTER.push({id:'guard',x:C2.guard.x,z:C2.guard.z,r:2.6,label:'말 걸기',kind:'guard'});
+  INTER.push({id:'leader',x:C2.leader.x,z:C2.leader.z,r:2.8,label:'말 걸기',kind:'leader'});
+  INTER.push({id:'granny',x:C2.granny.x,z:C2.granny.z,r:2.4,label:'말 걸기',kind:'granny'});
+  INTER.push({id:'pack',x:C2.sub.x-4,z:C2.sub.z+.8,r:2.4,label:'정찰대원 가방 살펴보기',kind:'pack',on:()=>G.q===12});
 }
 
 /* ---------------- 감염자 ---------------- */
@@ -1389,10 +1487,11 @@ function zUpdate(dt){
   const night=NIGHT();const spd=night?3.4:2.4;
   for(const z of Z){
     const m=z.m,u=m.userData;
+    if(z.off){m.visible=false;continue}
     if(z.dead){z.dead+=dt;const k=Math.min(1,z.dead/.6);m.rotation.x=-k*Math.PI/2;m.position.y=k*.15;
       if(z.dead>3){u.mats.forEach(mm=>{mm.transparent=true;mm.opacity=Math.max(0,1-(z.dead-3))})}
       if(z.dead>4.5){m.visible=false}
-      if(z.dead>40){ // 안 보이는 곳에서 다시 나타남
+      if(z.dead>40&&!z.mut){ // 안 보이는 곳에서 다시 나타남
         const h=ZSPOTS[(Math.random()*ZSPOTS.length)|0];const x=h[0]+rr(-25,25),zz=h[1]+rr(-25,25);
         if(Math.hypot(x-P.x,zz-P.z)>70){zSpawn(z,x,zz,z.hosp?[LOC.hosp.x,LOC.hosp.z+8]:null);}else z.dead=30}
       continue}
@@ -1400,17 +1499,18 @@ function zUpdate(dt){
     if(d>180){m.visible=false;continue}m.visible=true;
     // 감지: 소리 or 시야
     let sense=false;
-    if(G.on&&!G.dead){
-      if(d<P.noise)sense=true;
+    const safe=Math.hypot(P.x-CAMP.x,P.z-CAMP.z)<CAMP.r-1;   // 캠프 안은 안전
+    if(G.on&&!G.dead&&!safe){
+      if(d<P.noise||z.mut)sense=true;
       const sight=(night?(P.torch?30:11):22)*(P.crouch?.55:1);
       if(!sense&&d<sight){const f=Math.atan2(dx,dz),a=Math.abs(((f-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI);
         if((a<1.1||d<3.5)&&!blocked(z.x,z.z,P.x,P.z))sense=true}
       if(z.state==='chase'&&d<30&&!blocked(z.x,z.z,P.x,P.z))sense=true;
     }
     if(sense){if(z.state!=='chase'){z.alert=1;zGroan(z,1)}z.state='chase';z.lost=0;z.tx=P.x;z.tz=P.z}
-    else if(z.state==='chase'){z.lost=(z.lost||0)+dt;if(z.lost>6){z.state='wander';z.t=0}}
+    else if(z.state==='chase'){z.lost=(z.lost||0)+dt*(safe?4:1);if(z.lost>6){z.state='wander';z.t=0}}
     let tv=0;
-    if(z.state==='chase'){tv=spd;z.tx=P.x;z.tz=P.z;if(d<1.25){tv=0;z.atk-=dt;if(z.atk<=0){z.atk=1.1;zVoice(z,'snarl');hurt(night?12:9,z)}}}
+    if(z.state==='chase'){tv=z.mut?(night?4.5:3.9):spd;z.tx=P.x;z.tz=P.z;if(d<(z.mut?1.9:1.25)){tv=0;z.atk-=dt;if(z.atk<=0){z.atk=z.mut?1.3:1.1;zVoice(z,'snarl');hurt(z.mut?20:night?12:9,z);if(z.mut){C2FX.shake=.5}}}}
     else{z.t-=dt;if(z.t<=0){z.t=rr(3,8);const a=rnd()*6.28,r=rr(3,22);z.tx=z.hx+Math.cos(a)*r;z.tz=z.hz+Math.sin(a)*r}
       if(Math.hypot(z.tx-z.x,z.tz-z.z)>1)tv=.9;}
     if(z.hit>0){z.hit-=dt;tv=0}
@@ -1419,6 +1519,7 @@ function zUpdate(dt){
       z.x+=Math.sin(m.rotation.y)*tv*dt;z.z+=Math.cos(m.rotation.y)*tv*dt;
       const p={x:z.x,z:z.z};if(pushOut(p,.35)){z.x=p.x;z.z=p.z;z.stuck=(z.stuck||0)+dt;if(z.stuck>.8){m.rotation.y+=rr(-1.5,1.5);z.stuck=0}}
     }
+    {const cx=z.x-CAMP.x,cz=z.z-CAMP.z,cd=Math.hypot(cx,cz);if(cd<CAMP.r+1.6&&cd>.01){z.x=CAMP.x+cx/cd*(CAMP.r+1.6);z.z=CAMP.z+cz/cd*(CAMP.r+1.6)}}   // 캠프 벽 안으로 못 들어옴
     // 서로 겹치지 않게
     for(const o of Z){if(o===z||o.dead)continue;const ex=z.x-o.x,ez=z.z-o.z,e=ex*ex+ez*ez;if(e<.5&&e>1e-4){const k=(.71-Math.sqrt(e))*.5/Math.sqrt(e);z.x+=ex*k;z.z+=ez*k}}
     m.position.set(z.x,0,z.z);
@@ -1450,11 +1551,9 @@ function hurt(n,z){if(G.dead||!G.on)return;G.hp=Math.max(0,G.hp-n);P.hurtT=.6;sf
 function attack(){
   if(P.atkT>0||!G.on||G.paused||DLG.on)return;
   const pipe=G.wep==='pipe';P.atkT=pipe?.55:.42;P.swing=1;sfx('swing');makeNoise(10);G.st=Math.max(0,G.st-6);
-  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=9;
-  for(const z of Z){if(z.dead||!z.m.visible)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>(pipe?2.5:1.9))continue;
-    if((dx*fx+dz*fz)/d<.45)continue;if(d<bd){bd=d;best=z}}
+  const sc=atkScan(),best=sc.best,fx=sc.fx,fz=sc.fz;
   if(best){setTimeout(()=>{if(best.dead)return;best.hp-=pipe?1.6:1;best.flash=.15;best.hit=.35;best.x+=fx*.6;best.z+=fz*.6;best.state='chase';sfx('hit');
-    if(best.hp<=0){best.dead=.001;G.kills++;zVoice(best,'die')}},110)}
+    if(best.hp<=0){best.dead=.001;G.kills++;zVoice(best,'die');if(best.mut)mutKilled()}},110)}
 }
 function updatePlayer(dt){
   if(G.dead)return;
@@ -1606,13 +1705,17 @@ const Q=[
   {t:'자유 탐험 — 다음 챕터를 기다리며',at:null},
 ];
 function questSet(n){if(n<=G.q)return;G.q=n;sfx('quest');toast('🎯 새 목표: '+Q[n].t.replace(/ \(.*\)/,''));questUI();saveNow()}
-function questUI(){const q=Q[G.q];$('qT').textContent=q.t+(q.prog?q.prog():'');$('qCh').textContent=G.q>=8?'CHAPTER 1 · 완료':'CHAPTER 1 · 깨어나다'}
+function questUI(){const q=Q[G.q];$('qT').textContent=q.t+(q.prog?q.prog():'');$('qCh').textContent=G.q<8?'CHAPTER 1 · 깨어나다':G.q<15?'CHAPTER 2 · 사라진 사람들':'CHAPTER 2 · 완료'}
 function questCheck(){
   if(G.q===0&&G.recs.includes('r1'))questSet(1);
   if(G.q===1&&G.wep==='pipe')questSet(2);
   if(G.q===2&&G.storeGot>=2)questSet(3);
   if(G.q===4&&G.flags.band)questSet(5);
   if(G.q===6&&G.inv.battery>0)questSet(7);
+  if(G.q===8&&G.recs.includes('r4'))questSet(9);
+  if(G.q===9&&G.flags.p0&&G.flags.p1&&G.flags.p2)questSet(10);
+  if(G.q===10&&G.flags.camp)questSet(11);
+  if(G.q===13&&(G.flags.mutKill||G.flags.mutEsc))questSet(14);
   questUI();
 }
 
@@ -1629,16 +1732,125 @@ function radioScene(){
   G.inv.battery=Math.max(0,G.inv.battery-1);sfx('radio');
   say([['나','배터리를 끼우고… 켰다.'],['📻 라디오','치지지직……… 지지……'],['📻 라디오','…여기는… ██… 생존자… 들리면… 응답…'],['📻 라디오','…반복한다… 아직… 살아 있는… 사람…\n…특별관리… 대상자는… ██로…'],['📻 라디오','치지지지직—'],[ '진우','방금 들었어? "특별관리 대상자"라고 했어!'],['나','엄마 메모에 있던 말이야… 병원 문서에도.'],['진우','이 신호, 어딘가에서 계속 보내고 있는 거야.\n서울 어딘가에 다른 생존자들이 있을지도 몰라.']],()=>{G.inv.radio=1;G.flags.signal=1;questSet(8);setTimeout(chapterEnd,600)},'radio');
 }
-function chapterEnd(){
-  $('chN').textContent='CHAPTER 1 COMPLETE';$('chT').textContent='깨어나다';
-  $('chD').textContent='정체불명의 구조 신호를 들었다. 서울 어딘가에 다른 생존자들이 있다.\n\n챕터 2 「사라진 사람들」은 다음 업데이트에서 이어집니다.\n그동안 서울을 자유롭게 탐험할 수 있어요.';
-  $('chB').classList.remove('hide');$('chap').classList.add('on');G.paused=true;unlock();
+let CHNEXT=null;
+function chapterEnd(n){n=n||1;
+  if(n===1){$('chN').textContent='CHAPTER 1 COMPLETE';$('chT').textContent='깨어나다';
+    $('chD').textContent='정체불명의 구조 신호를 들었다. 서울 어딘가에 다른 생존자들이 있다.';$('chB').textContent='챕터 2 시작 ▶';CHNEXT=chapter2Intro}
+  else{$('chN').textContent='CHAPTER 2 COMPLETE';$('chT').textContent='사라진 사람들';
+    $('chD').textContent='사라진 사람들, 변이체, 그리고 「특별관리 대상자」 명단.\n모든 실마리가 한결 생명과학 연구소를 가리킨다.\n\n챕터 3 「감춰진 진실」은 다음 업데이트에서 이어집니다.';$('chB').textContent='계속 탐험하기';CHNEXT=null}
+  $('chB').classList.remove('hide');$('chap').classList.add('on');G.paused=true;unlock();sfx('quest');
 }
-$('chB').onclick=()=>{$('chap').classList.remove('on');G.paused=false};
+$('chB').onclick=()=>{$('chap').classList.remove('on');G.paused=false;const f=CHNEXT;CHNEXT=null;if(f)f()};
+function chapter2Intro(){G.ch=2;G.flags.ch2=1;
+  $('chN').textContent='CHAPTER 2';$('chT').textContent='사라진 사람들';$('chD').textContent='신호는 아직 살아 있는 누군가가 보내고 있다.';$('chB').classList.add('hide');
+  $('chap').classList.add('on');setTimeout(()=>{$('chap').classList.remove('on');
+    say([['진우','라디오 신호가 동쪽으로 갈수록 세져. 큰길가에 방송 차량 같은 게 있을지도 몰라.'],['진우','난 다리 때문에 못 가. 대신… 꼭 살아서 돌아와.'],['나','다녀올게요.']],()=>{questUI();saveNow()})},2600);
+}
 function chapterIntro(){
   $('chN').textContent='CHAPTER 1';$('chT').textContent='깨어나다';$('chD').textContent='재난이 시작되고 아주 오랜 시간이 흘렀다.';$('chB').classList.add('hide');
   $('chap').classList.add('on');setTimeout(()=>{$('chap').classList.remove('on');
     say([['나','…으윽. 머리가 깨질 것 같아.'],['나','여긴… 우리 집이다. 얼마나 잠들어 있었던 거지?'],['나','밖이 너무 조용해. 일단 주변부터 살펴보자.']],()=>questUI())},2600);
+}
+
+/* ================= 챕터 2 — 이야기 · 퀘스트 · 변이체 ================= */
+Object.assign(RECS,{
+  r4:{t:'방송 차량 녹음 일지',lines:[['녹음기','(딸깍) …이 방송은 자동으로 반복됩니다.'],['녹음기','생존자 여러분. 공원에 있는 「새벽 캠프」로 오세요.\n북쪽 문으로 들어오면 됩니다. 물린 사람은 받을 수 없습니다.'],['녹음 일지','D+402 — 지난주에도 세 명이 사라졌다.\n문은 다 잠겨 있었는데, 아침에 보면 침대만 비어 있다.'],['나','사람들이… 사라진다고?'],['나','차 안에 지도가 있다. 공원 위치에 동그라미, 가는 길 큰길가 게시판마다 X 표시.']]},
+  r5a:{t:'실종자 벽보 ①',lines:[['벽보','실종 — 김민지 (17)\n"특별관리 검사"를 받으러 간 뒤 연락이 끊겼습니다.'],['나','특별관리… 또 그 말이야.']]},
+  r5b:{t:'실종자 벽보 ②',lines:[['벽보','찾습니다 — 이준호 (9)\n밤에 사라졌어요. 문은 안에서 잠겨 있었는데…'],['벽보','(아래에 작은 글씨) 흰 방호복 입은 사람들을 봤다는 소문이 있습니다.'],['나','감염자 짓이 아니야. 감염자는 문을 잠그지 않아.']]},
+  r5c:{t:'실종자 벽보 ③',lines:[['벽보','보신 분 — 박서연 (34)\n흰 트럭에 태워지는 걸 봤다는 분, 연락 주세요.'],['벽보','"엄마 아빠, 우리는 새벽 캠프에 있어. 공원으로 와." — 손글씨'],['나','캠프는 이 길 남쪽 공원이야. 거의 다 왔어.']]},
+  r6:{t:'정찰대원의 일지',lines:[['일지','D+409 — 민수랑 지하철역으로 물자 찾으러 왔다. 선로 쪽에 통조림 상자가 있다는 소문.'],['일지','D+410 — 터널 안쪽에서 소리가 났다. 감염자가 아니다.\n더 크고, 뼈가 살갗 밖으로 자라 있었다.'],['일지','그건 사람처럼… 기다렸다. 우리가 지나가기를.\n민수가 끌려갔다.'],['일지','(삐뚤빼뚤한 글씨) 소윤 누나한테 전해 줘.\n지하로 오지 마. 그건 아직 저 아래에—'],['나','…뼈가 밖으로 자랐다고? 그런 감염자는 본 적 없—']]},
+  r7:{t:'첫날 긴급 재난 방송',lines:[['재난 방송','[긴급] 한결의료원 인근에서 원인 불명의 감염이 발생했습니다.\n시민 여러분은 외출을 자제하십시오.'],['재난 방송','특별관리 대상자 및 가족은 집에서 대기하시고,\n안내 요원이 오면 지정 차량에 탑승하십시오.'],['재난 방송','반복합니다. 특별관리 대상자는 지정 차량에—'],['한소윤','이 방송 다음 날부터 사람들이 사라지기 시작했어.\n사라진 사람 대부분이… 그 "명단"에 있던 사람들이야.']]},
+});
+Q.splice(8,1,
+  {t:'라디오 신호를 따라 동쪽 큰길의 방송 차량 찾기',at:()=>({x:C2.van.x-2,z:C2.van.z})},
+  {t:'큰길가 실종자 벽보 살펴보기',at:()=>{const i=[0,1,2].find(k=>!G.flags['p'+k]);return i==null?CAMP:C2.posters[i]},prog:()=>' ('+[0,1,2].filter(k=>G.flags['p'+k]).length+'/3)'},
+  {t:'생존자 캠프 「새벽」 찾아가기 (공원 북쪽 문)',at:()=>C2.gate},
+  {t:'캠프 대장 한소윤과 이야기하기',at:()=>C2.leader},
+  {t:'정찰대가 사라진 지하철 입구 조사하기',at:()=>({x:C2.sub.x-4,z:C2.sub.z+.8})},
+  {t:'변이체에게서 살아남기 — 쓰러뜨리거나 캠프로 도망!',at:()=>C2.gate},
+  {t:'한소윤에게 지하철에서 본 것 알리기',at:()=>C2.leader},
+  {t:'자유 탐험 — 챕터 3을 기다리며',at:null}
+);
+const CH2Q=8;   // 챕터 2 첫 퀘스트 번호
+function c2Ok(){questCheck()}
+/* 대화 */
+function guardTalk(){const N='박도현';
+  if(!G.flags.camp){say([[N,'멈춰! 거기서 한 발짝도 움직이지 마.'],[N,'…손 들어 봐. 팔, 목. 물린 데 없지?'],['나','없어요. 라디오 방송 듣고 왔어요.'],[N,'방송 차량까지 갔다고? 겁도 없네.\n…들어와. 대장님은 안쪽 탁자에 계셔.']],()=>{G.flags.camp=1;questSet(CH2Q+3);c2Ok()});return}
+  if(G.q===CH2Q+5){say([[N,'뭐가 쫓아와? 안으로 뛰어!']]);return}
+  say([[N,'밤엔 문 닫는다. 늦지 마.'],[N,'요즘은 감염자보다 밤이 더 무서워. 사람이 자꾸 없어지거든.']]);
+}
+function leaderTalk(){const N='한소윤';
+  if(G.q<CH2Q+3){say([[N,'처음 보는 얼굴인데… 문지기한테 먼저 가 봐.']]);return}
+  if(G.q===CH2Q+3){say([[N,'라디오를 듣고 왔다고? 반가워. 난 한소윤, 여기 「새벽」을 맡고 있어.'],[N,'지금 스물세 명이 살아. 한 달 전엔 서른 명이 넘었지.'],['나','방송 차량에서 봤어요. 사람들이 사라진다고…'],[N,'그래. 감염자한테 물린 게 아니야. 그냥… 없어져.\n문이 잠긴 방에서도.'],[N,'그래서 정찰대를 보냈어. 동쪽 큰길 한가운데 무너진 지하철 입구 쪽으로.\n사흘째 안 돌아와.'],[N,'부탁해도 될까? 가서 흔적이라도 찾아 줘.\n이건 가는 길에 써.']],()=>{G.inv.water++;G.inv.food++;G.inv.bandage++;toast('💧🥫🩹 물·통조림·붕대를 받았다');questSet(CH2Q+4);c2Ok()});return}
+  if(G.q===CH2Q+4){say([[N,'지하철 입구는 캠프 동쪽, 큰길 한가운데야. 조심해.']]);return}
+  if(G.q===CH2Q+5){say([[N,'무슨 일이야?! 뭔가 쫓아오고 있잖아!']]);return}
+  if(G.q===CH2Q+6){const k=G.flags.mutKill;
+    say([[N,'돌아왔구나! 정찰대는…?'],['나','가방이랑 일지만 있었어요. 그리고… 감염자가 아닌 게 있었어요. 뼈가 몸 밖으로 튀어나온.'],
+      k?[N,'그걸 혼자 쓰러뜨렸다고? …믿기지가 않아.']:[N,'캠프 앞까지 따라왔던 그거…? 총소리에 겨우 쫓아냈어.'],
+      [N,'변이체… 소문으로만 듣던 게 진짜였구나.'],[N,'보여 줄 게 있어. 첫날 우리 동네에 나온 방송을 받아 적은 거야.']],()=>{readRecSilent('r7');say(RECS.r7.lines,()=>{
+      say([['나','특별관리 대상자… 우리 엄마 메모에도, 병원 문서에도 있던 말이에요.'],[N,'…너도 그 명단을 알아?'],[N,'명단을 만든 곳은 병원이 아니래.\n「한결 생명과학 연구소」. 강 건너 봉쇄 구역 안에 있어.'],[N,'사라진 사람들, 변이체, 그 명단… 전부 거기로 이어져 있는 것 같아.'],['나','…가 봐야겠어요.']],()=>{questSet(CH2Q+7);setTimeout(()=>chapterEnd(2),500)})},'note')});return}
+  say([[N,'캠프는 언제든 와도 돼. 여기선 감염자가 못 들어와.'],[N,'연구소… 아직 강을 건널 방법이 없어. 준비가 필요해.']]);
+}
+function grannyTalk(){say([['최 할머니','어이구, 젊은 사람이 또 왔네.'],['최 할머니','우리 손주도 그 「명단」에 있었어. 흰 차가 와서 데려갔지.\n금방 돌려보내 준다더니…'],['최 할머니','밤에 혼자 다니지 마. 요즘 놈들은… 예전 놈들이 아니야.']])}
+function readRecSilent(id){if(!G.recs.includes(id)){G.recs.push(id);toast('📄 기록을 찾았다: '+RECS[id].t)}}
+/* 변이체 */
+let MUT=null;
+function makeMutant(){
+  const m=zombie({skin:0x9a9078,shirt:0x2a1a16,pants:0x2a2420});m.scale.setScalar(1.55);S.add(m);const u=m.userData;
+  u.mats[0].emissive=new THREE.Color(0x2a0402);u.mats[5].emissive=new THREE.Color(0x200302);
+  const bone=new THREE.MeshLambertMaterial({color:0xd8ccaa});
+  const spike=(par,x,y,z,rx,rz,l)=>{const g=new THREE.ConeGeometry(.05,l,5);const k=new THREE.Mesh(g,bone);k.position.set(x,y,z);k.rotation.set(rx,0,rz);k.castShadow=true;par.add(k)};
+  for(let i=0;i<6;i++)spike(u.torso,rr(-.15,.15),.3+i*.06,-.12,-1.1-rnd()*.6,rr(-.5,.5),rr(.18,.38));   // 등뼈가 밖으로
+  for(const s of[-1,1]){spike(u.torso,s*.24,.62,0,rr(-.4,.4),s*-1.2,.3);spike(u.torso,s*.26,.56,-.05,-.6,s*-.9,.24)}
+  u.aR.scale.set(1.5,1.35,1.5);u.eR.scale.set(1.3,1.25,1.3);for(let i=0;i<3;i++)spike(u.eR,.06,-.1-i*.08,0,0,-1.3,.2);   // 커다란 오른팔
+  const z={m,mut:1,off:true};Z.push(z);zSpawn(z,0,0);z.off=true;m.visible=false;z.vp=.5;MUT=z;
+}
+function mutSpawn(){const z=MUT;if(!z)return;zSpawn(z,C2.sub.x-9,C2.sub.z+6);z.off=false;z.hp=14;z.state='chase';z.hit=1.3;z.lean=.2;z.limp=0;z.arm=false;z.vp=.5;
+  zVoice(z,'scream');setTimeout(()=>zVoice(z,'scream'),700);P.hurtT=.4;C2FX.shake=1.2;
+  toast('⚠ 변이체다! 싸우거나 캠프로 도망쳐!');}
+function mutKilled(){G.flags.mutKill=1;toast('💀 변이체를 쓰러뜨렸다!');if(G.q===CH2Q+5)questSet(CH2Q+6);saveNow()}
+/* 캠프 경비병 사격 */
+function campShoot(){C2FX.shot=1.4;for(let i=0;i<7;i++)setTimeout(()=>{if(AC){burst(.12,2200,'highpass',.55);tone(160,60,.12,'sawtooth',.25)}C2FX.flash=.08},i*170+rr(0,80));
+  if(MUT&&!MUT.off&&!MUT.dead){MUT.flash=.6;setTimeout(()=>{if(MUT.dead)return;zVoice(MUT,'scream');MUT.off=true;MUT.m.visible=false},1300)}
+  G.flags.mutEsc=1;setTimeout(()=>say([['박도현','쏴! 쏴!! …물러간다!'],['박도현','저게 뭐야… 감염자가 아니잖아. 괜찮아? 대장님께 가 봐!']],()=>{if(G.q===CH2Q+5)questSet(CH2Q+6);c2Ok()}),900)}
+function ch2Frame(dt){
+  const t=performance.now()/1000,night=NIGHT();
+  if(C2FX.van)C2FX.van.visible=(t%1.2)<.5;
+  if(C2FX.bulbs)C2FX.bulbs.material.opacity=night?.95:.35;
+  for(const m of C2FX.npcs){m.userData.head.rotation.y=Math.sin(t*.6+m.position.x)*.35;const dx=P.x-m.position.x,dz=P.z-m.position.z;if(dx*dx+dz*dz<36){const a=Math.atan2(dx,dz);let d=((a-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;m.rotation.y+=clamp(d,-dt*2,dt*2)}}
+  if(C2FX.shake>0){C2FX.shake-=dt;CAM.rotation.z+=(Math.random()-.5)*.03*C2FX.shake}
+  if(C2FX.flash>0){C2FX.flash-=dt}
+  if(DLG.on||G.dead)return;
+  const dc=Math.hypot(P.x-CAMP.x,P.z-CAMP.z);
+  if(G.q===CH2Q+2&&Math.hypot(P.x-C2.gate.x,P.z-C2.gate.z)<10)guardTalk();
+  if(G.q===CH2Q+5){
+    if(MUT.off&&!G.flags.mutEsc&&Math.hypot(P.x-C2.sub.x,P.z-C2.sub.z)<45)mutSpawn();   // 다시 불러온 저장이면 근처에서 다시 등장
+    if(dc<CAMP.r+4&&!G.flags.mutEsc&&!G.flags.mutKill)campShoot();
+  }
+}
+/* ---------------- 공격 사거리 보이기 ---------------- */
+const ATK_COS=.45,ATK_HALF=Math.acos(ATK_COS);
+function atkRange(z){return (G.wep==='pipe'?2.5:1.9)+(z&&z.mut?.8:0)}
+function atkScan(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=99,near=null,nd=99;
+  for(const z of Z){if(z.dead||z.off||!z.m.visible)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d<nd){nd=d;near=z}
+    if(d>atkRange(z))continue;if((dx*fx+dz*fz)/(d||1)<ATK_COS&&d>.6)continue;if(d<bd){bd=d;best=z}}
+  return {best,bd,near,nd,fx,fz}}
+const RANGE=(()=>{const grp=new THREE.Group();
+  const fan=new THREE.Mesh(new THREE.RingGeometry(.45,1,28,1,-ATK_HALF,ATK_HALF*2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  const edge=new THREE.Mesh(new THREE.RingGeometry(.93,1,36,1,-ATK_HALF,ATK_HALF*2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  grp.add(fan,edge);grp.renderOrder=5;fan.renderOrder=edge.renderOrder=5;S.add(grp);grp.visible=false;
+  const tr=new THREE.Mesh(new THREE.RingGeometry(.55,.75,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff3020,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  tr.renderOrder=6;S.add(tr);tr.visible=false;return {grp,fan,edge,tr,a:0}})();
+function rangeFrame(dt){const R=RANGE;if(!G.on||G.dead||DLG.on){R.grp.visible=R.tr.visible=false;$('cross').className='';$('atkTip').textContent='';$('tAtk')&&$('tAtk').classList.remove('ready');return}
+  const s=atkScan(),show=s.nd<9||P.swing>0;R.a+=((show?1:0)-R.a)*Math.min(1,dt*6);R.grp.visible=R.a>.02;
+  const rg=atkRange(s.best||s.near);R.grp.position.set(P.x,.06,P.z);R.grp.rotation.y=P.yaw+Math.PI/2;R.grp.scale.setScalar(rg);
+  const hit=!!s.best,sw=P.swing>0?P.swing:0;
+  R.fan.material.color.setHex(hit?0xff3a24:0xffffff);R.edge.material.color.setHex(hit?0xff5a3a:0xfff0c8);
+  R.fan.material.opacity=R.a*((hit?.2:.08)+sw*.25);R.edge.material.opacity=R.a*((hit?.85:.45)+sw*.4);
+  const tg=s.best||(s.nd<rg+2.5?s.near:null);
+  if(tg){R.tr.visible=true;R.tr.position.set(tg.x,.07,tg.z);const k=(tg.mut?1.6:1)*(1+Math.sin(performance.now()/120)*.08);R.tr.scale.setScalar(k);R.tr.material.color.setHex(hit?0xff3020:0xffd040);R.tr.material.opacity=hit?.85:.5}else R.tr.visible=false;
+  $('cross').className=hit?'hit':(tg?'near':'');$('atkTip').textContent=hit?'⚔ 닿아요! 공격':tg?'조금 더 가까이':'';$('atkTip').className=hit?'hit':'';
+  const ta=$('tAtk');if(ta)ta.classList.toggle('ready',hit);
 }
 
 /* ---------------- 줍기 · 상호작용 ---------------- */
@@ -1647,7 +1859,7 @@ function findNear(){
   NEAR=null;let best=9;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
   const test=(o,x,z,r,label)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d>r)return;const f=d<.8?1:(dx*fx+dz*fz)/d;if(f<.35)return;const sc=d-f;if(sc<best){best=sc;NEAR={o,label}}};
   for(const it of ITEMS){if(G.taken[it.id])continue;test(it,it.x,it.z,2.1,it.kind==='note'?'읽기':it.kind==='pipe'?'쇠파이프 줍기':IT[it.kind].n+' 줍기')}
-  for(const o of INTER){if(o.kind==='car'&&G.taken[o.id])continue;test(o,o.x,o.z,o.r,o.label)}
+  for(const o of INTER){if(o.kind==='car'&&G.taken[o.id])continue;if(o.on&&!o.on())continue;test(o,o.x,o.z,o.r,o.label)}
   const pr=$('prompt');if(NEAR&&!DLG.on){pr.innerHTML='<kbd>'+(TOUCH?'✋':'E')+'</kbd>';pr.append(NEAR.label);pr.classList.remove('hide')}else pr.classList.add('hide');
 }
 function interact(){
@@ -1668,6 +1880,12 @@ function interact(){
     const r=hash(o.id);const loot=r<.3?null:r<.5?'water':r<.68?'food':r<.85?'parts':r<.93?'bandage':'battery';
     if(loot){G.inv[loot]++;toast(IT[loot].e+' '+IT[loot].n+' 을(를) 찾았다')}else toast('텅 비어 있다…');questCheck();return}
   if(o.kind==='npc'){npcTalk();return}
+  if(o.kind==='van'){sfx('radio');readRec('r4');return}
+  if(o.kind==='poster'){G.flags['p'+o.n]=1;readRec(['r5a','r5b','r5c'][o.n]);return}
+  if(o.kind==='guard'){guardTalk();return}
+  if(o.kind==='leader'){leaderTalk();return}
+  if(o.kind==='granny'){grannyTalk();return}
+  if(o.kind==='pack'){sfx('search');readRecSilent('r6');say(RECS.r6.lines,()=>{questSet(13);mutSpawn()},'note');return}
   if(o.kind==='cal'){say([['달력','2○○○년 ○월. 마지막으로 동그라미 친 날짜 아래에\n"병원 검진" 이라고 적혀 있다.'],['나','그 뒤로는 아무것도 적혀 있지 않아.']]);return}
 }
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ((h>>>0)%10000)/10000}
@@ -1993,7 +2211,7 @@ async function startGame(){
   let d=null,loc=localLoad();
   if(!SES.guest){try{d=await cloudLoad()}catch(e){tMsg('서버에서 불러오지 못해서 이 기기 기록으로 시작해요.')}}
   if(loc&&(!d||(loc.at||0)>(d.at||0)))d=loc;       // 더 최근 것
-  if(!BUILT){build();placeItems();placeInter();makeZombies();BUILT=true}
+  if(!BUILT){build();placeItems();placeInter();makeZombies();makeMutant();buildCh2People();BUILT=true}
   // 상태 초기화
   Object.assign(G,{q:0,hp:100,hu:80,th:70,st:100,wep:'fist',taken:{},recs:[],time:8*60,day:412,kills:0,play:0,flags:{},storeGot:0,dead:false,paused:false});
   for(const k in G.inv)G.inv[k]=0;FOGB=new Uint8Array(FOGN*FOGN/8);
@@ -2003,7 +2221,7 @@ async function startGame(){
   $('title').classList.add('hide');$('hud').classList.remove('hide');if(TOUCH)$('touch').classList.remove('hide');
   G.on=true;questUI();wepUI();tMsg('');
   saveNow(true);
-  howShow(()=>{if(!loaded)chapterIntro();else toast('▶ '+(SES.guest?'':SES.id+' 님, ')+'하던 곳부터 이어서 해요')});
+  howShow(()=>{if(!loaded)chapterIntro();else if(G.q>=8&&!G.flags.ch2)chapter2Intro();else toast('▶ '+(SES.guest?'':SES.id+' 님, ')+'하던 곳부터 이어서 해요')});
 }
 function pauseSet(on){if(!G.on)return;G.paused=on;$('pause').classList.toggle('hide',!on);if(on){unlock();KEYCLR();if(AC)AC.suspend()}else if(AC)AC.resume()}
 $('pResume').onclick=()=>pauseSet(false);
@@ -2011,7 +2229,8 @@ $('pSave').onclick=()=>{saveNow(true);toast('저장했어요')};
 $('pTitle').onclick=async()=>{await saveNow(true);G.on=false;pauseSet(false);G.paused=false;$('hud').classList.add('hide');$('touch').classList.add('hide');panel(null);
   $('title').classList.remove('hide');showCont();};
 function die(){G.dead=true;sfx('hurt');$('dead').classList.remove('hide');unlock()}
-$('dBtn').onclick=()=>{G.dead=false;G.hp=60;G.hu=Math.max(G.hu,40);G.th=Math.max(G.th,40);P.x=LOC.home.x-.5;P.z=LOC.home.z;P.yaw=Math.PI;
+$('dBtn').onclick=()=>{G.dead=false;G.hp=60;G.hu=Math.max(G.hu,40);G.th=Math.max(G.th,40);if(G.flags.camp){P.x=CAMP.x-3;P.z=CAMP.z-2;P.yaw=0}else{P.x=LOC.home.x-.5;P.z=LOC.home.z;P.yaw=Math.PI}
+  if(MUT&&!MUT.dead){MUT.off=true;MUT.m.visible=false}
   for(const z of Z)if(z.state==='chase'){z.state='wander';z.t=0}$('dead').classList.add('hide');saveNow(true)};
 
 /* ---------------- 입력 (컴퓨터) ---------------- */
@@ -2088,13 +2307,14 @@ function loop(now){
   else if(BUILT){ // 타이틀 배경: 해 질 녘 폐허 거리를 천천히 지나감
     zUpdate(dt);TITLE_T+=dt;const k=TITLE_T*.9;CAM.position.set(-40-k%220,5.5+Math.sin(TITLE_T*.2)*.6,-163);CAM.rotation.set(.06,Math.PI/2+.12+Math.sin(TITLE_T*.07)*.18,0)}
   const day=skyFrame(G.on?G.time:17.7*60);
-  if(G.on){clockUI();hudFrame(dt);miniDraw(dt);handFrame(dt);findNear();propsFrame(t);ambFrame(dt,day)}
+  if(G.on){clockUI();hudFrame(dt);miniDraw(dt);handFrame(dt);findNear();propsFrame(t);ambFrame(dt,day);ch2Frame(dt)}
   else{ARMR.a.visible=RIGR.up.visible=RIGR.fo.visible=ARML.a.visible=RIGL.up.visible=RIGL.fo.visible=false}   // 타이틀 화면에선 팔·손전등 숨김 (카메라 앞에 검은 구멍처럼 보였음)
+  rangeFrame(dt);
   fxFrame(dt,t,day,SUND);
   R.render(S,CAM);
 }
 /* 타이틀 뒤에도 서울 폐허를 보여 줌 */
-build();placeItems();placeInter();makeZombies();BUILT=true;
+build();placeItems();placeInter();makeZombies();makeMutant();buildCh2People();BUILT=true;
 requestAnimationFrame(loop);
 </script>
 </body>
