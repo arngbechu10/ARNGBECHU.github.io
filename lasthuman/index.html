@@ -50,16 +50,19 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bHu i{background:linear-gradient(90deg,#7a5a1a,#d7a640)}
 #bTh i{background:linear-gradient(90deg,#1d5a8a,#4ab0e0)}
 #bSt i{background:linear-gradient(90deg,#4f5a40,#b9c89a)}
-#quest{position:absolute;left:16px;top:14px;max-width:min(420px,60vw);padding:10px 16px 10px 14px;border-left:3px solid #c9a46a;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,0));text-shadow:0 1px 3px #000}
-#quest .ch{font-size:11px;letter-spacing:.22em;color:#d8b47a;font-weight:800}
-#quest .t{font-size:15px;font-weight:700;margin-top:2px}
+#mini{position:absolute;right:16px;top:14px;width:var(--mm);height:var(--mm);border-radius:50%;cursor:pointer;pointer-events:auto;
+  box-shadow:0 0 0 2px rgba(201,164,106,.75),0 0 0 5px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.6)}
+#hud{--mm:180px}
+#quest{position:absolute;right:16px;top:calc(var(--mm) + 26px);width:calc(var(--mm) + 40px);text-align:right;padding:6px 10px 6px 8px;border-right:3px solid #c9a46a;background:linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,0));text-shadow:0 1px 3px #000}
+#quest .ch{font-size:9.5px;letter-spacing:.2em;color:#d8b47a;font-weight:800}
+#quest .t{font-size:12.5px;font-weight:700;margin-top:2px;line-height:1.35}
 #compass{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(420px,46vw);height:40px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 #grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.07;animation:grain .5s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,3%)}}
 .cineb{position:fixed;left:0;right:0;height:0;background:#000;z-index:34;transition:height .5s ease;pointer-events:none}
 #cineT{top:0}#cineB{bottom:0}body.cine .cineb{height:9vh}
-#clock{position:absolute;right:16px;top:14px;text-align:right;font-size:13px;color:#cfd6c0;text-shadow:0 1px 3px #000}
+#clock{position:absolute;right:calc(var(--mm) + 32px);top:14px;text-align:right;font-size:13px;color:#cfd6c0;text-shadow:0 1px 3px #000}
 #clock b{font-size:18px}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px #000}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:rgba(0,0,0,.6);font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.15)}
@@ -70,7 +73,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stealth{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.5)}
 #stealth.seen{color:#ff7a66}
 #wep{position:absolute;right:16px;bottom:16px;text-align:right;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
-#saveI{position:absolute;right:16px;top:58px;font-size:11px;color:#9aa38d;opacity:0;transition:opacity .4s}
+#saveI{position:absolute;right:calc(var(--mm) + 32px);top:58px;font-size:11px;color:#9aa38d;opacity:0;transition:opacity .4s}
 #saveI.on{opacity:1}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
 
@@ -115,6 +118,18 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 /* 일시정지 */
 #pause .card{text-align:center;width:min(380px,92vw)}
+#howto{z-index:45}
+#howto .card{width:min(640px,94vw);text-align:center}
+#howto h2{font-size:22px;letter-spacing:.06em}
+#howto .sub2{font-size:12px;color:#9aa38d;margin:2px 0 12px}
+#howto .tabs2{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+#howto .tabs2 button{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#cfd6c0;font-weight:700;font-size:13px}
+#howto .tabs2 button.on{background:#c9a46a;color:#151510;border-color:#c9a46a}
+#howto .ks{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;text-align:left;font-size:14px}
+#howto .ks div{display:flex;align-items:center;gap:8px}
+#howto kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:6px;background:#2a2d26;border:1px solid #4a4f42;border-bottom-width:3px;font:700 12px sans-serif;color:#f0e8d0;text-align:center;white-space:nowrap}
+#howto .tip{margin-top:12px;font-size:12px;color:#c9a46a}
+#howto .btn{max-width:280px;margin:14px auto 0}
 #pause .btn{margin-top:10px}
 #help{font-size:13px;color:#9aa38d;line-height:1.8;text-align:left;margin-top:14px;padding:10px 12px;border-radius:9px;background:#151813}
 
@@ -131,15 +146,17 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tUse{right:122px;bottom:40px}
 #tRun{right:122px;bottom:120px}
 #tCr{right:30px;bottom:190px;width:56px;height:56px}
-#tTop{position:absolute;right:12px;top:52px;display:flex;gap:8px;pointer-events:auto}
+#tTop{position:absolute;left:12px;top:10px;display:flex;gap:8px;pointer-events:auto}
 #tTop button{width:48px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:18px}
-body.touch #bars{bottom:auto;top:84px;width:170px}
+body.touch #bars{bottom:auto;top:64px;width:170px}
+body.touch #hud{--mm:150px}
 body.touch #wep{display:none}
 body.touch #clock{top:12px}
-body.touch #saveI{top:100px}
+body.touch #saveI{top:44px}
 @media (max-height:500px){
-  #quest{top:8px;padding:6px 10px}#quest .t{font-size:13px}
-  body.touch #bars{top:62px;width:140px}.bar{height:9px;margin-top:4px}.bar span{font-size:8px;top:-2px}
+  #hud,body.touch #hud{--mm:112px}#mini{top:8px;right:10px}#quest{right:calc(var(--mm) + 22px);top:50px;width:200px;padding:4px 8px}#quest .t{font-size:11px}#quest .ch{font-size:8.5px}
+  #clock{right:calc(var(--mm) + 22px);top:8px}#clock b{font-size:15px}
+  body.touch #bars{top:58px;width:140px}#howto .card{padding:12px 16px}#howto .ks{gap:4px 14px;font-size:12px}#howto h2{font-size:17px;margin-bottom:6px}#howto .sub2{display:none}#howto .tabs2{margin-bottom:6px}#howto .tabs2 button{padding:4px 10px;font-size:11px}#howto kbd{padding:1px 5px;font-size:10px;min-width:20px}#howto .tip{margin-top:6px;font-size:10px}#howto .btn{margin-top:8px;padding:8px}.bar{height:9px;margin-top:4px}.bar span{font-size:8px;top:-2px}
   #dlg{bottom:3%;padding:10px 14px}#dlg .tx{font-size:14px;min-height:36px}
   #title{align-items:flex-start}#title .box{margin:auto;padding:12px 20px}#title h1{font-size:34px}#title .sub{margin:2px 0 8px}
   .field{padding:9px 12px;margin:5px 0}.btn{padding:10px;margin-top:7px}.small{margin-top:6px;font-size:11px}
@@ -187,6 +204,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 <div id="hud" class="hide">
   <div id="vig"></div>
   <div id="hurt"></div>
+  <canvas id="mini" width="360" height="360" title="눌러서 큰 지도"></canvas>
   <div id="quest"><div class="ch" id="qCh">CHAPTER 1 · 깨어나다</div><div class="t" id="qT"></div></div>
   <canvas id="compass" width="840" height="80"></canvas>
   <div id="clock"><b id="cT">08:00</b><div id="cDay">D+412</div></div>
@@ -242,12 +260,41 @@ document.addEventListener('dblclick',e=>e.preventDefault());
   <button class="btn ghost" id="pSave">지금 저장</button>
   <button class="btn ghost" id="pTitle">타이틀로 (저장 후)</button>
   <button class="btn ghost" id="pGfx">그래픽</button>
+  <button class="btn ghost" id="pHow">조작법 보기</button>
   <div id="help">
     <b>컴퓨터</b><br>WASD 이동 · 마우스 둘러보기(화면 클릭)<br>Shift 달리기 · C 웅크리기(조용히)<br>클릭 공격 · E 줍기/말하기 · F 손전등<br>I 가방 · M 지도 · 1 물 · 2 식량 · 3 붕대 · Esc 일시정지<br>
     <b>폰·태블릿</b><br>왼쪽 끌기 이동 · 오른쪽 끌기 둘러보기 · 버튼으로 공격/줍기
   </div>
 </div></div>
 
+<div id="howto" class="panel hide"><div class="card">
+  <h2>🎮 조작법</h2><div class="sub2">살아남으려면 꼭 알아 두세요</div>
+  <div class="tabs2"><button id="hPC">⌨️ 컴퓨터</button><button id="hTouch">📱 폰·태블릿</button></div>
+  <div class="ks" id="hKsPC">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</div>
+    <div><kbd>마우스</kbd> 둘러보기 (화면 클릭)</div>
+    <div><kbd>Shift</kbd> 달리기 (기력 씀)</div>
+    <div><kbd>C</kbd> 웅크리기 (조용히)</div>
+    <div><kbd>클릭</kbd> 공격</div>
+    <div><kbd>E</kbd> 줍기 · 말하기 · 열기</div>
+    <div><kbd>F</kbd> 손전등</div>
+    <div><kbd>M</kbd> 지도 · <kbd>I</kbd> 가방</div>
+    <div><kbd>1</kbd> 물 · <kbd>2</kbd> 식량 · <kbd>3</kbd> 붕대</div>
+    <div><kbd>Esc</kbd> 일시정지</div>
+  </div>
+  <div class="ks hide" id="hKsTouch">
+    <div><kbd>왼쪽 끌기</kbd> 이동</div>
+    <div><kbd>오른쪽 끌기</kbd> 둘러보기</div>
+    <div><kbd>👊</kbd> 공격</div>
+    <div><kbd>✋</kbd> 줍기 · 말하기</div>
+    <div><kbd>🏃</kbd> 달리기 (누르고 있기)</div>
+    <div><kbd>🧎</kbd> 웅크리기 (조용히)</div>
+    <div><kbd>🔦</kbd> 손전등 · <kbd>🎒</kbd> 가방</div>
+    <div><kbd>🗺️</kbd> 지도 · <kbd>⏸</kbd> 일시정지</div>
+  </div>
+  <div class="tip">💡 오른쪽 위 작은 지도에서 노란 ▲ 쪽으로 가면 목표예요 · 감염자는 소리에 반응해요</div>
+  <button class="btn red" id="hGo">알겠어요, 시작! ▶</button>
+</div></div>
 <div id="chap"><div class="n" id="chN"></div><div class="t" id="chT"></div><div class="d" id="chD"></div><button class="btn red hide" id="chB">계속 탐험하기</button></div>
 <div id="dead" class="hide"><h2>쓰러졌다…</h2><p>정신을 잃었다가 집에서 다시 눈을 떴다.</p><button class="btn red" id="dBtn">다시 일어나기</button></div>
 
@@ -1523,9 +1570,7 @@ function drawMap(){
   g.font='bold 13px sans-serif';
   for(const m of MAPDATA.marks){const k=fogIdx(m.x,m.z);if(k<0||!fogGet(k))continue;g.fillStyle='rgba(0,0,0,.6)';const w=g.measureText(m.t).width+10;g.fillRect(tx(m.x)-w/2,tx(m.z)-11,w,20);g.fillStyle='#f0e8d0';g.fillText(m.t,tx(m.x),tx(m.z)+4)}
   // 안개
-  const fg=FOGCV.getContext('2d'),id=fg.createImageData(FOGN,FOGN);
-  for(let k=0;k<FOGN*FOGN;k++){const v=fogGet(k);id.data[k*4]=14;id.data[k*4+1]=16;id.data[k*4+2]=14;id.data[k*4+3]=v?0:238}
-  fg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(FOGCV,0,0,S0,S0);
+  fogPaint();g.imageSmoothingEnabled=true;g.drawImage(FOGCV,0,0,S0,S0);
   // 목표
   const q=Q[G.q];if(q.at){const a=q.at();g.strokeStyle='#f0d890';g.lineWidth=3;g.beginPath();g.arc(tx(a.x),tx(a.z),12+Math.sin(performance.now()/200)*2,0,7);g.stroke();g.fillStyle='#f0d890';g.fillText('목표',tx(a.x),tx(a.z)-18)}
   // 나
@@ -1650,6 +1695,54 @@ function hudFrame(dt){
   document.body.classList.toggle('cine',DLG.on);
 }
 
+/* 작은 지도 (오른쪽 위, 내 방향이 위) */
+const MINI=$('mini'),MG=MINI.getContext('2d');let MINIB=null,MINIT=0,MINIF=0;const MB=1024,MR=70;   // MR: 보이는 반지름(m)
+function miniBase(){MINIB=document.createElement('canvas');MINIB.width=MINIB.height=MB;const g=MINIB.getContext('2d'),sc=MB/(2*W+40),tx=x=>(x+W+20)*sc;
+  g.fillStyle='#26301f';g.fillRect(0,0,MB,MB);
+  g.fillStyle='#35505a';g.fillRect(0,tx(W+14),MB,MB);
+  g.fillStyle='#3d403b';for(const r of ROADS){g.fillRect(tx(r-RW),0,RW*2*sc,MB);g.fillRect(0,tx(r-RW),MB,RW*2*sc)}
+  g.strokeStyle='rgba(220,200,120,.35)';g.lineWidth=1;for(const r of ROADS){g.beginPath();g.moveTo(tx(r),0);g.lineTo(tx(r),MB);g.moveTo(0,tx(r));g.lineTo(MB,tx(r));g.stroke()}
+  for(const b of MAPDATA.blds){g.save();g.translate(tx(b.x),tx(b.z));g.rotate(-b.ry);g.fillStyle=b.apt?'#8d897c':'#615d55';g.fillRect(-b.w/2*sc,-b.d/2*sc,b.w*sc,b.d*sc);g.strokeStyle='rgba(0,0,0,.45)';g.strokeRect(-b.w/2*sc,-b.d/2*sc,b.w*sc,b.d*sc);g.restore()}}
+function fogPaint(){const fg=FOGCV.getContext('2d'),id=fg.createImageData(FOGN,FOGN);
+  for(let k=0;k<FOGN*FOGN;k++){const v=fogGet(k);id.data[k*4]=14;id.data[k*4+1]=16;id.data[k*4+2]=14;id.data[k*4+3]=v?0:238}fg.putImageData(id,0,0)}
+function miniDraw(dt){if(!BUILT)return;if(!MINIB)miniBase();MINIF^=1;if(MINIF)return;   // 2프레임에 한 번
+  MINIT-=dt*2;if(MINIT<=0){MINIT=.6;fogPaint()}
+  const g=MG,S=MINI.width,C=S/2,sc=MB/(2*W+40),z=C/(MR*sc),tx=x=>(x+W+20)*sc;
+  g.clearRect(0,0,S,S);g.save();g.beginPath();g.arc(C,C,C,0,7);g.clip();
+  g.save();g.translate(C,C);g.rotate(P.yaw);g.scale(z,z);g.translate(-tx(P.x),-tx(P.z));g.imageSmoothingEnabled=true;g.drawImage(MINIB,0,0);g.drawImage(FOGCV,0,0,MB,MB);g.restore();
+  const cs=Math.cos(P.yaw),sn=Math.sin(P.yaw),k=C/MR,toS=(x,y)=>{const dx=x-P.x,dz=y-P.z;return[(dx*cs-dz*sn)*k,(dx*sn+dz*cs)*k]};
+  // 장소 이름 (가 본 곳만)
+  g.font='bold 19px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(const m of MAPDATA.marks){const i=fogIdx(m.x,m.z);if(i<0||!fogGet(i))continue;const [a,b]=toS(m.x,m.z);if(a*a+b*b>(C-20)*(C-20))continue;
+    g.fillStyle='rgba(0,0,0,.55)';const w=g.measureText(m.t).width+10;g.fillRect(C+a-w/2,C+b-13,w,26);g.fillStyle='#e8e0c8';g.fillText(m.t,C+a,C+b+1)}
+  // 쫓아오는 감염자
+  for(const zz of Z){if(zz.dead||zz.state!=='chase')continue;const [a,b]=toS(zz.x,zz.z);if(a*a+b*b>(C-8)*(C-8))continue;g.fillStyle='#ff3b2f';g.beginPath();g.arc(C+a,C+b,7,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=2;g.stroke()}
+  // 가장자리 어둡게
+  const gr=g.createRadialGradient(C,C,C*.6,C,C,C);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,S,S);
+  // 목표
+  const q=Q[G.q];if(q.at){const at=q.at();let [a,b]=toS(at.x,at.z);const d=Math.hypot(a,b),lim=C-22,pulse=1+Math.sin(performance.now()/180)*.15;
+    if(d>lim){a*=lim/d;b*=lim/d}g.save();g.translate(C+a,C+b);
+    if(d>lim){g.rotate(Math.atan2(b,a)+Math.PI/2);g.fillStyle='#ffd257';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.moveTo(0,-16*pulse);g.lineTo(12,8);g.lineTo(-12,8);g.closePath();g.stroke();g.fill()}
+    else{g.strokeStyle='#ffd257';g.lineWidth=4;g.beginPath();g.arc(0,0,14*pulse,0,7);g.stroke();g.fillStyle='#ffd257';g.beginPath();g.arc(0,0,5,0,7);g.fill()}
+    g.restore()}
+  // 북쪽 표시
+  const nx=sn*(C-16),ny=-cs*(C-16);g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.arc(C+nx,C+ny,14,0,7);g.fill();g.fillStyle='#ff7a66';g.font='bold 17px sans-serif';g.fillText('N',C+nx,C+ny+1);
+  // 나
+  g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(C,C);g.arc(C,C,C*.55,-Math.PI/2-.5,-Math.PI/2+.5);g.closePath();g.fill();
+  g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.moveTo(C,C-17);g.lineTo(C+12,C+12);g.lineTo(C,C+5);g.lineTo(C-12,C+12);g.closePath();g.stroke();g.fill();
+  g.restore();
+}
+MINI.addEventListener('click',()=>{if(G.on&&!DLG.on)panel('map')});
+/* 조작법 카드 */
+let HOWCB=null;
+function howTab(t){$('hPC').classList.toggle('on',t==='pc');$('hTouch').classList.toggle('on',t!=='pc');$('hKsPC').classList.toggle('hide',t!=='pc');$('hKsTouch').classList.toggle('hide',t==='pc')}
+$('hPC').onclick=()=>howTab('pc');$('hTouch').onclick=()=>howTab('touch');
+function howShow(cb){HOWCB=cb||null;howTab(TOUCH?'touch':'pc');$('howto').classList.remove('hide');G.paused=true;unlock();KEYCLR()}
+function howClose(){if($('howto').classList.contains('hide'))return;$('howto').classList.add('hide');sfx('tick');const cb=HOWCB;HOWCB=null;
+  if($('pause').classList.contains('hide'))G.paused=false;if(cb)cb()}
+$('hGo').onclick=howClose;
+$('pHow').onclick=()=>howShow();
+
 /* 나침반 띠: 방향 글자 + 목표 표시 */
 const CMP=$('compass'),CMG=CMP.getContext('2d');
 function compassDraw(){const g=CMG,Wc=CMP.width,Hc=CMP.height,ppr=Wc/(Math.PI*.9);g.clearRect(0,0,Wc,Hc);
@@ -1712,8 +1805,8 @@ async function startGame(){
   for(const it of ITEMS)it.mesh.visible=!G.taken[it.id];
   $('title').classList.add('hide');$('hud').classList.remove('hide');if(TOUCH)$('touch').classList.remove('hide');
   G.on=true;questUI();wepUI();tMsg('');
-  if(!loaded)chapterIntro();else toast('▶ '+(SES.guest?'':SES.id+' 님, ')+'하던 곳부터 이어서 해요');
   saveNow(true);
+  howShow(()=>{if(!loaded)chapterIntro();else toast('▶ '+(SES.guest?'':SES.id+' 님, ')+'하던 곳부터 이어서 해요')});
 }
 function pauseSet(on){if(!G.on)return;G.paused=on;$('pause').classList.toggle('hide',!on);if(on){unlock();KEYCLR();if(AC)AC.suspend()}else if(AC)AC.resume()}
 $('pResume').onclick=()=>pauseSet(false);
@@ -1730,6 +1823,7 @@ function unlock(){if(document.pointerLockElement)document.exitPointerLock()}
 addEventListener('keydown',e=>{
   if(!G.on||e.target.tagName==='INPUT')return;
   if($('chap').classList.contains('on'))return;
+  if(!$('howto').classList.contains('hide')){if(['Enter','Space','KeyE','Escape'].includes(e.code)){e.preventDefault();howClose()}return}
   if(e.code==='Escape'){if(PANEL&&PANEL!=='pause'){panel(null);return}if(!DLG.on&&!G.dead)pauseSet(!G.paused);return}
   if(DLG.on){if(['KeyE','Space','Enter'].includes(e.code)){e.preventDefault();nextLine()}return}
   if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();panel(PANEL==='inv'?null:'inv');return}
@@ -1797,7 +1891,7 @@ function loop(now){
   else if(BUILT){ // 타이틀 배경: 해 질 녘 폐허 거리를 천천히 지나감
     zUpdate(dt);TITLE_T+=dt;const k=TITLE_T*.9;CAM.position.set(-40-k%220,5.5+Math.sin(TITLE_T*.2)*.6,-163);CAM.rotation.set(.06,Math.PI/2+.12+Math.sin(TITLE_T*.07)*.18,0)}
   const day=skyFrame(G.on?G.time:17.7*60);
-  if(G.on){clockUI();hudFrame(dt);handFrame(dt);findNear();propsFrame(t);ambFrame(dt,day)}
+  if(G.on){clockUI();hudFrame(dt);miniDraw(dt);handFrame(dt);findNear();propsFrame(t);ambFrame(dt,day)}
   fxFrame(dt,t,day,SUND);
   R.render(S,CAM);
 }
