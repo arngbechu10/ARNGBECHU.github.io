@@ -1408,7 +1408,7 @@ function updatePlayer(dt){
 const HAND=new THREE.Group();CAM.add(HAND);
 // 오래 못 씻은 맨살: 살색 + 때·흙 얼룩 + 긁힌 상처 + 털 + 핏줄
 const T_SKIN=cvTex(256,256,(g,w,h)=>{
-  g.fillStyle='#a87e60';g.fillRect(0,0,w,h);
+  g.fillStyle='#b89382';g.fillRect(0,0,w,h);
   const id=g.getImageData(0,0,w,h),d=id.data,N=fbm(256,5,4,77),M=fbm(256,4,8,91);
   for(let i=0;i<w*h;i++){const n=N[i],m=M[i];const dirt=Math.min(1,Math.max(0,(n-.42)*2.4));d[i*4]=d[i*4]*(1-dirt*.55)+m*14-7;d[i*4+1]=d[i*4+1]*(1-dirt*.6)+m*10-5;d[i*4+2]=d[i*4+2]*(1-dirt*.62)+m*8-4}
   g.putImageData(id,0,0);
@@ -1419,27 +1419,45 @@ const T_SKIN=cvTex(256,256,(g,w,h)=>{
     g.strokeStyle='rgba(200,140,120,.35)';g.lineWidth=.6;g.beginPath();g.moveTo(x+1,y+1);g.lineTo(x+1+Math.cos(a)*l,y+1+Math.sin(a)*l);g.stroke()}
   for(let i=0;i<14;i++){const x=rnd()*w,y=rnd()*h;g.fillStyle='rgba(40,30,22,.5)';g.beginPath();g.arc(x,y,1+rnd()*2.5,0,7);g.fill()}
 });
-const skinM=new THREE.MeshPhongMaterial({color:0xd9c2b0,map:T_SKIN,shininess:5,specular:0x14100c,side:THREE.DoubleSide});
-const knuckM=new THREE.MeshPhongMaterial({color:0xb09080,map:T_SKIN,shininess:4,specular:0x0c0a08});
+const skinM=new THREE.MeshPhongMaterial({color:0xe6d2c8,map:T_SKIN,shininess:3,specular:0x060504,side:THREE.DoubleSide});
+// 손은 작아서 얼룩 점이 사마귀처럼 보임 → 부드러운 때만 있는 따로 된 그림
+const T_HAND=cvTex(128,128,(g,w,h)=>{g.fillStyle='#bc9888';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data,N=fbm(128,3,2,55);
+  for(let i=0;i<w*h;i++){const k=1-Math.max(0,(N[i]-.45))*.55;d[i*4]*=k;d[i*4+1]*=k*.97;d[i*4+2]*=k*.95}g.putImageData(id,0,0)});
+const handM=new THREE.MeshPhongMaterial({color:0xe6d2c8,map:T_HAND,shininess:4,specular:0x080605,side:THREE.DoubleSide});
+const knuckM=new THREE.MeshPhongMaterial({color:0xc4a598,map:T_SKIN,shininess:4,specular:0x0c0a08,side:THREE.DoubleSide});
 const nailM=new THREE.MeshPhongMaterial({color:0x6b5a4a,shininess:20});
 const jacketM=new THREE.MeshLambertMaterial({color:0x4a5640,map:T_CLOTH,side:THREE.DoubleSide}),rollM=new THREE.MeshLambertMaterial({color:0x3c4634,map:T_CLOTH});
+const A_y=new THREE.Vector3(0,1,0),A_v=new THREE.Vector3(),A_d=new THREE.Vector3(),A_p=new THREE.Vector3(),A_e=new THREE.Vector3(),A_q=new THREE.Quaternion();
+function segSet(o,a,b,roll){A_d.subVectors(b,a).normalize();o.position.copy(a);o.quaternion.setFromUnitVectors(A_y,A_d);if(roll)o.rotateY(roll)}
 function lathe(prof,mat,seg){const g=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),seg||14);return new THREE.Mesh(g,mat)}
-// 손 (막대를 쥔 모양, 쥐는 축 = 이 그룹의 y축)
-function gripHand(){const G=new THREE.Group();
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),skinM);palm.scale.set(.03,.046,.04);palm.position.set(.03,-.004,.028);palm.rotation.y=-.5;G.add(palm);
-  const back=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),knuckM);back.scale.set(.022,.04,.026);back.position.set(.045,-.004,.006);back.rotation.y=-.5;G.add(back);
-  const ys=[.03,.012,-.007,-.025],tb=[.0098,.0102,.0098,.0088],rr=[.033,.034,.033,.031];
-  for(let i=0;i<4;i++){const tg=new THREE.TorusGeometry(rr[i],tb[i],8,16,Math.PI*1.38);tg.rotateX(Math.PI/2);tg.rotateY(Math.PI*1.13);
-    const f=new THREE.Mesh(tg,skinM);f.position.y=ys[i];G.add(f);
-    const k=new THREE.Mesh(new THREE.SphereGeometry(tb[i]*1.25,8,6),knuckM);const a=-.18;k.position.set(Math.cos(a)*rr[i]*1.02,ys[i],Math.sin(a)*rr[i]*1.02-.002);G.add(k);
-    const e=-Math.PI*1.13+.15,n=new THREE.Mesh(new THREE.SphereGeometry(tb[i]*.9,6,5),nailM);n.scale.set(1,.8,.55);n.position.set(Math.cos(e)*rr[i],ys[i],Math.sin(e)*rr[i]);G.add(n)}
-  // 엄지: 손바닥에서 손가락 위로 감쌈
-  const tg=new THREE.TorusGeometry(.031,.0115,8,12,Math.PI*.95);tg.rotateX(Math.PI/2);tg.rotateY(-Math.PI*.15);const th=new THREE.Mesh(tg,skinM);th.position.y=.046;th.rotation.z=-.25;G.add(th);
-  const tn=new THREE.Mesh(new THREE.SphereGeometry(.01,6,5),nailM);tn.position.set(-.015,.05,-.028);G.add(tn);
-  for(let i=0;i<4;i++){for(const e of[-Math.PI*1.13,Math.PI*.25]){const c=new THREE.Mesh(new THREE.SphereGeometry(tb[i],8,6),skinM);c.position.set(Math.cos(e)*rr[i],ys[i],Math.sin(e)*rr[i]);G.add(c)}}
-  const fill=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.075,10),knuckM);fill.position.y=.003;G.add(fill);G.userData.fill=fill;   // 빈손이면 주먹 속을 채움
-  const heel=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),skinM);heel.scale.set(.032,.03,.03);heel.position.set(.006,-.012,.058);G.add(heel);
-  const wr=new THREE.Object3D();wr.position.set(0,-.01,.072);G.add(wr);G.userData.wr=wr;return G}
+// 손 (막대를 쥔 모양, 쥐는 축 = 이 그룹의 y축) — 손가락 마디 3개씩이 막대를 감싸고, 엄지가 반대쪽에서 덮음
+function capsule(len,r0,r1,mat){const p=[[0,-r0]];for(let i=1;i<=4;i++){const a=-Math.PI/2+i*Math.PI/8;p.push([Math.cos(a)*r0,Math.sin(a)*r0])}
+  for(let i=1;i<=4;i++){const a=i*Math.PI/8;p.push([Math.cos(a)*r1,len+Math.sin(a)*r1])}p.push([0,len+r1]);return lathe(p,mat,14)}
+function bone(G,a,b,r0,r1,mat){const m=capsule(a.distanceTo(b),r0,r1,mat);segSet(m,a,b);G.add(m);return m}
+function gripHand(){const G=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),RB=.022;
+  const F=[[.03,[.04,.025,.021],.0095],[.011,[.044,.028,.022],.0101],[-.008,[.041,.026,.021],.0096],[-.025,[.032,.02,.018],.0083]];
+  const kn=[];
+  for(const [y,ph,r] of F){const R=RB+r*.95;let th=.38;const pts=[V(Math.cos(th)*R,y,Math.sin(th)*R)];
+    for(const p of ph){th-=2*Math.asin(Math.min(1,p/(2*R)));pts.push(V(Math.cos(th)*R,y,Math.sin(th)*R))}
+    for(let j=0;j<3;j++){const ra=r*(1.06-j*.1),rb=r*(.98-j*.1);bone(G,pts[j],pts[j+1],ra,rb,handM)}
+    {const kk=new THREE.Mesh(new THREE.SphereGeometry(r*1.08,8,6),handM);kk.position.copy(pts[0]);G.add(kk)}
+    const t=pts[3],d=pts[3].clone().sub(pts[2]).normalize(),out=V(t.x,0,t.z).normalize();   // 손톱: 마지막 마디 바깥쪽
+    const nl=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),nailM);nl.scale.set(r*.8,r*.25,r*.85);nl.position.copy(t).addScaledVector(d,-r*.5).addScaledVector(out,r*.72);nl.lookAt(nl.position.clone().add(out));nl.rotateX(Math.PI/2);G.add(nl);
+    kn.push(pts[0])}
+  // 손등·손바닥: 손가락 뿌리(마디)에서 손목까지
+  const W=V(.004,-.004,.074),K=kn[0].clone().add(kn[3]).multiplyScalar(.5);
+  const L=K.distanceTo(W),zd=W.clone().sub(K).normalize(),yd=V(0,1,0),xd=new THREE.Vector3().crossVectors(yd,zd).normalize();yd.crossVectors(zd,xd);
+  const basis=new THREE.Matrix4().makeBasis(xd,yd,zd);
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),handM);palm.scale.set(.018,.038,L*.6);palm.position.copy(K).lerp(W,.5).addScaledVector(xd,-.004);palm.quaternion.setFromRotationMatrix(basis);G.add(palm);
+  const wj=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),handM);wj.scale.set(.021,.03,.024);wj.position.copy(W);G.add(wj);   // 손목 이음
+  // 엄지: 손바닥 두덩에서 막대 반대쪽으로 감아 손가락 위를 덮음
+  const tb=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),handM);tb.scale.set(.014,.017,.024);tb.position.set(-.004,.026,.05);tb.rotation.x=.5;G.add(tb);
+  const R2=RB+.011,ty=.041,t0=V(-.012,.034,.038),t1=V(Math.cos(1.85)*R2,ty,Math.sin(1.85)*R2),t2=V(Math.cos(2.7)*R2,ty,Math.sin(2.7)*R2),t3=V(Math.cos(3.4)*R2,ty-.004,Math.sin(3.4)*R2);
+  bone(G,t0,t1,.0118,.011,handM);bone(G,t1,t2,.011,.0102,handM);bone(G,t2,t3,.0106,.0094,handM);
+  for(const q of[t1,t2]){const s=new THREE.Mesh(new THREE.SphereGeometry(.0122,8,6),handM);s.position.copy(q);G.add(s)}
+  const tn=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),nailM),to=V(t3.x,0,t3.z).normalize();tn.scale.set(.0085,.0085,.003);tn.position.copy(t3).add(V(0,.008,0)).addScaledVector(to,.002);tn.rotation.x=-Math.PI/2;G.add(tn);
+  const fill=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.07,10),handM);fill.position.y=.003;G.add(fill);G.userData.fill=fill;   // 빈손이면 주먹 속을 채움
+  G.scale.setScalar(1.2);const wr=new THREE.Object3D();wr.position.copy(W);G.add(wr);G.userData.wr=wr;return G}
 // 팔 한쪽: 위팔(재킷 소매, 걷어 올림) + 팔꿈치 + 아래팔(맨살)
 const L1=.34,L2=.3;
 function armRig(side){
@@ -1447,17 +1465,17 @@ function armRig(side){
   up.add(lathe([[0,-.06],[.055,-.05],[.062,0],[.058,L1*.6],[.054,L1+.01],[0,L1+.02]],jacketM,16));
   const roll=new THREE.Mesh(new THREE.TorusGeometry(.054,.017,8,18),rollM);roll.rotation.x=Math.PI/2;roll.position.y=L1-.005;up.add(roll);
   const roll2=new THREE.Mesh(new THREE.TorusGeometry(.052,.013,8,18),rollM);roll2.rotation.x=Math.PI/2;roll2.position.y=L1-.03;up.add(roll2);
-  fo.add(lathe([[0,-.01],[.03,-.006],[.046,.02],[.048,.07],[.044,.13],[.036,.2],[.03,L2-.02],[.028,L2],[0,L2+.01]],skinM,16));
-  const tend=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),skinM);tend.scale.set(.018,.07,.014);tend.position.set(side*.024,.12,-.024);fo.add(tend);   // 아래팔 근육 결
+  const fm=lathe([[0,-.012],[.032,-.008],[.047,.02],[.05,.06],[.047,.11],[.04,.17],[.032,.23],[.029,L2-.015],[.027,L2+.012],[.018,L2+.03],[0,L2+.034]],skinM,18);fm.scale.set(1.1,1,.86);fo.add(fm);
+  const br=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),skinM);br.scale.set(.026,.085,.024);br.position.set(side*.02,.075,-.02);br.rotation.z=side*.08;fo.add(br);   // 팔 위쪽 근육(완요골근)
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),skinM);fl.scale.set(.03,.075,.022);fl.position.set(-side*.008,.07,.026);fo.add(fl);   // 안쪽 근육
+  const ul=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),skinM);ul.position.set(-side*.026,L2-.025,-.004);fo.add(ul);   // 손목뼈
   return {up,fo,side}}
-const A_y=new THREE.Vector3(0,1,0),A_v=new THREE.Vector3(),A_d=new THREE.Vector3(),A_p=new THREE.Vector3(),A_e=new THREE.Vector3(),A_q=new THREE.Quaternion();
-function segSet(o,a,b,roll){A_d.subVectors(b,a).normalize();o.position.copy(a);o.quaternion.setFromUnitVectors(A_y,A_d);if(roll)o.rotateY(roll)}
 function armIK(rig,S,W,pole){const d=Math.min(S.distanceTo(W),(L1+L2)*.995);A_d.subVectors(W,S).normalize();
   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));
   A_p.copy(pole).addScaledVector(A_d,-pole.dot(A_d)).normalize();A_e.copy(S).addScaledVector(A_d,a).addScaledVector(A_p,h);
   const Wc=A_v.copy(S).addScaledVector(A_d,d);segSet(rig.up,S,A_e);segSet(rig.fo,A_e,Wc,rig.side*.3)}
 // 손을 움직이는 축(애니메이션이 이걸 움직임) — 손 그룹이 그 안에
-function handPivot(side){const a=new THREE.Group(),hand=new THREE.Group();a.add(hand);const grip=gripHand();if(side<0)grip.scale.x=-1;hand.add(grip);HAND.add(a);return {a,hand,grip}}
+function handPivot(side){const a=new THREE.Group(),hand=new THREE.Group();a.add(hand);const grip=gripHand();if(side<0)grip.scale.x*=-1;hand.add(grip);HAND.add(a);return {a,hand,grip}}
 const ARMR=handPivot(1),ARML=handPivot(-1);const armR=ARMR.a;
 ARML.grip.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,-1).normalize(),Math.PI);ARML.grip.userData.fill.visible=false;   // 왼손은 손전등을 앞으로 쥠
 const RIGR=armRig(1),RIGL=armRig(-1);
