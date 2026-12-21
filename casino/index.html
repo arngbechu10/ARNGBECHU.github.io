@@ -7,188 +7,294 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cefnwcsriisrznigpsue.supabase.co; object-src 'none'; base-uri 'none'">
 <title>ARNGBECHU CASINO</title>
 <style>
-:root{--gold:#d8b45a;--gold2:#f6dc8c;--bg:#050505;--card:#101010;--line:#1f1f1f;--red:#c8202f;--green:#0d7a3e;--txt:#f2f2f2;--dim:#9a9a9a}
+:root{--gold:#e8c060;--gold2:#ffe9a8;--gold3:#a87a22;--bg:#07040d;--txt:#f5f1ff;--dim:#a8a0bd;--red:#e3263f;--green:#14b866;--pink:#ff3ea5;--cyan:#2ee6ff;--glass:rgba(24,15,40,.72);--line:rgba(232,192,96,.22)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,sans-serif;touch-action:manipulation}
-body{min-height:100vh}
+body{min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1100px 650px at 12% -10%,#3d1468 0,transparent 60%),radial-gradient(900px 600px at 108% 8%,#5e0f3c 0,transparent 55%),radial-gradient(1000px 700px at 50% 125%,#0e2a5e 0,transparent 60%),#07040d}
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 input{font:inherit;font-size:16px}
 .hide{display:none!important}
 .gold{color:var(--gold)}
-/* 위 막대 */
-#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(#0b0b0b,#070707);border-bottom:1px solid #2a2410}
-#logo{font-weight:900;letter-spacing:2px;font-size:18px;background:linear-gradient(90deg,var(--gold2),var(--gold),#a8812e);-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer;white-space:nowrap}
-#logo small{display:block;font-size:9px;letter-spacing:3px;color:#777;-webkit-text-fill-color:#777}
+.gt{background:linear-gradient(100deg,#fff6d0 0%,var(--gold) 28%,#fff6d0 50%,var(--gold3) 72%,var(--gold) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-200% center}}
+@keyframes flow{to{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{box-shadow:0 0 22px #ffc93c,0 0 4px #fff inset}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes floaty{50%{transform:translateY(-14px) rotate(var(--r,0deg))}}
+
+/* ===== 위 막대 ===== */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:9px 18px;background:linear-gradient(180deg,rgba(16,9,30,.94),rgba(10,6,20,.86));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 30px #0009}
+#top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--pink),var(--cyan),var(--gold),transparent);background-size:200% 100%;animation:flow 5s linear infinite}
+#logo{display:flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap}
+#logo .crown{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#3a2400;background:linear-gradient(145deg,#fff2b8,#e8b94a 50%,#9c6a14);box-shadow:0 0 16px #e8c06066,inset 0 1px 0 #fff}
+#logo b{display:block;font-weight:900;font-size:19px;letter-spacing:2.5px;line-height:1.05}
+#logo small{display:block;font-size:9.5px;letter-spacing:3px;color:#b9a8d8;margin-top:2px}
 #top .sp{flex:1}
-#money{display:flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid #4a3c17;border-radius:30px;background:#141007;font-weight:800;font-size:17px;color:var(--gold2);white-space:nowrap}
-#money.up{animation:mup .5s}#money.down{animation:mdn .5s}
-@keyframes mup{30%{box-shadow:0 0 18px #6f6;color:#9f9}}@keyframes mdn{30%{box-shadow:0 0 18px #f55;color:#f99}}
-#earnTop{background:linear-gradient(#ffd34d,#e39b12);color:#2a1700;border:0;border-radius:20px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;animation:glow 1.4s infinite}
-@keyframes glow{50%{box-shadow:0 0 14px #ffc93c}}
+#money{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 4px;border-radius:40px;background:linear-gradient(180deg,#2c1d05,#120b02);border:1px solid #8a6620;box-shadow:inset 0 1px 0 #ffe9a855,0 0 20px #e8c06033;font-weight:900;font-size:18px;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums}
+#money .coin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#6b4a0c;background:radial-gradient(circle at 35% 30%,#fff7cc,#f2c94c 42%,#a8791e);box-shadow:0 0 12px #f2c94c99,inset 0 -2px 0 #8a5f14;animation:cflip 4s ease-in-out infinite}
+@keyframes cflip{0%,80%{transform:rotateY(0)}90%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+#money.up{animation:mup .6s}#money.down{animation:mdn .5s}
+@keyframes mup{30%{box-shadow:0 0 26px #6f6;color:#b6ffb6;transform:scale(1.06)}}@keyframes mdn{30%{box-shadow:0 0 22px #f55;color:#ffb0b0}}
+#earnTop{background:linear-gradient(180deg,#ffe066,#f0a018);color:#2a1700;border:0;border-radius:22px;padding:8px 14px;font-weight:900;font-size:13px;white-space:nowrap;animation:glow 1.3s infinite}
 #who{font-size:13px;color:var(--dim);white-space:nowrap}
-.tbtn{background:#1a1a1a;color:#ddd;border:1px solid #333;border-radius:8px;padding:6px 10px;font-size:13px}
-.tbtn:hover{border-color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
-.view{animation:vin .35s}
-@keyframes vin{from{opacity:0;transform:translateY(8px)}}
-/* 로그인 */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#2a1f08 0,#050505 60%)}
-.lbox{width:min(400px,100%);background:#0d0d0d;border:1px solid #3a2f12;border-radius:18px;padding:28px 24px;box-shadow:0 20px 60px #000,0 0 40px #d8b45a22;text-align:center}
-.lbox h1{margin:0;font-size:30px;letter-spacing:4px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lbox .sub{color:#888;font-size:13px;margin:6px 0 18px}
-.ltabs{display:flex;gap:6px;margin-bottom:14px}
-.ltabs button{flex:1;padding:9px;border-radius:9px;border:1px solid #333;background:#151515;color:#aaa;font-weight:700}
-.ltabs button.on{background:#2a210b;border-color:var(--gold);color:var(--gold2)}
-.lbox input{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #333;background:#080808;color:#fff}
-.lbox input:focus{outline:none;border-color:var(--gold)}
-.big{width:100%;padding:13px;border:0;border-radius:11px;font-weight:900;font-size:16px;background:linear-gradient(#f3d27a,#c4952f);color:#241700;margin-top:10px}
+.tbtn{white-space:nowrap;background:#ffffff0c;color:#ddd;border:1px solid #ffffff1f;border-radius:10px;padding:7px 11px;font-size:13px;transition:.2s}
+.tbtn:hover{border-color:var(--gold);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.view{animation:vin .4s}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+
+/* ===== 로그인 ===== */
+#login{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+#login::before{content:"";position:absolute;left:50%;top:-30%;width:900px;height:900px;margin-left:-450px;background:conic-gradient(from 0deg,transparent 0 20deg,#ffd34d14 20deg 30deg,transparent 30deg 60deg,#ff3ea512 60deg 70deg,transparent 70deg 110deg,#2ee6ff10 110deg 120deg,transparent 120deg 160deg,#ffd34d14 160deg 170deg,transparent 170deg);border-radius:50%;animation:spin 40s linear infinite;pointer-events:none}
+.deco{position:absolute;font-size:46px;opacity:.5;filter:drop-shadow(0 0 14px #ffd34d66);animation:floaty 6s ease-in-out infinite;pointer-events:none}
+.lbox{position:relative;width:min(420px,100%);background:linear-gradient(180deg,rgba(30,18,50,.88),rgba(12,8,22,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #e8c06055;border-radius:24px;padding:30px 26px 24px;box-shadow:0 30px 80px #000c,0 0 60px #e8c06022,inset 0 1px 0 #ffffff1a;text-align:center}
+.lbox .crownBig{width:74px;height:74px;margin:-66px auto 10px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:44px;color:#3a2400;background:linear-gradient(145deg,#fff2b8,#e8b94a 50%,#9c6a14);box-shadow:0 0 40px #e8c060aa,0 10px 20px #000a,inset 0 2px 0 #fff}
+.lbox h1{margin:0;font-size:34px;letter-spacing:5px;line-height:1.1;font-weight:900}
+.lbox h1 span{display:block;font-size:15px;letter-spacing:12px;color:#d7c3ff;-webkit-text-fill-color:#d7c3ff;margin-top:6px}
+.lbox .sub{color:#b9aed0;font-size:13px;margin:10px 0 18px}
+.ltabs{display:flex;gap:6px;margin-bottom:14px;padding:4px;border-radius:14px;background:#0008;border:1px solid #ffffff14}
+.ltabs button{flex:1;padding:10px;border-radius:10px;border:0;background:transparent;color:#a59bb8;font-weight:800}
+.ltabs button.on{background:linear-gradient(180deg,#ffe9a0,#d9a83c);color:#2a1700;box-shadow:0 4px 14px #e8c06044}
+.lbox input{width:100%;padding:13px 14px;margin:5px 0;border-radius:12px;border:1px solid #ffffff1f;background:#05030acc;color:#fff;transition:.2s}
+.lbox input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #e8c06033}
+.big{position:relative;overflow:hidden;width:100%;padding:14px;border:0;border-radius:14px;font-weight:900;font-size:17px;letter-spacing:1px;background:linear-gradient(180deg,#ffeeb0,#eab94a 45%,#b47c1c);color:#2a1700;margin-top:10px;box-shadow:0 5px 0 #7a5212,0 10px 26px #e8b94a55,inset 0 1px 0 #fff}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5212}
+.big::after,.act::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffa0,transparent);transform:skewX(-20deg);animation:sweep 3.4s infinite;pointer-events:none}
+@keyframes sweep{0%,62%{left:-60%}100%{left:140%}}
 .big:disabled{opacity:.45;cursor:default}
-.ghost{width:100%;padding:11px;margin-top:8px;border-radius:11px;border:1px solid #333;background:transparent;color:#bbb}
-#lMsg{min-height:20px;font-size:13px;color:#ff7b7b;margin-top:10px}#lMsg.ok{color:#9fdc9f}
-.note{font-size:11.5px;color:#777;margin-top:16px;line-height:1.5}
-.fake{display:inline-block;margin-top:12px;padding:5px 10px;border-radius:20px;background:#1b1408;border:1px solid #3c2f10;color:#c9a95a;font-size:12px}
-/* 로비 */
-#lowBan{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;margin-bottom:20px;border-radius:14px;background:linear-gradient(90deg,#2b1d02,#1a1205);border:1px solid #6b4f12}
-#lowBan b{font-size:17px;color:#ffd76a}
-#lowBan span{color:#c8b38a;font-size:13px;flex:1;min-width:180px}
-.earn{background:linear-gradient(#ffd34d,#e39b12);color:#2a1700;border:0;border-radius:12px;padding:12px 20px;font-weight:900;font-size:15px;animation:glow 1.4s infinite}
-.hero{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
-.hero h2{margin:0;font-size:24px;color:#bbb}
-.hero .stat{font-size:12.5px;color:#777}
-.glist{display:flex;flex-direction:column}
-.gitem{display:flex;gap:18px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:12px;transition:background .2s}
-.gitem:hover{background:#0e0e0e}
-.gthumb{flex:0 0 120px;height:120px;border-radius:18px;overflow:hidden;background:#151515;box-shadow:0 6px 18px #000}
-.gthumb svg{width:100%;height:100%;display:block}
-.gtxt h3{margin:0 0 8px;font-size:19px;letter-spacing:.3px}
-.gtxt p{margin:0;color:#d8d8d8;font-size:14.5px;line-height:1.5}
-.gtxt .tag{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--gold);border:1px solid #4a3c17;border-radius:20px;padding:2px 9px}
-.foot{margin-top:28px;color:#666;font-size:12px;text-align:center;line-height:1.6}
-/* 게임 공통 */
-.ghead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.ghead h2{margin:0;font-size:22px}
-.ghead .back{background:#161616;border:1px solid #333;color:#ddd;border-radius:10px;padding:8px 12px}
-.ghead .help{margin-left:auto;color:#888;font-size:12.5px;text-align:right}
-.panel{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:16px;padding:14px}
-.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{width:52px;height:52px;border-radius:50%;border:4px dashed #fff8;font-weight:900;font-size:12px;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #000,inset 0 0 0 3px #0003;text-shadow:0 1px 2px #000}
-.chip.on{transform:translateY(-4px);outline:3px solid var(--gold2);outline-offset:2px}
-.c1k{background:#6b6b6b}.c5k{background:#c8202f}.c10k{background:#1f5fc4}.c50k{background:#0d8a46}.c100k{background:#111;border-color:var(--gold)}.c500k{background:#7b2cc2}
-.betctl{display:flex;flex-direction:column;gap:8px}
-.betamt{font-size:22px;font-weight:900;color:var(--gold2);background:#070707;border:1px solid #333;border-radius:12px;padding:10px 14px;text-align:center}
+.ghost{width:100%;padding:12px;margin-top:9px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff08;color:#cfc6e2;transition:.2s}
+.ghost:hover{border-color:var(--gold);color:#fff}
+#lMsg{min-height:20px;font-size:13px;color:#ff8b8b;margin-top:10px}#lMsg.ok{color:#9fe3a8}
+.note{font-size:11.5px;color:#8d84a3;margin-top:14px;line-height:1.55}
+.fake{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:24px;background:linear-gradient(90deg,#3a2508,#241604);border:1px solid #8a6620;color:#ffe3a0;font-size:13px;box-shadow:0 0 18px #e8c06022}
+
+/* ===== 로비 ===== */
+#lowBan{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;margin-bottom:18px;border-radius:18px;background:linear-gradient(100deg,#4a2a02,#2a1604 60%,#1a0d04);border:1px solid #c08a22;box-shadow:0 0 30px #ffb30033}
+#lowBan b{font-size:18px;color:#ffe08a}
+#lowBan span{color:#d8c29a;font-size:13px}
+.earn{position:relative;background:linear-gradient(180deg,#ffe066,#f0a018);color:#2a1700;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:16px;animation:glow 1.3s infinite;box-shadow:0 4px 0 #8a5a0c}
+#banner{position:relative;border-radius:24px;overflow:hidden;margin-bottom:14px;border:1px solid var(--line);box-shadow:0 20px 50px #000b;touch-action:pan-y}
+#banner .slides{display:flex;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.slide{flex:0 0 100%;position:relative;display:flex;align-items:center;min-height:250px;background:var(--bg);overflow:hidden}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 300px at 75% 50%,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%);pointer-events:none}
+.slide .stx{position:relative;z-index:2;padding:26px 30px;max-width:58%}
+.stag{display:inline-block;padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:900;letter-spacing:1px;color:#fff;background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.slide h2{margin:12px 0 6px;font-size:clamp(30px,5vw,54px);font-weight:900;font-style:italic;letter-spacing:1px;line-height:1;background:linear-gradient(180deg,#fff,#ffe9a8 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0008) drop-shadow(0 0 20px color-mix(in srgb,var(--acc) 60%,transparent))}
+.slide p{margin:0 0 16px;color:#ddd3f0;font-size:14.5px;line-height:1.5}
+.slide .sart{position:absolute;right:0;top:0;bottom:0;width:62%;-webkit-mask:linear-gradient(90deg,transparent,#000 35%);mask:linear-gradient(90deg,transparent,#000 35%)}
+.slide .sart svg{width:100%;height:100%;display:block}
+.dots{position:absolute;left:30px;bottom:14px;display:flex;gap:7px;z-index:3}
+.dots i{width:9px;height:9px;border-radius:9px;background:#ffffff4d;cursor:pointer;transition:.3s}
+.dots i.on{width:26px;background:var(--gold)}
+#ticker{display:flex;align-items:center;gap:0;margin-bottom:18px;border-radius:14px;overflow:hidden;background:#0d0818cc;border:1px solid var(--line)}
+#ticker .tl{flex:0 0 auto;padding:10px 14px;font-weight:900;font-size:12.5px;letter-spacing:1px;color:#2a1700;background:linear-gradient(180deg,#ffe9a0,#d9a83c);white-space:nowrap}
+#ticker .tl i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e3263f;margin-right:6px;animation:blinkd 1s infinite}
+@keyframes blinkd{50%{opacity:.2}}
+#ticker .tk{flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+#tkIn{display:inline-flex;white-space:nowrap;animation:tick 60s linear infinite}
+#tkIn span{padding:0 22px;font-size:13.5px;color:#d8cfe9}
+#tkIn span b{color:var(--gold2)}#tkIn span em{font-style:normal;color:#7dff9a;font-weight:900}
+#tkIn span.me b{color:#7dff9a}
+@keyframes tick{to{transform:translateX(-50%)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stats div{padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid #ffffff14}
+.stats small{display:block;font-size:11.5px;color:var(--dim);letter-spacing:.5px}
+.stats b{display:block;font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.cats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cats h2{margin:0 auto 0 0;font-size:22px;font-weight:900;letter-spacing:1px}
+.cats button{padding:8px 15px;border-radius:22px;border:1px solid #ffffff22;background:#ffffff0a;color:#d6cce8;font-weight:800;font-size:13px;transition:.2s}
+.cats button.on{background:linear-gradient(180deg,#ffe9a0,#d9a83c);color:#2a1700;border-color:transparent;box-shadow:0 0 16px #e8c06055}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.gcard{--glow:#e8c060;position:relative;border-radius:22px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#1a1030,#0d0818);border:1px solid #ffffff18;box-shadow:0 12px 30px #000a;transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .3s;animation:pop .5s backwards}
+.gcard:hover{transform:translateY(-7px);box-shadow:0 22px 44px #000c,0 0 0 2px var(--glow),0 0 44px color-mix(in srgb,var(--glow) 55%,transparent)}
+.gcard .art{position:relative;aspect-ratio:16/10;overflow:hidden}
+.gcard .art svg{width:100%;height:100%;display:block;transition:transform .6s}
+.gcard:hover .art svg{transform:scale(1.08)}
+.gcard .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#0d0818);pointer-events:none}
+.gcard .art::before{content:"";position:absolute;z-index:2;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:skewX(-18deg);transition:left .8s;pointer-events:none}
+.gcard:hover .art::before{left:130%}
+.badge{position:absolute;z-index:3;top:12px;left:12px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:1px;color:#fff;background:var(--bc,#e3263f);box-shadow:0 0 14px var(--bc,#e3263f)}
+.gcard .play{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:.3s;background:#00000055}
+.gcard:hover .play{opacity:1}
+.gcard .play span{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#2a1700;padding-left:4px;background:linear-gradient(180deg,#ffeeb0,#e0a83a);box-shadow:0 0 30px #ffd34d,0 6px 14px #000a;transform:scale(.7);transition:.3s cubic-bezier(.2,1.6,.4,1)}
+.gcard:hover .play span{transform:scale(1)}
+.gcard .info{padding:4px 16px 16px;margin-top:-8px;position:relative;z-index:2}
+.gcard h3{margin:0;font-size:21px;font-weight:900;letter-spacing:1px}
+.gcard h3 small{font-size:13px;color:var(--gold);margin-left:6px;letter-spacing:0;font-weight:800}
+.gcard p{margin:6px 0 11px;color:var(--dim);font-size:13px;line-height:1.5}
+.gcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.gcard .meta span{font-size:11.5px;padding:3px 10px;border-radius:20px;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfc4e4}
+.gcard .meta .mx{color:var(--gold2);border-color:#e8c06066;background:#e8c0601c;font-weight:800}
+.foot{margin-top:34px;color:#7d7493;font-size:12px;text-align:center;line-height:1.7}
+.foot .seal{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:20px;border:1px solid #ffffff1a;margin-bottom:8px;color:#b8acd0}
+
+/* ===== 게임 공통 ===== */
+.ghead{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px 18px;border-radius:20px;background:linear-gradient(100deg,var(--t1,#24123e),var(--t2,#12091f));border:1px solid var(--line);box-shadow:0 10px 30px #0008}
+.ghead::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 140px at 80% 50%,#ffffff1a,transparent 70%);pointer-events:none}
+.ghead h2{position:relative;z-index:1;margin:0;font-size:24px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 10px #000}
+.ghead .back{position:relative;z-index:1;background:#0006;border:1px solid #ffffff2a;color:#eee;border-radius:12px;padding:9px 13px;font-weight:800;transition:.2s}
+.ghead .back:hover{border-color:var(--gold)}
+.ghead .help{position:relative;z-index:1;margin-left:auto;color:#d6cde8;font-size:12.5px;text-align:right;line-height:1.5}
+#v-roulette{--t1:#0b4a2c;--t2:#3d0a14}
+#v-blackjack{--t1:#08452a;--t2:#0a1f14}
+#v-slots{--t1:#5a0c3a;--t2:#1f0838}
+#v-dice{--t1:#5a0a14;--t2:#2a0a30}
+#v-horse{--t1:#6a3a0a;--t2:#1a2a10}
+#v-crash{--t1:#062a4a;--t2:#100a2a}
+.panel{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 12px 30px #0008,inset 0 1px 0 #ffffff12}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.chips{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.chip{--c:#777;--s:#fff;width:54px;height:54px;border-radius:50%;border:0;font-weight:900;font-size:12.5px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;background:radial-gradient(circle,var(--c) 0 40%,var(--s) 41% 44%,var(--c) 45% 62%,transparent 63%),repeating-conic-gradient(var(--c) 0 22.5deg,var(--s) 22.5deg 45deg);box-shadow:0 4px 8px #000b,inset 0 0 0 2px #0005,inset 0 -3px 0 #0004;transition:transform .15s}
+.chip:hover{transform:translateY(-3px)}
+.chip.on{transform:translateY(-7px) scale(1.08);box-shadow:0 0 0 3px var(--gold2),0 0 20px var(--gold),0 10px 14px #000a}
+.c1k{--c:#7d7d8c}.c5k{--c:#d7263d}.c10k{--c:#1f6fe0}.c50k{--c:#12a457}.c100k{--c:#191919;--s:#e8c060}.c500k{--c:#8a2be2;--s:#ffe9a8}
+.betctl{display:flex;flex-direction:column;gap:9px}
+.betamt{font-size:26px;font-weight:900;color:#ffe9a8;background:linear-gradient(180deg,#05030a,#120a1e);border:1px solid #e8c06055;border-radius:14px;padding:12px 14px;text-align:center;text-shadow:0 0 14px #ffc94088;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 10px #000}
 .betbtns{display:flex;flex-wrap:wrap;gap:6px}
-.betbtns button{flex:1 0 auto;padding:8px 10px;border-radius:9px;border:1px solid #333;background:#171717;color:#ddd;font-weight:700;font-size:13px}
-.betbtns button:hover{border-color:var(--gold)}
-.act{padding:13px 22px;border:0;border-radius:12px;font-weight:900;font-size:16px;background:linear-gradient(#f3d27a,#c4952f);color:#241700}
-.act.red{background:linear-gradient(#ff5a5a,#b81d2a);color:#fff}
-.act.green{background:linear-gradient(#45d07f,#178a48);color:#fff}
-.act.gray{background:#232323;color:#ddd;border:1px solid #3a3a3a}
-.act:disabled{opacity:.4;cursor:default}
-.msg{min-height:30px;font-size:18px;font-weight:800;text-align:center;margin:10px 0}
-.msg.win{color:#7dff9a;text-shadow:0 0 12px #3f6}.msg.lose{color:#ff8080}
+.betbtns button{flex:1 0 auto;padding:9px 10px;border-radius:10px;border:1px solid #ffffff1c;background:linear-gradient(180deg,#2a2040,#1a1428);color:#e6ddf5;font-weight:800;font-size:13px;transition:.15s}
+.betbtns button:hover{border-color:var(--gold);color:#fff}
+.act{position:relative;overflow:hidden;padding:13px 22px;border:0;border-radius:14px;font-weight:900;font-size:16px;letter-spacing:.5px;background:linear-gradient(180deg,#ffeeb0,#eab94a 45%,#b47c1c);color:#2a1700;box-shadow:0 4px 0 #7a5212,0 8px 22px #e8b94a40,inset 0 1px 0 #fff;transition:transform .08s,filter .2s}
+.act:hover{filter:brightness(1.08)}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5212}
+.act.red{background:linear-gradient(180deg,#ff8595,#e3263f 50%,#9e1226);color:#fff;box-shadow:0 4px 0 #640a17,0 8px 22px #e3263f44,inset 0 1px 0 #ffffff88}
+.act.green{background:linear-gradient(180deg,#7ff0ad,#14b866 50%,#0a7a42);color:#fff;box-shadow:0 4px 0 #064a28,0 8px 22px #14b86644,inset 0 1px 0 #ffffff88}
+.act.gray{background:linear-gradient(180deg,#30264a,#1c1630);color:#e2daf2;box-shadow:0 3px 0 #0b0814;border:1px solid #ffffff16}
+.act.gray::after,.act:disabled::after{display:none}
+.act:disabled{opacity:.4;cursor:default;filter:grayscale(.4)}
+.msg{min-height:32px;font-size:19px;font-weight:900;text-align:center;margin:10px 0}
+.msg.win{color:#8dffa8;text-shadow:0 0 14px #3f6,0 0 30px #3f63;animation:pop .45s}
+.msg.lose{color:#ff8b8b}
 .hist{display:flex;gap:5px;flex-wrap:wrap}
-.hist span{min-width:30px;padding:4px 7px;border-radius:7px;font-size:12px;font-weight:800;text-align:center}
+.hist span{min-width:32px;padding:5px 8px;border-radius:8px;font-size:12px;font-weight:900;text-align:center;box-shadow:inset 0 1px 0 #ffffff33,0 2px 4px #0008}
 /* 룰렛 */
-#rlWrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center}
-#rlCv{width:300px;height:300px;max-width:80vw;max-height:80vw}
-.rlside{flex:1;min-width:240px}
-.rlboard-wrap{overflow-x:auto;margin-top:14px;padding-bottom:6px}
-.rlboard{display:grid;grid-template-columns:44px repeat(12,minmax(38px,1fr)) 50px;grid-template-rows:repeat(3,44px) 38px 38px;gap:3px;min-width:640px;background:#063d20;padding:8px;border-radius:12px;border:3px solid #6b4f12}
-.rlc{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid #fff5;color:#fff;font-weight:800;font-size:14px;border-radius:4px;cursor:pointer;user-select:none;background:#0a5a30}
-.rlc:hover{filter:brightness(1.3)}
-.rlc.r{background:#b51b28}.rlc.b{background:#151515}.rlc.z{background:#0d8a46}
-.rlc.hit{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd34d;z-index:2}
-.bchip{position:absolute;right:-5px;top:-7px;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:radial-gradient(#ffe9a6,#c4952f);color:#2a1800;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px dashed #fff;box-shadow:0 2px 5px #000;z-index:3;pointer-events:none}
+#rlWrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center}
+#rlCv{width:310px;height:310px;max-width:80vw;max-height:80vw;filter:drop-shadow(0 0 30px #e8c06044) drop-shadow(0 18px 20px #000)}
+.rlside{flex:1;min-width:250px}
+.rlboard-wrap{overflow-x:auto;margin-top:16px;padding-bottom:6px}
+.rlboard{display:grid;grid-template-columns:44px repeat(12,minmax(38px,1fr)) 50px;grid-template-rows:repeat(3,46px) 38px 38px;gap:3px;min-width:640px;padding:10px;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#18874c,#063a20 80%);border:4px solid #c99a3c;box-shadow:0 0 0 4px #3a2408,inset 0 0 40px #0008,0 10px 30px #000a}
+.rlc{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55;color:#fff;font-weight:900;font-size:15px;border-radius:5px;cursor:pointer;user-select:none;background:#ffffff08;transition:filter .15s;text-shadow:0 1px 2px #000}
+.rlc:hover{filter:brightness(1.35)}
+.rlc.r{background:linear-gradient(180deg,#e0334a,#9e1226)}.rlc.b{background:linear-gradient(180deg,#2a2a2a,#0a0a0a)}.rlc.z{background:linear-gradient(180deg,#1cc070,#0a7a42)}
+.rlc.hit{box-shadow:0 0 0 3px #ffe27a,0 0 22px #ffd34d;z-index:2;animation:hitp .8s infinite}
+@keyframes hitp{50%{filter:brightness(1.6)}}
+.bchip{position:absolute;right:-6px;top:-8px;min-width:27px;height:27px;padding:0 3px;border-radius:50%;font-size:10px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000;background:radial-gradient(circle,#d7263d 0 48%,#fff 49% 54%,#d7263d 55% 62%,transparent 63%),repeating-conic-gradient(#d7263d 0 30deg,#fff 30deg 60deg);box-shadow:0 3px 6px #000c;z-index:3;pointer-events:none;animation:pop .25s}
 /* 블랙잭 */
-.felt{background:radial-gradient(ellipse at 50% 0,#127443,#063b22 70%);border:6px solid #4b3410;border-radius:30px 30px 18px 18px;padding:18px;min-height:360px;position:relative}
-.hand{min-height:130px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0}
-.hand .lbl{font-size:13px;color:#cfe9d8;font-weight:700}
-.hand .lbl b{display:inline-block;min-width:30px;padding:2px 8px;border-radius:10px;background:#0008;color:#fff;margin-left:6px}
+.felt{background:radial-gradient(ellipse at 50% 10%,#1a9a5a,#0a5a32 45%,#05301b 85%);border:10px solid #5a3a12;border-radius:40px 40px 22px 22px;padding:18px;min-height:380px;position:relative;box-shadow:0 0 0 3px #c99a3c,inset 0 0 0 2px #e8c06044,inset 0 0 60px #000a,0 16px 40px #000b;overflow:hidden}
+.feltTxt{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;color:#e8c060;opacity:.12;font-weight:900;letter-spacing:4px;font-size:22px;pointer-events:none;line-height:1.5}
+.feltTxt small{display:block;font-size:12px;letter-spacing:3px}
+.hand{position:relative;z-index:1;min-height:130px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0}
+.hand .lbl{font-size:13px;color:#d9f2e2;font-weight:800;letter-spacing:1px}
+.hand .lbl b{display:inline-block;min-width:34px;padding:3px 10px;border-radius:12px;background:#000a;color:#ffe9a8;margin-left:6px;border:1px solid #e8c06055}
+.felt .msg,.bjbtns{position:relative;z-index:1}
 .cards{display:flex;justify-content:center;min-height:104px}
-.card{width:72px;height:102px;border-radius:9px;background:#fdfdfd;color:#111;box-shadow:0 4px 10px #0008;position:relative;margin:0 -12px;animation:deal .35s ease-out;font-weight:800}
-.card.red{color:#c8202f}
+.card{width:72px;height:102px;border-radius:9px;background:linear-gradient(160deg,#fff,#eee);color:#111;box-shadow:0 6px 14px #000a;position:relative;margin:0 -12px;animation:deal .4s cubic-bezier(.2,1,.3,1);font-weight:900}
+.card.red{color:#d01c2c}
 .card .tl{position:absolute;left:6px;top:4px;font-size:17px;line-height:1;text-align:center}
 .card .tl small{display:block;font-size:15px}
 .card .br{position:absolute;right:6px;bottom:4px;font-size:17px;line-height:1;transform:rotate(180deg);text-align:center}
 .card .br small{display:block;font-size:15px}
-.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
-.card.back{background:repeating-linear-gradient(45deg,#8a1520 0 6px,#a81c28 6px 12px);border:4px solid #fff}
-.card.back::after{content:"A";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd98a;font-size:28px;font-weight:900}
-@keyframes deal{from{opacity:0;transform:translate(120px,-80px) rotate(20deg)}}
+.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px}
+.card.back{background:radial-gradient(circle,#2a1450 0 30%,transparent 31%),repeating-linear-gradient(45deg,#3a1a6a 0 5px,#24104a 5px 10px);border:4px solid #fff;box-shadow:0 6px 14px #000a,inset 0 0 0 2px #e8c060}
+.card.back::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8c060;font-size:30px;text-shadow:0 0 10px #e8c060}
+@keyframes deal{from{opacity:0;transform:translate(140px,-100px) rotate(25deg)}}
 .bjbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 /* 슬롯 */
-.slot{background:linear-gradient(#3a0d0d,#1a0505);border:6px solid var(--gold);border-radius:24px;padding:18px;box-shadow:0 0 40px #ffb3002a,inset 0 0 30px #000;max-width:520px;margin:0 auto;position:relative}
-.slot h3{margin:0 0 10px;text-align:center;letter-spacing:6px;color:var(--gold2);text-shadow:0 0 10px #ffb300}
+.slot{background:linear-gradient(180deg,#5e1030,#2a0614 60%,#140309);border-radius:30px;padding:14px 18px 16px;max-width:540px;margin:6px auto;position:relative;box-shadow:0 0 0 4px #c99a3c,0 0 0 8px #3a2408,0 0 0 10px #e8c060,0 0 70px #ff3ea566,0 24px 50px #000c,inset 0 0 40px #000a}
+.slot h3{margin:2px 0 10px;text-align:center;font-size:34px;font-weight:900;font-style:italic;letter-spacing:6px;color:#fff;text-shadow:0 0 6px #fff,0 0 14px #ff3ea5,0 0 30px #ff3ea5,0 0 50px #ff3ea5;animation:neon 3s infinite}
+@keyframes neon{0%,18%,22%,60%,100%{opacity:1}20%,62%{opacity:.55}}
 .lights{display:flex;justify-content:space-between;margin-bottom:10px}
-.lights i{width:10px;height:10px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 8px #ffb300;animation:blink 1s infinite}
+.lights i{width:11px;height:11px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 10px #ffb300;animation:blink 1s infinite}
+.lights i:nth-child(3n+1){background:#ff3ea5;box-shadow:0 0 10px #ff3ea5}
 .lights i:nth-child(odd){animation-delay:.5s}
-@keyframes blink{50%{opacity:.25}}
-.reels{position:relative;display:flex;gap:8px;background:#000;padding:8px;border-radius:14px}
-.reel{flex:1;height:270px;overflow:hidden;background:linear-gradient(#ddd,#fff 20%,#fff 80%,#ccc);border-radius:10px;position:relative}
+@keyframes blink{50%{opacity:.2}}
+.reels{position:relative;display:flex;gap:8px;background:linear-gradient(#111,#000);padding:10px;border-radius:16px;box-shadow:inset 0 0 0 3px #c99a3c,inset 0 10px 24px #000}
+.reel{flex:1;height:270px;overflow:hidden;background:linear-gradient(180deg,#8a8a8a 0,#f2f2f2 16%,#fff 50%,#f2f2f2 84%,#8a8a8a 100%);border-radius:10px;position:relative}
+.reel::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0008,transparent 22%,transparent 78%,#0008);box-shadow:inset 0 0 0 1px #0006}
 .strip{position:absolute;left:0;right:0;top:0}
-.sym{height:90px;display:flex;align-items:center;justify-content:center;font-size:54px}
+.sym{height:90px;display:flex;align-items:center;justify-content:center;font-size:56px;filter:drop-shadow(0 3px 2px #0005)}
 .sym.win{animation:sw .6s infinite}
-@keyframes sw{50%{transform:scale(1.18);filter:drop-shadow(0 0 10px #ffcc00)}}
-#slLines{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none}
-.paytable{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;font-size:13px;margin-top:12px;color:#ddd}
-.paytable div{display:flex;justify-content:space-between;border-bottom:1px dotted #333;padding:3px 0}
+@keyframes sw{50%{transform:scale(1.2);filter:drop-shadow(0 0 12px #ffcc00)}}
+#slLines{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none;z-index:2}
+.paytable{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;font-size:13.5px;margin-top:14px;color:#e6ddf5}
+.paytable div{display:flex;justify-content:space-between;border-bottom:1px dashed #ffffff1f;padding:4px 0}
 /* 주사위 */
-.dicebox{display:flex;justify-content:center;gap:26px;padding:26px 0;perspective:600px;background:radial-gradient(#4a0f12,#1c0507);border-radius:16px;border:4px solid #6b4f12}
-.die{width:64px;height:64px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.7,.3,1)}
-.face{position:absolute;inset:0;background:#fafafa;border-radius:12px;border:1px solid #ccc;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 0 8px #0003}
-.face i{width:12px;height:12px;border-radius:50%;background:#111;align-self:center;justify-self:center}
-.face.f1 i,.face.f4 i{background:#c8202f}
+.dicebox{display:flex;justify-content:center;gap:28px;padding:34px 0;perspective:600px;background:radial-gradient(ellipse at 50% 35%,#c01a30,#4a0610 75%);border-radius:20px;border:4px solid #c99a3c;box-shadow:0 0 0 4px #3a2408,inset 0 0 50px #000a,0 12px 30px #000a}
+.die{width:64px;height:64px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.7,.3,1);}
+.face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e4e4e4);border-radius:12px;border:1px solid #ccc;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 0 10px #0003}
+.face i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#000);align-self:center;justify-self:center}
+.face.f1 i,.face.f4 i{background:radial-gradient(circle at 35% 35%,#ff6070,#a00818)}
 .f1{transform:translateZ(32px)}.f6{transform:rotateY(180deg) translateZ(32px)}.f3{transform:rotateY(90deg) translateZ(32px)}.f4{transform:rotateY(-90deg) translateZ(32px)}.f2{transform:rotateX(90deg) translateZ(32px)}.f5{transform:rotateX(-90deg) translateZ(32px)}
-.sbgrp{margin-top:12px}
-.sbgrp h4{margin:0 0 6px;font-size:13px;color:#aaa}
-.sbcells{display:flex;flex-wrap:wrap;gap:5px}
-.sbc{position:relative;flex:1 0 74px;min-height:56px;padding:6px 4px;border-radius:9px;border:1px solid #2c6;background:#073d22;color:#fff;font-weight:800;font-size:14px;text-align:center;cursor:pointer;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.sbc small{font-size:10.5px;color:#ffe08a;font-weight:700;margin-top:2px}
+.sbgrp{margin-top:14px}
+.sbgrp h4{margin:0 0 7px;font-size:13px;color:#d6cde8;letter-spacing:.5px}
+.sbcells{display:flex;flex-wrap:wrap;gap:6px}
+.sbc{position:relative;flex:1 0 74px;min-height:58px;padding:6px 4px;border-radius:11px;border:1px solid #e8c06066;background:linear-gradient(180deg,#14864c,#07482a);color:#fff;font-weight:900;font-size:14px;text-align:center;cursor:pointer;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #ffffff33,0 3px 6px #0007;transition:filter .15s}
+.sbc small{font-size:10.5px;color:#ffe08a;font-weight:800;margin-top:2px}
 .sbc:hover{filter:brightness(1.3)}
-.sbc.hit{box-shadow:0 0 0 3px #ffe27a,0 0 16px #ffd34d}
+.sbc.hit{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd34d;animation:hitp .8s infinite}
 .sbc.big2{flex-basis:110px;font-size:17px}
 .sbc.sm{flex-basis:58px}
 /* 경마 */
-#hrCv{width:100%;display:block;border-radius:14px;border:3px solid #4b3410;background:#2a6b2c}
-.horses{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
-.hcard{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:2px solid #222;background:#111;cursor:pointer}
-.hcard.on{border-color:var(--gold);background:#1e1708}
-.hcard .no{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
-.hcard b{display:block;font-size:14px}.hcard span{font-size:12.5px;color:var(--gold2)}
+#hrCv{width:100%;display:block;border-radius:18px;border:4px solid #c99a3c;box-shadow:0 0 0 4px #3a2408,0 14px 30px #000b;background:#2a6b2c}
+.horses{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-top:12px}
+.hcard{display:flex;align-items:center;gap:10px;padding:11px;border-radius:14px;border:2px solid #ffffff14;background:var(--glass);cursor:pointer;transition:.2s}
+.hcard:hover{border-color:#e8c06088}
+.hcard.on{border-color:var(--gold);background:linear-gradient(180deg,#3a2a08,#1e1504);box-shadow:0 0 20px #e8c06055}
+.hcard .no{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px 0 #fff6,0 2px 6px #0008}
+.hcard b{display:block;font-size:14px}.hcard span{font-size:13px;color:var(--gold2);font-weight:800}
 /* 크래시 */
-#crCv{width:100%;height:320px;display:block;border-radius:14px;background:#07090f;border:1px solid #1f2533}
-.crbig{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:56px;font-weight:900;pointer-events:none;text-shadow:0 0 20px #000}
-.crbig.boom{color:#ff4d4d}.crbig.ok{color:#7dff9a}
+#crCv{width:100%;height:340px;display:block;border-radius:18px;background:radial-gradient(ellipse at 30% 100%,#102a5a,#05060f 70%);border:1px solid #2ee6ff44;box-shadow:0 0 30px #2ee6ff22,0 14px 30px #000b}
+.crbig{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:62px;font-weight:900;pointer-events:none;color:#fff;text-shadow:0 0 24px #2ee6ff,0 4px 0 #000;font-variant-numeric:tabular-nums}
+.crbig.boom{color:#ff4d4d;text-shadow:0 0 30px #f00,0 4px 0 #000;animation:shake .4s}
+.crbig.ok{color:#7dff9a}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+/* 크게 이김 */
+#bigwin{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#3a1a60cc,#000e 70%);cursor:pointer;overflow:hidden;animation:vin .3s}
+#bigwin .rays{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(#ffd34d30 0 8deg,transparent 8deg 18deg);animation:spin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+#bigwin h1{position:relative;margin:0;font-size:clamp(52px,12vw,130px);font-weight:900;font-style:italic;letter-spacing:2px;text-align:center;line-height:1;background:linear-gradient(180deg,#fffbe0,#ffd34d 45%,#e07a00 56%,#ffcf4a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #6b3a00) drop-shadow(0 0 34px #ffb300);animation:bw .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes bw{from{transform:scale(.2) rotate(-8deg);opacity:0}}
+#bigwin .amt{position:relative;margin-top:14px;font-size:clamp(32px,7vw,66px);font-weight:900;color:#fff;text-shadow:0 0 22px #ffd34d,0 4px 0 #000;font-variant-numeric:tabular-nums}
+#bigwin small{position:relative;margin-top:16px;color:#ffe9a8;opacity:.75}
 /* 모달 */
-#modal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
-#modal .box{width:min(420px,100%);background:#0e0e0e;border:1px solid #4a3c17;border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 0 40px #d8b45a33}
-#modal h3{margin:0 0 10px;font-size:22px}
-#modal p{color:#ccc;line-height:1.6;font-size:14.5px;margin:0 0 16px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1b1508;border:1px solid var(--gold);color:#ffe7a6;padding:10px 18px;border-radius:24px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#modal{position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+#modal .box{width:min(420px,100%);background:linear-gradient(180deg,#24143e,#0f0a1c);border:1px solid #e8c06066;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 0 60px #e8c06033,0 30px 60px #000;animation:pop .35s}
+#modal h3{margin:0 0 10px;font-size:24px}
+#modal p{color:#d8cfe9;line-height:1.6;font-size:14.5px;margin:0 0 16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:62;background:linear-gradient(180deg,#2a1c06,#160e02);border:1px solid var(--gold);color:#ffe7a6;padding:11px 20px;border-radius:26px;font-weight:800;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 0 24px #e8c06044}
 #toast.on{opacity:1}
-#coins{position:fixed;inset:0;pointer-events:none;z-index:55}
+#coins{position:fixed;inset:0;pointer-events:none;z-index:59}
 @media (max-width:640px){
-  #top{padding:8px 10px;gap:6px}#logo{font-size:14px}#who{display:none}#money{font-size:14px;padding:5px 10px}
-  .gthumb{flex-basis:86px;height:86px;border-radius:14px}.gtxt h3{font-size:16px}.gtxt p{font-size:13px}
+  #top{padding:7px 10px;gap:6px}#logo .crown{width:32px;height:32px;font-size:19px}#logo b{font-size:14px;letter-spacing:1.5px}#logo small{display:none}#who{display:none}#money{font-size:14px;padding:3px 10px 3px 3px}#money .coin{width:24px;height:24px;font-size:11px}
+  .slide{min-height:210px}.slide .stx{max-width:72%;padding:20px}.slide p{font-size:12.5px}.slide .sart{width:80%;opacity:.35}
+  .stats b{font-size:15px}.ggrid{grid-template-columns:1fr 1fr;gap:10px}.gcard h3{font-size:16px}.gcard h3 small{display:block;margin:2px 0 0}.gcard p{display:none}.gcard .info{padding:4px 11px 12px}
   .card{width:58px;height:84px}.card .mid{font-size:26px}
   .reel{height:210px}.sym{height:70px;font-size:42px}
   .die{width:52px;height:52px}.f1{transform:translateZ(26px)}.f6{transform:rotateY(180deg) translateZ(26px)}.f3{transform:rotateY(90deg) translateZ(26px)}.f4{transform:rotateY(-90deg) translateZ(26px)}.f2{transform:rotateX(90deg) translateZ(26px)}.f5{transform:rotateX(-90deg) translateZ(26px)}.face i{width:9px;height:9px}
-  .ghead .help{display:none}
+  .ghead .help{display:none}.ghead h2{font-size:19px}
 }
 @media (orientation:landscape) and (max-height:500px){
   main{padding:10px 12px 40px}
+  .slide{min-height:190px}
+  #top{padding:5px 12px}#logo .crown{width:32px;height:32px;font-size:19px}#logo small{display:none}
+  .ghead{padding:7px 12px;margin-bottom:10px;border-radius:14px}.ghead h2{font-size:18px}.ghead .help{display:none}.ghead .back{padding:6px 10px}
+  .slot{padding:8px 14px 10px}.slot h3{font-size:22px;margin:0 0 4px}.lights{margin-bottom:6px}.slot .msg{margin:6px 0;min-height:24px;font-size:16px}
   .reel{height:180px}.sym{height:60px;font-size:36px}
-  #crCv{height:220px}
+  #crCv{height:230px}
 }
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
+<canvas id="bgfx"></canvas>
 
 <!-- 로그인 -->
 <section id="login">
+  <span class="deco" style="left:8%;top:14%">🎰</span><span class="deco" style="right:9%;top:18%;animation-delay:-2s;--r:12deg">🃏</span><span class="deco" style="left:12%;bottom:14%;animation-delay:-4s;--r:-10deg">🎲</span><span class="deco" style="right:12%;bottom:12%;animation-delay:-1s">💎</span><span class="deco" style="left:46%;top:5%;animation-delay:-3s;font-size:34px">✨</span>
   <div class="lbox">
-    <h1>ARNGBECHU<br>CASINO</h1>
+    <div class="crownBig">♛</div>
+    <h1 class="gt">ARNGBECHU<span>CASINO</span></h1>
     <div class="sub">친구들과 재미로 즐기는 가짜 돈 카지노 🎰</div>
     <div id="lForm">
       <div class="ltabs"><button id="tabIn" class="on">로그인</button><button id="tabUp">새 아이디 만들기</button></div>
@@ -211,10 +317,10 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 
 <!-- 위 막대 -->
 <header id="top" class="hide">
-  <div id="logo" title="로비로">ARNGBECHU CASINO<small>JUST FOR FUN</small></div>
+  <div id="logo" title="로비로"><span class="crown">♛</span><div><b class="gt">ARNGBECHU</b><small>CASINO · JUST FOR FUN</small></div></div>
   <div class="sp"></div>
   <button id="earnTop" class="hide">💪 돈 벌기</button>
-  <div id="money">🪙 <span id="moneyV">0원</span></div>
+  <div id="money"><span class="coin">₩</span><span id="moneyV">0원</span></div>
   <div id="who"></div>
   <button class="tbtn" id="sndBtn" title="소리">🔊</button>
   <button class="tbtn" id="outBtn">로그아웃</button>
@@ -225,13 +331,17 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 <!-- 로비 -->
 <section id="v-lobby" class="view">
   <div id="lowBan" class="hide">
-    <div style="font-size:34px">💸</div>
+    <div style="font-size:38px">💸</div>
     <div style="flex:1;min-width:200px"><b>돈이 부족하신가요? 그럼 직접 벌어보세요</b><br><span>게임머니가 <span id="lowAmt"></span> 아래로 떨어졌어요.</span></div>
     <button class="earn" data-earn>💪 돈 벌기</button>
   </div>
-  <div class="hero"><h2>게임 목록</h2><div class="stat" id="stat"></div></div>
-  <div class="glist" id="glist"></div>
-  <div class="foot">🪙 모든 돈은 가짜 게임머니예요 · 실제 돈·계좌와 연결되지 않아요 · 재미로만 즐겨 주세요<br>제작자 : 양희주</div>
+  <div id="banner"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
+  <div id="ticker"><span class="tl"><i></i>LIVE WIN</span><div class="tk"><div id="tkIn"></div></div></div>
+  <div class="stats" id="stat"></div>
+  <div class="cats" id="cats"><h2>🎲 <span class="gt">GAMES</span></h2>
+    <button data-c="all" class="on">전체</button><button data-c="table">🃏 테이블</button><button data-c="slot">🎰 슬롯</button><button data-c="fast">⚡ 스피드</button></div>
+  <div class="ggrid" id="glist"></div>
+  <div class="foot"><div class="seal">🪙 FAKE MONEY ONLY · 재미로만 즐겨요</div><br>모든 돈은 가짜 게임머니예요 · 실제 돈·계좌·결제와 연결되지 않고 현금으로 바꿀 수 없어요<br>제작자 : 양희주</div>
 </section>
 
 <!-- 룰렛 -->
@@ -262,6 +372,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
   <div class="ghead"><button class="back">← 로비</button><h2>🃏 BLACKJACK <span class="gold">블랙잭</span></h2><div class="help">21에 가깝게! 넘으면 버스트<br>이기면 ×2 · 블랙잭 ×2.5 · 딜러는 17 이상이면 멈춤</div></div>
   <div class="row">
     <div class="felt" style="flex:2;min-width:300px">
+      <div class="feltTxt">BLACKJACK PAYS 3 TO 2<small>DEALER MUST STAND ON 17</small></div>
       <div class="hand"><div class="lbl">딜러 <b id="bjDv">0</b></div><div class="cards" id="bjD"></div></div>
       <div class="msg" id="bjMsg">베팅하고 딜을 눌러요</div>
       <div class="hand"><div class="cards" id="bjP"></div><div class="lbl">나 <b id="bjPv">0</b></div></div>
@@ -344,6 +455,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 </main>
 
 <div id="modal" class="hide"><div class="box"><h3 id="mT"></h3><p id="mP"></p><button class="big" id="mOk">확인</button></div></div>
+<div id="bigwin" class="hide"></div>
 <div id="toast"></div>
 <canvas id="coins"></canvas>
 
@@ -435,13 +547,13 @@ async function saveCloud(){if(saveBusy){saveT=setTimeout(saveCloud,1500);return}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&W){clearTimeout(saveT);saveCloud()}});
 function spend(n){n=Math.floor(n);if(!(n>0))return false;if(W.money<n){toast('돈이 모자라요! 💸');return false}W.money-=n;moneyUI(-1);save();return true}
 function payout(bet,ret){ret=Math.floor(ret);W.money+=ret;W.st.played++;const net=ret-bet;if(net>0){W.st.win++;W.st.best=Math.max(W.st.best,net)}moneyUI(ret>0?1:0);save();
-  if(net>0&&net>=bet*9)coins(70);else if(net>0)coins(Math.min(30,8+net/bet*4|0));return net}
+  if(net>0&&net>=bet*4)bigWin(net,bet);else if(net>0)coins(Math.min(30,8+net/bet*4|0));if(net>0&&net>=bet*3)tkMine(net);return net}
 let shownMoney=0,moneyAnim=0;
 function moneyUI(dir){const e=$('money');if(dir){e.classList.remove('up','down');void e.offsetWidth;e.classList.add(dir>0?'up':'down')}
   cancelAnimationFrame(moneyAnim);const from=shownMoney,to=W.money,t0=performance.now();
   const f=now=>{const k=Math.min(1,(now-t0)/450);shownMoney=from+(to-from)*(1-(1-k)**3);$('moneyV').textContent=fmt(shownMoney);if(k<1)moneyAnim=requestAnimationFrame(f);else shownMoney=to};moneyAnim=requestAnimationFrame(f);
   const low=W.money<LOW;$('lowBan').classList.toggle('hide',!low);$('earnTop').classList.toggle('hide',!low);
-  $('stat').textContent='플레이 '+W.st.played+'판 · 이긴 판 '+W.st.win+' · 최고 수익 '+fmt(W.st.best)}
+  $('stat').innerHTML=`<div><small>🎮 플레이</small><b>${W.st.played.toLocaleString()}판</b></div><div><small>🏆 이긴 판</small><b>${W.st.win.toLocaleString()}판</b></div><div><small>💰 최고 수익</small><b class="gt">${fmt(W.st.best)}</b></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-earn],#earnTop')){SND.click();modal('💪 돈 벌기','단순노동 게임은 아직 준비 중이에요! 곧 직접 일해서 돈을 벌 수 있게 될 거예요. 조금만 기다려 주세요 😄')}});
 
 /* 로그인 화면 */
@@ -482,25 +594,7 @@ async function enter(fresh){
 }
 (function auto(){try{const s=JSON.parse(localStorage.getItem(LS_SES)||'null');if(s&&s.rt){SES=s;showCont()}}catch(e){}})();
 
-/* ================= 화면 전환 · 로비 ================= */
-const GAMES=[
-  {id:'roulette',n:'01. ROULETTE (룰렛)',d:'회전하는 룰렛 휠에서 공이 멈출 숫자와 색상을 예측하는 게임. 운에 따라 결과가 결정된다.',tag:'숫자 맞히면 ×36'},
-  {id:'blackjack',n:'02. BLACKJACK (블랙잭)',d:'카드를 받아 숫자의 합을 21에 가깝게 만드는 카드 게임. 판단력과 전략이 중요하다.',tag:'블랙잭 ×2.5'},
-  {id:'slots',n:'03. SLOT MACHINE (슬롯머신)',d:'회전하는 슬롯의 그림 조합을 확인하는 게임. 다양한 그림 조합에 따라 결과가 달라진다.',tag:'7️⃣7️⃣7️⃣ 잭팟'},
-  {id:'dice',n:'04. DICE (주사위)',d:'주사위를 굴려 나올 숫자나 합계를 예측하는 게임. 간단한 규칙으로 빠르게 즐길 수 있다.',tag:'트리플 ×151'},
-  {id:'horse',n:'05. HORSE RACING (경마)',d:'여러 경주마가 경쟁하는 레이스를 관전하고 가장 먼저 결승선에 도착할 말을 예측하는 게임.',tag:'말 6마리'},
-  {id:'crash',n:'06. CRASH (크래시)',d:'점점 올라가는 배수가 언제 터질지 모른다! 터지기 전에 내리면 베팅금 × 배수를 받는 게임.',tag:'욕심은 금물'}
-];
-const THUMB={
-roulette:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><circle cx="60" cy="62" r="50" fill="#1a1208"/><circle cx="60" cy="62" r="46" fill="#c9a44c"/>${Array.from({length:18},(_,i)=>{const a=i/18*Math.PI*2,b=(i+1)/18*Math.PI*2;return `<path d="M60 62 L${60+42*Math.cos(a)} ${62+42*Math.sin(a)} A42 42 0 0 1 ${60+42*Math.cos(b)} ${62+42*Math.sin(b)}Z" fill="${i==0?'#0d8a46':i%2?'#b51b28':'#111'}"/>`}).join('')}<circle cx="60" cy="62" r="24" fill="#2a1d0a"/><circle cx="60" cy="62" r="10" fill="#e8c56a"/><circle cx="85" cy="40" r="4" fill="#fff"/></svg>`,
-blackjack:`<svg viewBox="0 0 120 120"><defs><radialGradient id="bjg"><stop offset="0" stop-color="#6b1a2a"/><stop offset="1" stop-color="#1c0509"/></radialGradient></defs><rect width="120" height="120" fill="url(#bjg)"/><g transform="rotate(-14 50 60)"><rect x="24" y="26" width="42" height="60" rx="5" fill="#fff"/><text x="30" y="44" font-size="15" font-weight="bold">A</text><text x="38" y="70" font-size="24">♠</text></g><g transform="rotate(10 70 60)"><rect x="52" y="24" width="42" height="60" rx="5" fill="#fff"/><text x="58" y="42" font-size="15" font-weight="bold" fill="#c8202f">K</text><text x="64" y="68" font-size="24" fill="#c8202f">♥</text></g>${[[30,100],[46,104],[62,100],[80,103],[96,99]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="11" ry="5" fill="#e8c56a" stroke="#8a6620"/>`).join('')}</svg>`,
-slots:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#2a1304"/><rect x="12" y="22" width="96" height="76" rx="10" fill="#d8b45a"/><rect x="18" y="30" width="84" height="60" rx="6" fill="#111"/>${[0,1,2].map(i=>`<rect x="${21+i*27}" y="33" width="24" height="54" rx="3" fill="#fff"/><text x="${33+i*27}" y="70" font-size="26" font-weight="900" fill="#d01c1c" text-anchor="middle">7</text>`).join('')}${Array.from({length:10},(_,i)=>`<circle cx="${14+i*10.4}" cy="15" r="3" fill="#ffd34d"/>`).join('')}<circle cx="30" cy="108" r="5" fill="#ffd34d"/><circle cx="90" cy="108" r="5" fill="#ff4fd8"/></svg>`,
-dice:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#2b2f3d"/><g transform="rotate(-12 42 58)"><rect x="18" y="34" width="46" height="46" rx="9" fill="#111"/>${[[28,44],[54,44],[28,57],[54,57],[28,70],[54,70]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#e8c56a"/>`).join('')}</g><g transform="rotate(14 80 66)"><rect x="58" y="44" width="46" height="46" rx="9" fill="#111"/>${[[68,54],[94,54],[68,67],[94,67],[68,80],[94,80]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#e8c56a"/>`).join('')}</g></svg>`,
-horse:`<svg viewBox="0 0 120 120"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d22"/><stop offset=".6" stop-color="#b8792a"/><stop offset="1" stop-color="#3a2410"/></linearGradient></defs><rect width="120" height="120" fill="url(#hg)"/><g fill="#120c07">${[[20,70,.8],[58,66,1],[94,72,.85]].map(h=>`<g transform="translate(${h[0]} ${h[1]}) scale(${h[2]})"><ellipse cx="0" cy="0" rx="18" ry="8"/><path d="M12 -4 L24 -18 L30 -16 L22 -2Z"/><path d="M-12 4 L-20 22 M-6 6 L-2 24 M8 6 L16 22 M12 4 L22 18" stroke="#120c07" stroke-width="3"/><path d="M-17 -2 Q-28 0 -26 12" stroke="#120c07" stroke-width="3" fill="none"/><circle cx="2" cy="-14" r="4" fill="#c8202f"/><path d="M-2 -10 L6 -10 L4 -2 L-4 -2Z" fill="#e8e8e8"/></g>`).join('')}</g><rect y="100" width="120" height="20" fill="#3a2410" opacity=".6"/></svg>`,
-crash:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#07090f"/><path d="M10 100 Q60 98 100 26" stroke="#7dff9a" stroke-width="4" fill="none"/><path d="M10 100 Q60 98 100 26 L100 100Z" fill="#7dff9a22"/><text x="100" y="26" font-size="22" text-anchor="middle" dominant-baseline="middle">🚀</text><text x="14" y="30" font-size="20" font-weight="900" fill="#fff">2.48x</text></svg>`
-};
-$('glist').innerHTML=GAMES.map(g=>`<div class="gitem" data-g="${g.id}"><div class="gthumb">${THUMB[g.id]}</div><div class="gtxt"><h3>${g.n}</h3><p>${g.d}</p><span class="tag">${g.tag}</span></div></div>`).join('');
-$('glist').onclick=e=>{const it=e.target.closest('.gitem');if(it){SND.click();show(it.dataset.g)}};
+/* ================= 화면 전환 ================= */
 $('logo').onclick=()=>{if(canLeave())show('lobby')};
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(canLeave())show('lobby')});
 let CUR='lobby';
@@ -762,8 +856,9 @@ function horse(x,y,ph,col,num){const c=hrX;c.save();c.translate(x,y);
   c.restore()}
 function hrDraw(t){
   const W_=hrCv.width,H_=hrCv.height,c=hrX,lane=(H_-40)/6,x0=60,x1=W_-70;
-  c.fillStyle='#2f7a33';c.fillRect(0,0,W_,H_);
-  for(let i=0;i<6;i++){c.fillStyle=i%2?'#b07a40':'#a8713a';c.fillRect(0,20+i*lane,W_,lane)}
+  c.fillStyle='#2f7a33';c.fillRect(0,0,W_,H_);for(let x=0;x<W_;x+=60){c.fillStyle='#3a8a3e';c.fillRect(x,0,30,20);c.fillRect(x,H_-20,30,20)}
+  for(let i=0;i<6;i++){const g=c.createLinearGradient(0,20+i*lane,0,20+(i+1)*lane);g.addColorStop(0,i%2?'#c08848':'#b47c40');g.addColorStop(1,i%2?'#a06830':'#98602c');c.fillStyle=g;c.fillRect(0,20+i*lane,W_,lane);c.fillStyle='#ffffff22';c.fillRect(0,20+(i+1)*lane-1,W_,1);c.fillStyle='#fff9';c.font='bold 13px sans-serif';c.textAlign='left';c.fillText(i+1,8,20+i*lane+lane/2+5)}
+  for(let x=0;x<W_;x+=40){c.fillStyle='#fff';c.fillRect(x,10,4,10);c.fillRect(x,H_-20,4,10)}
   c.fillStyle='#fff';c.fillRect(0,16,W_,4);c.fillRect(0,H_-20,W_,4);
   // 출발선·결승선
   c.fillStyle='#fff';c.fillRect(x0,20,3,H_-40);
@@ -805,8 +900,8 @@ function crDraw(){const c=crX,W_=crCv.width,H_=crCv.height,d=W_/ (crCv.clientWid
   c.strokeStyle='#1c2333';c.lineWidth=1;c.fillStyle='#55607a';c.font=(11*d)+'px sans-serif';
   for(let i=0;i<=4;i++){const m=1+(mMax-1)*i/4,y=py(m);c.beginPath();c.moveTo(40*d,y);c.lineTo(W_,y);c.stroke();c.fillText(m.toFixed(1)+'x',4*d,y+4*d)}
   if(CR.state==='idle')return;
-  const col=CR.state==='crash'?'#ff4d4d':'#7dff9a';c.strokeStyle=col;c.lineWidth=4*d;c.beginPath();
-  const n=80;for(let i=0;i<=n;i++){const s=t*i/n,x=px(s),y=py(Math.exp(K*s));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  const col=CR.state==='crash'?'#ff4d4d':'#7dff9a';c.strokeStyle=col;c.lineWidth=4*d;c.shadowColor=col;c.shadowBlur=18*d;c.beginPath();
+  const n=80;for(let i=0;i<=n;i++){const s=t*i/n,x=px(s),y=py(Math.exp(K*s));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.shadowBlur=0;
   c.lineTo(px(t),H_-30*d);c.lineTo(px(0),H_-30*d);c.fillStyle=col+'22';c.fill();
   const x=px(t),y=py(Math.exp(K*t));c.font=(28*d)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(CR.state==='crash'?'💥':'🚀',x,y);c.textAlign='left';c.textBaseline='alphabetic';
   if(CR.cashAt){const yy=py(CR.cashAt);c.setLineDash([6*d,6*d]);c.strokeStyle='#ffd34d';c.lineWidth=2*d;c.beginPath();c.moveTo(40*d,yy);c.lineTo(W_,yy);c.stroke();c.setLineDash([])}}
@@ -837,6 +932,134 @@ addEventListener('resize',()=>{if(CUR==='crash'){crSize();crDraw()}});
 INIT.lobby=()=>moneyUI(0);
 INIT.roulette=()=>rlWheel();
 INIT.dice=()=>{};
+/* ================= 화면 전환 · 로비 ================= */
+const GAMES=[
+  {id:'roulette',en:'ROULETTE',ko:'룰렛',c:'table',b:'HOT',bc:'#e3263f',glow:'#e3263f',d:'회전하는 휠에서 공이 멈출 숫자와 색을 맞혀요. 행운의 숫자 하나면 36배!',mx:'최대 ×36',m2:'유럽식 37칸'},
+  {id:'blackjack',en:'BLACKJACK',ko:'블랙잭',c:'table',b:'CLASSIC',bc:'#14b866',glow:'#14b866',d:'카드 합을 21에 가깝게! 딜러를 이기면 2배, 블랙잭이면 2.5배.',mx:'블랙잭 ×2.5',m2:'히트·스탠드·더블'},
+  {id:'slots',en:'LUCKY 777',ko:'슬롯머신',c:'slot',b:'JACKPOT',bc:'#ff3ea5',glow:'#ff3ea5',d:'릴 3개, 줄 5개! 7️⃣ 세 개가 한 줄에 서면 베팅의 777배 잭팟.',mx:'최대 ×777',m2:'페이라인 5줄'},
+  {id:'dice',en:'SIC BO',ko:'주사위',c:'table',b:'LUCKY',bc:'#f08a1a',glow:'#f08a1a',d:'주사위 3개의 대·소, 합계, 트리플을 맞혀요. 트리플을 맞히면 151배!',mx:'최대 ×151',m2:'베팅 칸 39개'},
+  {id:'horse',en:'HORSE RACING',ko:'경마',c:'fast',b:'LIVE',bc:'#1f6fe0',glow:'#3b8bff',d:'말 6마리의 레이스! 1등으로 들어올 말을 골라 배당만큼 받아요.',mx:'배당 ×1.3~',m2:'매 경주 배당 변경'},
+  {id:'crash',en:'CRASH',ko:'크래시',c:'fast',b:'HOT',bc:'#2ee6ff',glow:'#2ee6ff',d:'점점 올라가는 배수! 터지기 전에 내리면 베팅 × 배수. 욕심은 금물!',mx:'최대 ×1000',m2:'자동 내리기'}
+];
+/* --- 그림 (SVG) --- */
+const P2=Math.PI*2;
+function seg(cx,cy,r0,r1,a0,a1,f){const p=(r,a)=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1);return `<path d="M${p(r0,a0)}L${p(r1,a0)}A${r1} ${r1} 0 0 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 0 0 ${p(r0,a0)}Z" fill="${f}"/>`}
+function chipS(x,y,n,c,s){let h='';for(let i=0;i<n;i++){const yy=y-i*5;h+=`<ellipse cx="${x}" cy="${yy+2}" rx="17" ry="7" fill="#0006"/><ellipse cx="${x}" cy="${yy}" rx="17" ry="7" fill="${c}" stroke="${s||'#fff'}" stroke-width="2.4" stroke-dasharray="5 4"/>`}return h+`<ellipse cx="${x}" cy="${y-(n-1)*5}" rx="9" ry="3.6" fill="none" stroke="${s||'#fff'}" stroke-opacity=".7"/>`}
+function spark(x,y,s,c){return `<path d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" fill="${c||'#fff6c8'}"/>`}
+function stars(n,w,h,seed){let s=seed||7,o='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o+=`<circle cx="${(r()*w).toFixed(0)}" cy="${(r()*h).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.2).toFixed(2)}"/>`;return o}
+function isoDie(x,y,s,top,left,right,col,pip){const k=.87*s,P=(a,b)=>a.toFixed(1)+','+b.toFixed(1);
+  const L=[[.22,.22],[.5,.22],[.78,.22],[.22,.5],[.5,.5],[.78,.5],[.22,.78],[.5,.78],[.78,.78]],PI={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const face=(o,ux,uy,vx,vy,v,sh)=>{let h=`<polygon points="${P(o[0],o[1])} ${P(o[0]+ux,o[1]+uy)} ${P(o[0]+ux+vx,o[1]+uy+vy)} ${P(o[0]+vx,o[1]+vy)}" fill="${col}" stroke="#0003"/>`+(sh<1?`<polygon points="${P(o[0],o[1])} ${P(o[0]+ux,o[1]+uy)} ${P(o[0]+ux+vx,o[1]+uy+vy)} ${P(o[0]+vx,o[1]+vy)}" fill="#000" opacity="${(1-sh).toFixed(2)}"/>`:'');
+    for(const i of PI[v]){const [u,w]=L[i];h+=`<circle cx="${(o[0]+u*ux+w*vx).toFixed(1)}" cy="${(o[1]+u*uy+w*vy).toFixed(1)}" r="${(s*.085).toFixed(1)}" fill="${v===1||v===4?'#e3263f':pip}"/>`}return h};
+  return `<ellipse cx="${x}" cy="${y+s*1.1}" rx="${s*1.1}" ry="${s*.3}" fill="#0007"/>`+
+    face([x-k,y-s/2],k,-s/2,k,s/2,top,1)+face([x-k,y-s/2],k,s/2,0,s,left,.82)+face([x,y],k,-s/2,0,s,right,.66)}
+function horseS(x,y,sc,col){return `<g transform="translate(${x} ${y}) scale(${sc})" fill="#140c08"><ellipse cx="0" cy="0" rx="20" ry="9"/><path d="M13 -5 L26 -20 L33 -18 L35 -13 L24 -9 L18 3Z"/><path d="M-14 4 L-24 20 M-8 6 L-4 24 M9 6 L20 20 M14 4 L26 14" stroke="#140c08" stroke-width="3.4" stroke-linecap="round"/><path d="M-19 -3 Q-32 -2 -34 12" stroke="#140c08" stroke-width="3.5" fill="none"/><path d="M-6 -8 L6 -8 L10 -21 L0 -23Z" fill="${col}"/><circle cx="8" cy="-27" r="5" fill="${col}"/></g>`}
+const ART={
+roulette:()=>{let s='';const N=37,A=P2/N;for(let i=0;i<N;i++){const n=RL_ORDER[i],a=i*A-Math.PI/2;s+=seg(210,100,52,84,a,a+A,n===0?'#13a457':RED.has(n)?'#c81d30':'#151515')}
+  let sp='';for(let i=0;i<N;i++){const a=i*A-Math.PI/2;sp+=`<line x1="${210+52*Math.cos(a)}" y1="${100+52*Math.sin(a)}" x2="${210+84*Math.cos(a)}" y2="${100+84*Math.sin(a)}" stroke="#e8c060" stroke-width=".8"/>`}
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="aR1" cx=".35" cy=".4" r=".9"><stop offset="0" stop-color="#1d7a4a"/><stop offset="1" stop-color="#02120a"/></radialGradient><radialGradient id="aR2"><stop offset=".75" stop-color="#6a4218"/><stop offset="1" stop-color="#1e1206"/></radialGradient><radialGradient id="aR3" cx=".4" cy=".35"><stop offset="0" stop-color="#a5762e"/><stop offset="1" stop-color="#2a1a08"/></radialGradient><radialGradient id="aR4" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6d0"/><stop offset="1" stop-color="#b8872a"/></radialGradient></defs>
+  <rect width="320" height="200" fill="url(#aR1)"/><circle cx="210" cy="100" r="118" fill="#ffd34d" opacity=".08"/>
+  <circle cx="210" cy="104" r="100" fill="#0008"/><circle cx="210" cy="100" r="98" fill="url(#aR2)"/><circle cx="210" cy="100" r="87" fill="none" stroke="#e8c060" stroke-width="3"/>${s}${sp}
+  <circle cx="210" cy="100" r="52" fill="url(#aR3)" stroke="#e8c060" stroke-width="2.5"/>${[0,1,2,3].map(i=>`<g transform="rotate(${i*90+20} 210 100)"><rect x="207" y="58" width="6" height="34" rx="3" fill="#e8c060"/><circle cx="210" cy="56" r="6" fill="#e8c060"/></g>`).join('')}<circle cx="210" cy="100" r="14" fill="url(#aR4)"/>
+  <circle cx="265" cy="47" r="7" fill="#fff"/><circle cx="263" cy="45" r="2.5" fill="#fff" opacity=".9"/><circle cx="265" cy="47" r="12" fill="#fff" opacity=".18"/>
+  ${chipS(40,170,6,'#c81d30')}${chipS(76,176,4,'#1f6fe0')}${chipS(60,138,3,'#111','#e8c060')}${spark(110,40,9)}${spark(128,150,6)}${spark(30,60,5)}</svg>`},
+blackjack:()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="aB1" cx=".5" cy=".1" r="1"><stop offset="0" stop-color="#1ea862"/><stop offset=".55" stop-color="#0a5a32"/><stop offset="1" stop-color="#03200f"/></radialGradient><path id="aB2" d="M40 150 Q160 60 280 150"/><linearGradient id="aB3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#aB1)"/><path d="M30 160 Q160 62 290 160" stroke="#e8c060" stroke-width="1.5" fill="none" opacity=".6"/>
+  <text font-size="11" font-weight="900" fill="#e8c060" letter-spacing="2.5" opacity=".8"><textPath href="#aB2" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>
+  <g transform="rotate(-14 130 100)"><rect x="98" y="40" width="64" height="92" rx="7" fill="#0006" transform="translate(4 5)"/><rect x="98" y="40" width="64" height="92" rx="7" fill="url(#aB3)"/><text x="106" y="62" font-size="20" font-weight="900">A</text><text x="130" y="100" font-size="40" text-anchor="middle">♠</text></g>
+  <g transform="rotate(10 190 100)"><rect x="160" y="36" width="64" height="92" rx="7" fill="#0006" transform="translate(4 5)"/><rect x="160" y="36" width="64" height="92" rx="7" fill="url(#aB3)"/><text x="168" y="58" font-size="20" font-weight="900" fill="#d01c2c">K</text><text x="192" y="96" font-size="40" fill="#d01c2c" text-anchor="middle">♥</text></g>
+  <text x="160" y="30" font-size="22" font-weight="900" fill="#ffe9a8" text-anchor="middle" style="filter:drop-shadow(0 0 6px #ffd34d)">21</text>
+  ${chipS(46,180,5,'#111','#e8c060')}${chipS(276,182,7,'#c81d30')}${chipS(250,150,3,'#12a457')}${spark(60,50,8)}${spark(270,60,6)}</svg>`,
+slots:()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="aS1" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#7a1a6a"/><stop offset="1" stop-color="#14041f"/></radialGradient><linearGradient id="aS2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e8b94a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient><linearGradient id="aS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#999"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#888"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#aS1)"/>${Array.from({length:16},(_,i)=>`<path d="M160 100 L${160+260*Math.cos(i/16*P2)} ${100+260*Math.sin(i/16*P2)} L${160+260*Math.cos((i+.45)/16*P2)} ${100+260*Math.sin((i+.45)/16*P2)}Z" fill="#ff3ea5" opacity=".08"/>`).join('')}
+  <rect x="62" y="32" width="196" height="140" rx="18" fill="url(#aS2)"/><rect x="70" y="40" width="180" height="124" rx="13" fill="#3a0818"/>
+  <text x="160" y="62" font-size="17" font-weight="900" font-style="italic" fill="#fff" text-anchor="middle" letter-spacing="3" style="filter:drop-shadow(0 0 5px #ff3ea5)">JACKPOT</text>
+  ${[0,1,2].map(i=>`<rect x="${80+i*55}" y="72" width="50" height="78" rx="6" fill="url(#aS3)"/><text x="${105+i*55}" y="130" font-size="50" font-weight="900" fill="#e01c2c" stroke="#7a0010" stroke-width="2" text-anchor="middle" font-style="italic">7</text>`).join('')}
+  <rect x="74" y="106" width="172" height="3" fill="#ffd000" opacity=".8"/>
+  ${Array.from({length:14},(_,i)=>`<circle cx="${70+i*13.8}" cy="36" r="3" fill="${i%2?'#ff3ea5':'#ffd34d'}"/>`).join('')}${Array.from({length:14},(_,i)=>`<circle cx="${70+i*13.8}" cy="168" r="3" fill="${i%2?'#ffd34d':'#ff3ea5'}"/>`).join('')}
+  ${[[30,40,12],[290,52,10],[28,150,9],[294,160,13],[250,20,7]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#f2c94c" stroke="#8a5f14" stroke-width="2"/><text x="${c[0]}" y="${c[1]+c[2]*.38}" font-size="${c[2]}" font-weight="900" fill="#8a5f14" text-anchor="middle">₩</text>`).join('')}${spark(48,95,8)}${spark(276,105,9)}</svg>`,
+dice:()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="aD1" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="#d0203a"/><stop offset="1" stop-color="#2a0208"/></radialGradient></defs>
+  <rect width="320" height="200" fill="url(#aD1)"/><ellipse cx="160" cy="70" rx="150" ry="60" fill="#fff" opacity=".06"/>
+  ${isoDie(110,92,34,5,3,6,'#ffffff','#111')}${isoDie(208,104,30,6,2,4,'#ffffff','#111')}${isoDie(162,58,24,1,5,3,'#f4f4f4','#111')}
+  ${spark(60,40,9)}${spark(270,50,7)}${spark(250,160,8)}${spark(50,160,6)}${chipS(32,188,3,'#12a457')}${chipS(292,190,4,'#111','#e8c060')}</svg>`,
+horse:()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="aH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1446"/><stop offset=".45" stop-color="#e0602a"/><stop offset=".62" stop-color="#ffc86a"/><stop offset=".63" stop-color="#3a5a20"/><stop offset="1" stop-color="#1a2a0c"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#aH1)"/><circle cx="240" cy="110" r="30" fill="#ffe9a8" opacity=".9"/><circle cx="240" cy="110" r="52" fill="#ffd34d" opacity=".18"/>
+  <path d="M0 122 L40 108 L90 112 L120 100 L170 108 L210 104 L250 112 L320 106 L320 126 L0 126Z" fill="#1a0e24" opacity=".75"/>
+  <rect y="126" width="320" height="74" fill="#8a5a2a"/><rect y="126" width="320" height="4" fill="#fff"/>${Array.from({length:12},(_,i)=>`<rect x="${i*28}" y="118" width="3" height="10" fill="#fff"/>`).join('')}
+  ${[0,1,2,3,4,5].map(i=>`<line x1="${20+i*10}" y1="${150+i*7}" x2="${-30+i*10}" y2="${150+i*7}" stroke="#ffe9a8" stroke-width="2" opacity=".35"/>`).join('')}
+  ${horseS(80,160,1.35,'#e3263f')}${horseS(150,170,1.5,'#ffd34d')}${horseS(215,156,1.2,'#1f6fe0')}
+  <g transform="translate(290 128)"><rect x="0" y="-60" width="3" height="60" fill="#ddd"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${3+c*6}" y="${-60+r*6}" width="6" height="6" fill="${(r+c)%2?'#111':'#fff'}"/>`).join('')).join('')}</g>
+  <ellipse cx="100" cy="186" rx="60" ry="6" fill="#d8b07a" opacity=".4"/></svg>`,
+crash:()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="aC1" cx=".2" cy="1" r="1.1"><stop offset="0" stop-color="#123a7a"/><stop offset="1" stop-color="#03040c"/></radialGradient><linearGradient id="aC2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2ee6ff"/><stop offset=".6" stop-color="#7dff9a"/><stop offset="1" stop-color="#ffe066"/></linearGradient><filter id="aC3"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <rect width="320" height="200" fill="url(#aC1)"/>${stars(60,320,200,11)}
+  ${[0,1,2,3].map(i=>`<line x1="20" y1="${170-i*40}" x2="320" y2="${170-i*40}" stroke="#2ee6ff" stroke-opacity=".12"/>`).join('')}
+  <path d="M20 175 Q170 172 262 46 L262 175Z" fill="#7dff9a" opacity=".12"/>
+  <path d="M20 175 Q170 172 262 46" stroke="url(#aC2)" stroke-width="10" fill="none" filter="url(#aC3)" opacity=".8"/>
+  <path d="M20 175 Q170 172 262 46" stroke="url(#aC2)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="262" cy="46" r="22" fill="#ffe066" opacity=".25" filter="url(#aC3)"/><text x="268" y="44" font-size="34" text-anchor="middle" dominant-baseline="middle" transform="rotate(-10 268 44)">🚀</text>
+  <text x="30" y="56" font-size="40" font-weight="900" font-style="italic" fill="#fff" style="filter:drop-shadow(0 0 8px #2ee6ff)">12.48x</text>
+  <text x="32" y="78" font-size="11" font-weight="800" fill="#7dff9a" letter-spacing="2">CASH OUT NOW!</text></svg>`
+};
+let GCAT='all';
+function glistDraw(){$('glist').innerHTML=GAMES.filter(g=>GCAT==='all'||g.c===GCAT).map((g,i)=>`<div class="gcard" data-g="${g.id}" style="--glow:${g.glow};animation-delay:${i*.07}s"><div class="art">${ART[g.id]()}<span class="badge" style="--bc:${g.bc}">${g.b}</span><div class="play"><span>▶</span></div></div><div class="info"><h3>${g.en}<small>${g.ko}</small></h3><p>${g.d}</p><div class="meta"><span class="mx">${g.mx}</span><span>${g.m2}</span></div></div></div>`).join('')}
+glistDraw();
+$('glist').onclick=e=>{const it=e.target.closest('.gcard');if(it){SND.click();show(it.dataset.g)}};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;GCAT=b.dataset.c;SND.click();$('cats').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));glistDraw()};
+
+/* --- 배너 --- */
+const BANNERS=[
+  {g:'slots',acc:'#ff3ea5',bg:'linear-gradient(110deg,#3a0826,#1a0630 60%,#08051a)',tag:'🎰 MEGA JACKPOT',t:'LUCKY 777',s:'7️⃣ 세 개가 한 줄이면 베팅의 777배!<br>지금 바로 릴을 돌려 보세요',b:'지금 돌리기'},
+  {g:'crash',acc:'#20b8e0',bg:'linear-gradient(110deg,#03213a,#071030 60%,#05050f)',tag:'🚀 최대 1000배',t:'CRASH',s:'터지기 전에 내리면 승리!<br>언제 터질지는 아무도 몰라요',b:'탑승하기'},
+  {g:'blackjack',acc:'#14b866',bg:'linear-gradient(110deg,#063a22,#082014 60%,#050a08)',tag:'🃏 블랙잭 ×2.5',t:'BLACKJACK',s:'딜러를 이겨라!<br>21에 가장 가까운 사람이 승리',b:'테이블 앉기'},
+  {g:'roulette',acc:'#e3263f',bg:'linear-gradient(110deg,#3a0a10,#1a0814 60%,#0a0508)',tag:'🎡 숫자 하나에 ×36',t:'ROULETTE',s:'빨강? 검정? 행운의 숫자에<br>칩을 올려 보세요',b:'휠 돌리기'},
+  {g:'dice',acc:'#f08a1a',bg:'linear-gradient(110deg,#3a1006,#200814 60%,#0a0508)',tag:'🎲 트리플 ×151',t:'SIC BO',s:'주사위 셋이 모두 같은 숫자?<br>대박 배당에 도전!',b:'주사위 굴리기'}
+];
+const BN={i:0,t:0};
+$('slides').innerHTML=BANNERS.map(b=>`<div class="slide" style="--acc:${b.acc};background:${b.bg}"><div class="stx"><span class="stag">${b.tag}</span><h2>${b.t}</h2><p>${b.s}</p><button class="act" data-go="${b.g}">${b.b} ▶</button></div><div class="sart">${ART[b.g]()}</div></div>`).join('');
+$('dots').innerHTML=BANNERS.map((_,i)=>`<i data-i="${i}"></i>`).join('');
+function bnGo(i){BN.i=(i+BANNERS.length)%BANNERS.length;$('slides').style.transform=`translateX(${-BN.i*100}%)`;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===BN.i));clearInterval(BN.t);BN.t=setInterval(()=>{if(CUR==='lobby'&&!document.hidden)bnGo(BN.i+1)},5200)}
+bnGo(0);
+$('dots').onclick=e=>{const d=e.target.closest('i');if(d)bnGo(+d.dataset.i)};
+$('slides').onclick=e=>{const b=e.target.closest('[data-go]');if(b){SND.click();show(b.dataset.go)}};
+(function(){let sx=null;const el=$('banner');el.addEventListener('pointerdown',e=>{sx=e.clientX});el.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)bnGo(BN.i+(dx<0?1:-1))})})();
+
+/* --- 실시간 당첨 띠 (재미용 가상 닉네임 + 내 당첨) --- */
+const TK={mine:[]};
+const TKN=['럭키세븐','올인맨','블랙잭킹','대박기원','칩요정','룰렛여왕','오늘은간다','행운의손','주사위장인','로켓탑승객','말발굽','777헌터','딜러킬러','배당왕','한방남','금고털이'];
+function tkDraw(){const gs=GAMES.map(g=>g.ko);const items=[];
+  TK.mine.slice(0,4).forEach(m=>items.push(`<span class="me">🎉 <b>${m.n}</b> 님이 ${m.g}에서 <em>+${fmt(m.v)}</em> 당첨!</span>`));
+  for(let i=0;i<14;i++){const m=[2,2,3,5,8,12,36,50,151,777][Math.floor(rnd()**2.2*10)];const bet=[1,5,10,50,100][Math.floor(rnd()*5)]*1000;
+    items.push(`<span>🏆 <b>${TKN[Math.floor(rnd()*TKN.length)]}</b> 님이 ${gs[Math.floor(rnd()*gs.length)]}에서 <em>+${fmt(bet*m)}</em></span>`)}
+  const h=items.join('');$('tkIn').innerHTML=h+h}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tkMine(net){if(!SES)return;TK.mine.unshift({n:esc(SES.id),g:(GAMES.find(g=>g.id===CUR)||{ko:'카지노'}).ko,v:net});TK.mine=TK.mine.slice(0,4);tkDraw()}
+tkDraw();setInterval(()=>{if(CUR==='lobby'&&!document.hidden)tkDraw()},60000);
+
+/* --- 크게 이김 화면 --- */
+let BWt=0,BWa=0;
+function bigWin(net,bet){const k=net/bet;const t=k>=49?'SUPER<br>MEGA WIN':k>=14?'MEGA WIN':'BIG WIN';
+  const el=$('bigwin');el.innerHTML=`<div class="rays"></div><h1>${t}</h1><div class="amt">+0원</div><small>화면을 누르면 닫혀요</small>`;el.classList.remove('hide');
+  coins(k>=14?140:90);SND.big();setTimeout(()=>SND.big(),700);
+  const amt=el.querySelector('.amt'),t0=performance.now(),D=1800;cancelAnimationFrame(BWa);
+  const f=now=>{const u=Math.min(1,(now-t0)/D);amt.textContent='+'+fmt(net*(1-(1-u)**3));if(u<1){if(Math.random()<.4)SND.tick();BWa=requestAnimationFrame(f)}};BWa=requestAnimationFrame(f);
+  clearTimeout(BWt);BWt=setTimeout(bwHide,3800)}
+function bwHide(){$('bigwin').classList.add('hide');cancelAnimationFrame(BWa);clearTimeout(BWt)}
+$('bigwin').onclick=bwHide;
+
+/* --- 배경 반짝이 --- */
+const BG={c:$('bgfx'),p:[],last:0,red:matchMedia('(prefers-reduced-motion: reduce)').matches};
+function bgSize(){const d=Math.min(1.5,devicePixelRatio||1);BG.d=d;BG.c.width=innerWidth*d;BG.c.height=innerHeight*d}
+function bgP(any){const big=rnd()<.14;return {x:rnd(),y:any?rnd():1.05,r:big?18+rnd()*46:.8+rnd()*2.2,v:(big?.00006:.00012)+rnd()*.0004,a:rnd()*6,w:.5+rnd(),h:rnd()<.62?'255,210,90':rnd()<.5?'255,70,170':'60,220,255',big}}
+bgSize();addEventListener('resize',bgSize);for(let i=0;i<(BG.red?20:70);i++)BG.p.push(bgP(true));
+function bgFrame(now){requestAnimationFrame(bgFrame);if(document.hidden||now-BG.last<33)return;const dt=Math.min(3,(now-BG.last)/16.7);BG.last=now;
+  const c=BG.c.getContext('2d'),W_=BG.c.width,H_=BG.c.height,d=BG.d;c.clearRect(0,0,W_,H_);c.globalCompositeOperation='lighter';
+  for(let i=0;i<BG.p.length;i++){const p=BG.p[i];if(!BG.red){p.y-=p.v*dt;p.a+=.02*dt}if(p.y<-.08){BG.p[i]=bgP(false);continue}
+    const x=(p.x+Math.sin(p.a*p.w)*.01)*W_,y=p.y*H_,tw=.55+.45*Math.sin(p.a*3);
+    if(p.big){const g=c.createRadialGradient(x,y,0,x,y,p.r*d);g.addColorStop(0,`rgba(${p.h},${.07*tw})`);g.addColorStop(1,`rgba(${p.h},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,p.r*d,0,7);c.fill()}
+    else{c.fillStyle=`rgba(${p.h},${.75*tw})`;c.beginPath();c.arc(x,y,p.r*d,0,7);c.fill()}}
+  c.globalCompositeOperation='source-over'}
+requestAnimationFrame(bgFrame);
+
 </script>
 </body>
 </html>
