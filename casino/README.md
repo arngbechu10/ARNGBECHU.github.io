@@ -19,5 +19,5 @@
 - LAST HUMAN과 **같은 Supabase 프로젝트**(`cefnwcsriisrznigpsue`)의 Auth를 씀. 아이디 → `아이디@casino.example.com` 가짜 이메일(LAST HUMAN 아이디와는 따로).
 - 표 `cs_wallets`(사람마다 1줄: name, money, data jsonb). 기기에도 `cs-wallet:<uid>`, 불러올 땐 더 최근 것. 한 번 로그인한 기기는 `cs-session`으로 "입장하기".
 - "로그인 없이 해 보기" = 손님, 이 기기에만 저장.
-- **사용자가 할 일**: `casino/supabase_casino.sql`을 SQL Editor에서 실행. (Confirm email 끄기는 LAST HUMAN 때 했으면 끝)
+- `casino/supabase_casino.sql` — **2026-12-21 사용자 실행 완료**(Success, LAST HUMAN 프로젝트).
 - 한계: 돈은 브라우저가 저장하는 거라 코드를 아는 사람은 돈을 바꿀 수 있음(재미용이라 괜찮음).
