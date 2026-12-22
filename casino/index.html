@@ -1655,9 +1655,9 @@ const JOBS=[
   {id:'factory',e:'🏭',n:'공장 분류',f:'색 보고 누르기',lv:2,T:45,c:'#ff7a3c',help:'상자가 노란 SCAN 칸에 오면 색에 맞는 버튼을 눌러요. 빨강은 왼쪽, 파랑은 오른쪽, 불량은 가운데!',pay:'1개 550원 + 콤보 보너스 · 틀리면 −150원',max:'3만원+',
    how:[['🟥','빨강 = ← 왼쪽'],['⬛','불량 = ↓ 가운데'],['🟦','파랑 = → 오른쪽']],tip:'상자 색만 보면 돼요. 버튼도 같은 색이에요! 키보드는 ← ↓ → 또는 A S D.',
    coach:[[0,'📦 상자가 노란 SCAN 칸에 오면 눌러요'],[6,'🟥 빨강은 ← · 🟦 파랑은 → · 불량은 ↓']],g:[25000,17000,10000,4500],fg:.09},
-  {id:'mech',e:'🔧',n:'자동차 정비',f:'순서 따라 누르기',lv:3,T:0,c:'#e3263f',help:'차에 불이 켜지는 부품 순서를 잘 보고 똑같이 눌러요. 목숨 ❤️ 2개! 두 번 틀리면 끝나요.',pay:'단계마다 점점 많이 (1,200원 × 순서 길이)',max:'6만원+',
+  {id:'mech',e:'🔧',n:'자동차 정비',f:'순서 따라 누르기',lv:3,T:0,c:'#e3263f',help:'차에 불이 켜지는 부품 순서를 잘 보고 똑같이 눌러요. 목숨 ❤️ 2개! 두 번 틀리면 끝나요.',pay:'단계마다 점점 많이 (1,200원 × 순서 길이)',max:'5만원',
    how:[['👀','불 켜진 순서를 봐요'],['🔧','똑같이 눌러요'],['❤️','2번까지 틀려도 OK']],tip:'켜지는 순서를 입으로 "타이어, 배터리…" 하고 말해 보세요. 훨씬 잘 외워져요! (키보드 1~6도 돼요)',
-   coach:[[0,'👀 불이 켜지는 부품을 잘 봐요'],[3,'🔧 켜진 순서대로 똑같이 눌러요']],g:[60000,33000,17000,7000],fg:.34}
+   coach:[[0,'👀 불이 켜지는 부품을 잘 봐요'],[3,'🔧 켜진 순서대로 똑같이 눌러요']],g:[50000,33000,17000,7000],fg:.34}
 ];
 const LVN=['','쉬움','보통','어려움'],LVC=['','#14b866','#f0a018','#e3263f'],LVS=['','★☆☆','★★☆','★★★'];
 const GRD=[['S','#ffd34d'],['A','#7dff9a'],['B','#5ac8ff'],['C','#c9a0ff'],['D','#9a92ad']];
@@ -1733,7 +1733,7 @@ function wkInitStage(){Object.values(WKG).forEach(g=>{try{g.tm&&g.stop&&g.stop()
 function wkOver(kind,pay){const j=WK.job,o=$('wkOver'),best=(W.st.job||{})[j.id]||0;o.classList.remove('hide');
   o.style.setProperty('--jc',j.c);o.parentNode.classList.add('ov');
   if(kind==='start'){o.innerHTML=`<div class="wkintro" style="--jc:${j.c}"><div class="wia">${JART[j.id]()}</div><div class="wib"><h3>${j.e} ${j.n} <i style="--lc:${LVC[j.lv]}">${LVN[j.lv]} ${LVS[j.lv]}</i></h3>
-    <div class="wmax">💰 한 번에 최대 ${j.max} 벌 수 있어요!</div><p class="wlead">${j.help}</p>
+    <div class="wmax">💰 한 번에 최대 ${j.max} 벌 수 있어요! <small style="opacity:.8">(알바는 한 번에 5만원까지)</small></div><p class="wlead">${j.help}</p>
     <div class="wsteps">${j.how.map(h=>`<div><b>${h[0]}</b>${h[1]}</div>`).join('')}</div>
     <div class="wtip"><b>💡</b><span>${j.tip}</span></div>
     <div class="wgrades">등급 ${j.g.map((v,i)=>`<span><i class="jgr" style="--gc:${GRD[i][1]}">${GRD[i][0]}</i>${short(v)}원</span>`).join('')}</div>
@@ -1749,7 +1749,7 @@ function wkOver(kind,pay){const j=WK.job,o=$('wkOver'),best=(W.st.job||{})[j.id]
     const up=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-t0)/D),v=Math.round(pay*(1-Math.pow(1-k,3)));el.textContent='+'+fmt(v);if(now-lt>70&&k<1){lt=now;SND.tick()}if(k<1)requestAnimationFrame(up)};
     pay>0?requestAnimationFrame(up):el.textContent='+0원';if(rec)setTimeout(()=>SND.big(),500)}
   $('wkGo').onclick=()=>{SND.click();wkStart()};const l=$('wkList');if(l)l.onclick=()=>{SND.click();show('lobby');setTimeout(()=>$('jobs').scrollIntoView({behavior:'smooth'}),60)}}
-function wkStart(){const j=WK.job;wkAbort();$('wkOver').parentNode.classList.remove('ov');wkInitStage();$('wkOver').classList.add('hide');BUSY=true;WK.pay=0;WK.lvl=0;WK.combo=0;WK.maxc=0;WK.fev=0;WK.fevT=0;wkPayUI();wkHud();
+function wkStart(){const j=WK.job;wkAbort();$('wkOver').parentNode.classList.remove('ov');wkInitStage();$('wkOver').classList.add('hide');BUSY=true;WK.pay=0;WK.capped=false;WK.lvl=0;WK.combo=0;WK.maxc=0;WK.fev=0;WK.fevT=0;wkPayUI();wkHud();
   $('wkTime').textContent=j.T?j.T+'초':'0단계';$('wkTbar').style.width='100%';$('wkTbar').classList.remove('low');
   const S=wkSt(),cd=document.createElement('div');cd.className='wkcd';S.appendChild(cd);WK.counting=true;
   ['3','2','1','GO!'].forEach((s,i)=>WK.cd.push(setTimeout(()=>{cd.innerHTML=`<b class="${i===3?'go':''}">${s}</b>`;i<3?tone(660,.12,'square',.06):tone(1320,.3,'square',.07)},i*620)));
@@ -1766,7 +1766,9 @@ function wkPayUI(){const e=$('wkPay');e.textContent=fmt(WK.pay);e.classList.remo
 function wkCoach(t){const S=wkSt();S.querySelectorAll('.wkcoach').forEach(e=>e.remove());const d=document.createElement('div');d.className='wkcoach';d.textContent=t;S.appendChild(d);tone(880,.08,'sine',.05);tone(1320,.12,'sine',.05,.08);setTimeout(()=>d.remove(),3500)}
 function wkHud(){const c=$('wkCombo');c.textContent=WK.combo>=2?`🔥 ${WK.combo} 콤보`:'콤보 -';c.classList.toggle('on',WK.combo>=5);if(WK.fevT<=0)$('wkFev').style.width=(WK.fev*100)+'%'}
 function wkFloat(txt,x,y,cls){const d=document.createElement('div');d.className='wkf '+(cls||'');d.textContent=txt;d.style.left=(x-30)+'px';d.style.top=(y-20)+'px';wkSt().appendChild(d);setTimeout(()=>d.remove(),950)}
-function wkAdd(n,x,y){const fv=n>0&&WK.fevT>0;if(fv)n*=2;WK.pay=Math.max(0,WK.pay+n);wkPayUI();
+const JOB_CAP=50000;   // 알바 한 번에 벌 수 있는 최대 돈
+function wkAdd(n,x,y){const fv=n>0&&WK.fevT>0;if(fv)n*=2;if(n>0)n=Math.min(n,JOB_CAP-WK.pay);WK.pay=Math.max(0,WK.pay+n);wkPayUI();
+  if(n>0&&WK.pay>=JOB_CAP&&WK.run&&!WK.capped){WK.capped=true;toast('💰 최대 5만원 달성! 알바 끝~');setTimeout(()=>{if(WK.run)wkEnd()},700)}
   if(x!=null)wkFloat((n<0?'':'+')+fmt(n)+(fv?' ×2':''),x,y,n<0?'bad':fv?'fv hi':n>=1000?'hi':'');
   if(n>0){SND.chip();if(x!=null){wkBurst(x,y,'coin',n>=1000?16:7);if(n>=2500){const g=document.createElement('div');g.className='wkgf';g.style.setProperty('--x',x+'px');g.style.setProperty('--y',y+'px');wkSt().appendChild(g);setTimeout(()=>g.remove(),620);tone(1568,.1,'triangle',.06);tone(2093,.18,'triangle',.06,.07)}}}else tone(180,.2,'square',.06);return n}
 function wkGood(base,x,y){WK.combo++;WK.maxc=Math.max(WK.maxc,WK.combo);
@@ -1779,7 +1781,7 @@ function wkFever(on){const S=wkSt();if(on){WK.fevT=6;WK.fev=0;S.classList.add('f
   else{WK.fevT=0;S.classList.remove('fever');$('wkbar').classList.remove('fever')}wkHud()}
 function wkBan(t,s){const S=wkSt();S.querySelectorAll('.wkban').forEach(e=>e.remove());const d=document.createElement('div');d.className='wkban';d.innerHTML=`${t}${s?`<small>${s}</small>`:''}`;S.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function wkEnd(){if(!WK.run)return;WK.run=false;WK.cd.forEach(clearTimeout);WK.cd=[];BUSY=false;cancelAnimationFrame(WK.raf);const j=WK.job;WKG[j.id].stop&&WKG[j.id].stop();wkMusic(false);wkFever(false);$('wkQuit').classList.add('hide');
-  const pay=Math.floor(WK.pay);if(pay>0){W.money+=pay;W.st.earned=(W.st.earned||0)+pay;const old=W.st.job[j.id]||0;wkOver('end',pay);W.st.job[j.id]=Math.max(old,pay);moneyUI(1);save();coins(Math.min(60,10+pay/300|0));SND.win()}else wkOver('end',0);jobList()}
+  const pay=Math.min(JOB_CAP,Math.floor(WK.pay));if(pay>0){W.money+=pay;W.st.earned=(W.st.earned||0)+pay;const old=W.st.job[j.id]||0;wkOver('end',pay);W.st.job[j.id]=Math.max(old,pay);moneyUI(1);save();coins(Math.min(60,10+pay/300|0));SND.win()}else wkOver('end',0);jobList()}
 function wkAbort(){WK.cd.forEach(clearTimeout);WK.cd=[];WK.counting=false;wkMusic(false);if(!WK.run){if(BUSY&&CUR==='work')BUSY=false;return}
   WK.run=false;BUSY=false;cancelAnimationFrame(WK.raf);WK.job&&WKG[WK.job.id].stop&&WKG[WK.job.id].stop();if(WK.job)wkFever(false)}
 $('wkBack2').onclick=()=>$('wkBack').click();
