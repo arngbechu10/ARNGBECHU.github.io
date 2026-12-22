@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>대권(大拳) — 대통령 격투 게임</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;object-src none;base-uri 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=1"></head><body>
+<canvas id="cv"></canvas>
+<div id="load" class="scr on"><h1 class="logo">大拳</h1><p>불러오는 중…</p></div>
+<div id="home" class="scr">
+ <h1 class="logo"><small>THE GREAT FIST</small>대권<b>大拳</b></h1><p class="sub">역대 대통령 격투 게임</p>
+ <div class="menu"><button class="bt y" data-mode="arcade">대권 도전<small>열 명을 차례로 이겨라</small></button><button class="bt" data-mode="cpu">자유 대결<small>상대를 골라 컴퓨터와</small></button><button class="bt" data-mode="two">둘이서<small>키보드 하나로 1P 대 2P</small></button><button class="bt" data-mode="train">연습<small>스킬 마음껏 써 보기</small></button></div>
+ <div class="row"><span>난이도</span><button data-diff="easy">쉬움</button><button data-diff="normal">보통</button><button data-diff="hard">어려움</button></div>
+ <div class="row"><button id="how">❓ 조작법</button><button class="snd"></button><span id="rec"></span></div>
+ <p class="note">재미로 만든 풍자 게임이에요. 특정 인물이나 정당을 응원하거나 비난하려는 뜻이 없고, 실제 인물·기관과 관계없어요. 캐릭터 그림은 AI로 만들었어요.</p></div>
+<div id="select" class="scr"><div class="bar"><button id="back">← 뒤로</button><h2 id="selT"></h2><button id="rnd">🎲 무작위</button></div>
+ <div class="cols"><div id="grid"></div><div id="info"><canvas id="pv" width="400" height="530"></canvas><div class="tx"><h3 id="iN"></h3><p id="iG"></p><div id="iS"></div></div></div></div>
+ <div class="bar bot"><div id="stRow"><span>무대</span><div id="stBtns"></div></div><button id="ok" class="bt y"></button></div></div>
+<div id="vs" class="scr"><div id="va"></div><h2>VS</h2><div id="vb"></div><p id="vT"></p></div>
+<div id="result" class="scr"><div id="rF"></div><h2 id="rT"></h2><p id="rS"></p><div id="rB"></div></div>
+<button id="pz" aria-label="일시정지">Ⅱ</button>
+<div id="pad"><div id="joy"><i id="knob"></i></div><div id="btns"><button data-k="a">공격</button><button data-k="g">방어</button><button data-k="s1"><canvas width="64" height="64"></canvas></button><button data-k="s2"><canvas width="64" height="64"></canvas></button><button data-k="s3"><canvas width="64" height="64"></canvas></button></div></div>
+<div id="mPause" class="modal"><div><h2>일시정지</h2><button class="bt y" id="pC">계속하기</button><button class="bt" id="pS">캐릭터 바꾸기</button><button class="bt" id="pH">처음 화면</button><button class="snd"></button></div></div>
+<div id="mHow" class="modal"><div><h2>조작법</h2><table><tr><th></th><th>1P</th><th>2P (둘이서)</th><th>터치</th></tr><tr><td>이동·점프·앉기</td><td>W A S D</td><td>방향키</td><td>왼쪽 스틱</td></tr><tr><td>공격</td><td>J</td><td>, 또는 숫자패드 1</td><td>공격</td></tr><tr><td>방어</td><td>K</td><td>. 또는 숫자패드 2</td><td>방어</td></tr><tr><td>스킬 1·2</td><td>U · I</td><td>[ · ] 또는 4 · 5</td><td>그림 버튼</td></tr><tr><td>필살기</td><td>O</td><td>\ 또는 6</td><td>큰 그림 버튼</td></tr></table>
+ <ul><li><b>공격 연타</b> = 잽 → 스트레이트 → 킥 콤보. 맞힌 뒤 스킬로 이어져요.</li><li><b>앞 + 공격</b> = 강펀치(띄우기) · <b>아래 + 공격</b> = 다리 걸기 · <b>점프 + 공격</b> = 날아차기</li><li><b>앞앞 / 뒤뒤</b> = 대시</li><li>맞기 직전에 막으면 <b>딱 막기!</b> 피해가 없고 기가 차요. 계속 막기만 하면 가드가 깨져요.</li><li>때리거나 맞으면 <b>기</b>가 차고, 100이면 필살기를 쓸 수 있어요.</li></ul><button class="bt y" id="hX">알겠어요</button></div></div>
+<div id="toast" role="status"></div><div id="rot">📱↻ 화면을 가로로 돌려 주세요</div>
+<script src="js/data.js?v=1"></script><script src="js/rig.js?v=1"></script><script src="js/sound.js?v=1"></script><script src="js/gfx.js?v=1"></script><script src="js/fight.js?v=1"></script><script src="js/main.js?v=1"></script>
+</body></html>

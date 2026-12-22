@@ -3,6 +3,7 @@
 > **별도 게임 `lasthuman/` (LAST HUMAN, 좀비 생존 RPG)** 은 레이싱 게임과 완전히 따로예요. 합치지 말 것. 설명은 `lasthuman/README.md`.
 > **별도 사이트 `casino/` (ARNGBECHU CASINO, 가짜 돈 카지노 6게임)** 도 따로예요. 설명은 `casino/README.md`.
 > **별도 게임 `helix/` (HELIX WORKS, 공장 경영 60%·유전자 조합 30%·배틀 10%)** 도 따로예요 (2026-12-22). 설명은 `helix/README.md`. `helix/supabase_helix.sql`은 LAST HUMAN·카지노 프로젝트에서 **사용자가 실행해야 함**.
+> **별도 게임 `president/` (대권 大拳, 대통령 격투 게임)** 도 따로예요 (2026-12-22). 설명은 `president/README.md`. 이승만·윤보선·박정희는 그림이 오면 추가.
 
 고등학생(자동차공학과 희망)이 재미로 만드는 **브라우저 1인칭 운전 게임**이에요. 친구들과 랩타임 순위를 겨루는 게 목적이고, GitHub Pages로 배포하고 Supabase로 순위표를 저장합니다.
 사용자와는 **한국어**로, 쉽고 짧게 이야기해 주세요. 사용자는 PC와 삼성 태블릿·폰(가로 화면)에서 테스트해요.
