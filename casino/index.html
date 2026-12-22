@@ -159,7 +159,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
 #tkIn span b{color:var(--gold2)}#tkIn span em{font-style:normal;color:#7dff9a;font-weight:900}
 #tkIn span.me b{color:#7dff9a}
 @keyframes tick{to{transform:translateX(-50%)}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
 .stats div{padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid #ffffff14}
 .stats small{display:block;font-size:11.5px;color:var(--dim);letter-spacing:.5px}
 .stats b{display:block;font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
@@ -648,6 +648,37 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
   .wkstage.st-store{height:auto;min-height:0}.sscene{display:none}.st-store .keys button{padding:7px 0;font-size:17px}.st-store .disp{font-size:20px;min-height:0;padding:6px 10px}.srow{min-height:150px}
   .parts{grid-template-columns:repeat(6,minmax(54px,80px));padding:6px;gap:6px}.part{padding:4px}.part b{font-size:22px}.mcar svg{max-height:120px}
 }
+/* ===== 닉네임 · 자산 순위 ===== */
+#rkTop{display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:22px;border:1px solid #e8c06088;background:linear-gradient(180deg,#3a2a08,#160f03);color:#ffe066;font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 0 14px #e8c06033}
+#rkTop:hover{filter:brightness(1.2)}
+#rkTop.ask{animation:glow 1.3s infinite}
+#rk{position:fixed;inset:0;z-index:62;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);animation:vin .25s}
+#rkBox{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#2a1840,#0f0a1c);border:1px solid #e8c06077;border-radius:22px;padding:22px 20px 16px;box-shadow:0 0 60px #e8c06033}
+.rkh{display:flex;align-items:center;gap:12px}.rkh>b{font-size:42px;filter:drop-shadow(0 0 12px #ffb300)}
+.rkh small{color:#ffcf4a;font-weight:900;letter-spacing:2px;font-size:11px}.rkh h3{margin:0;font-size:26px}
+.rknick{margin:14px 0 10px;padding:12px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff1a;font-size:14px;color:#e9e0f7}
+.rknick .row{display:flex;gap:8px;margin-top:8px}
+.rknick input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #e8c06066;background:#0007;color:#fff;font-size:16px;font-weight:700}
+.rknick button{padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(180deg,#ffe066,#f0a018);color:#2a1700;font-weight:900;cursor:pointer;white-space:nowrap}
+.rknick .msg2{margin-top:6px;font-size:13px;min-height:18px}.rknick .msg2.bad{color:#ff8a8a}.rknick .msg2.ok{color:#7dff9a}
+.rknick .me{font-size:18px;font-weight:900;color:#ffe066}
+.rkhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#b9aed0;margin:4px 2px 6px}
+.rkhd button{padding:5px 10px;border-radius:9px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-size:12px;cursor:pointer}
+.rklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rklist li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff12;font-weight:800}
+.rklist li .n{width:34px;text-align:center;font-size:15px;color:#cfc4e4;font-variant-numeric:tabular-nums}
+.rklist li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rklist li .mn{color:#ffe066;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rklist li.t1{background:linear-gradient(90deg,#6b4a0899,#ffffff08);border-color:#ffd34d88}.rklist li.t1 .n{font-size:22px}
+.rklist li.t2{background:linear-gradient(90deg,#5a5a6699,#ffffff08);border-color:#d9d9e888}.rklist li.t2 .n{font-size:22px}
+.rklist li.t3{background:linear-gradient(90deg,#6a3a1a99,#ffffff08);border-color:#e0905088}.rklist li.t3 .n{font-size:22px}
+.rklist li.me{outline:2px solid #2ee6ff;box-shadow:0 0 14px #2ee6ff66}
+.rklist li.gap{background:none;border:0;justify-content:center;color:#8a80a0;padding:0}
+.rklist .info2{padding:18px;text-align:center;color:#cfc4e4;font-weight:600;background:none;border:0;display:block;line-height:1.6}
+.stats div.rkst{cursor:pointer;border-color:#e8c06066;background:linear-gradient(180deg,#3a2a0866,#ffffff08)}
+.stats div.rkst:hover{filter:brightness(1.2)}
+@media (max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){#rkTop{padding:6px 9px;font-size:12px}}
 /* ===== 게임 방법 안내 창 ===== */
 #gd{position:fixed;inset:0;z-index:80;display:flex;padding:20px 14px;overflow:auto;background:#05030acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #gdBox{position:relative;margin:auto;width:min(560px,100%);padding:22px 22px 18px;border-radius:24px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--gc) 30%,#24143e),#0f0a1c 70%);border:2px solid color-mix(in srgb,var(--gc) 70%,#fff 10%);box-shadow:0 0 0 5px #07040d,0 0 60px color-mix(in srgb,var(--gc) 45%,transparent),0 30px 60px #000c;animation:pop .35s}
@@ -776,6 +807,7 @@ body.cshake main{animation:cshake .5s}
   <div class="sp"></div>
   <button id="earnTop" class="hide">💪 돈 벌기</button>
   <div id="money"><span class="coin">₩</span><span id="moneyV">0원</span></div>
+  <button id="rkTop" title="자산 순위">🏆 <span id="rkTopV">순위</span></button>
   <div id="who"></div>
   <button class="tbtn" id="sndBtn" title="소리">🔊</button>
   <button class="tbtn" id="outBtn">로그아웃</button>
@@ -918,6 +950,14 @@ body.cshake main{animation:cshake .5s}
 
 </main>
 
+<div id="rk" class="hide"><div id="rkBox">
+  <button class="gdx" id="rkX">✕</button>
+  <div class="rkh"><b>🏆</b><div><small>WEALTH RANKING</small><h3>자산 순위</h3></div></div>
+  <div class="rknick" id="rkNick"></div>
+  <div class="rkhd"><span>가진 돈이 많은 순서 · 닉네임을 정한 사람만 나와요</span><button id="rkRe">↻ 새로고침</button></div>
+  <ol class="rklist" id="rkList"></ol>
+  <div class="gdfake">🪙 전부 가짜 게임머니예요. 실제 돈과 아무 상관 없어요!</div>
+</div></div>
 <div id="gd" class="hide"><div id="gdBox"></div></div>
 <div id="modal" class="hide"><div class="box"><h3 id="mT"></h3><p id="mP"></p><button class="big" id="mOk">확인</button></div></div>
 <div id="bigwin" class="hide"></div>
@@ -1019,7 +1059,7 @@ function moneyUI(dir){const e=$('money');if(dir){e.classList.remove('up','down')
   cancelAnimationFrame(moneyAnim);const from=shownMoney,to=W.money,t0=performance.now();
   const f=now=>{const k=Math.min(1,(now-t0)/450);shownMoney=from+(to-from)*(1-(1-k)**3);$('moneyV').textContent=fmt(shownMoney);if(k<1)moneyAnim=requestAnimationFrame(f);else shownMoney=to};moneyAnim=requestAnimationFrame(f);
   const low=W.money<LOW;$('lowBan').classList.toggle('hide',!low);$('earnTop').classList.toggle('hide',!low);
-  $('stat').innerHTML=`<div><small>🎮 플레이</small><b>${W.st.played.toLocaleString()}판</b></div><div><small>🏆 이긴 판</small><b>${W.st.win.toLocaleString()}판</b></div><div><small>💰 최고 수익</small><b class="gt">${fmt(W.st.best)}</b></div>`}
+  $('stat').innerHTML=`<div><small>🎮 플레이</small><b>${W.st.played.toLocaleString()}판</b></div><div><small>🏆 이긴 판</small><b>${W.st.win.toLocaleString()}판</b></div><div><small>💰 최고 수익</small><b class="gt">${fmt(W.st.best)}</b></div><div class="rkst" id="rkStat"><small>🏆 자산 순위</small><b>${rkMineTxt()}</b></div>`;$('rkStat').onclick=rkOpen}
 document.addEventListener('click',e=>{if(e.target.closest('[data-earn],#earnTop')){SND.click();if(!canLeave())return;if(CUR!=='lobby')show('lobby');setTimeout(()=>$('jobs').scrollIntoView({behavior:'smooth',block:'start'}),60)}});
 
 /* 로그인 화면 */
@@ -1055,7 +1095,7 @@ async function enter(fresh){
   let gift=false;if(!W){W=wNew();gift=true}
   save();
   $('login').classList.add('hide');$('top').classList.remove('hide');$('app').classList.remove('hide');
-  $('who').textContent=SES.guest?'손님':'👤 '+SES.id;shownMoney=W.money;moneyUI(0);show('lobby');lMsg('');
+  $('who').textContent=SES.guest?'손님':'👤 '+SES.id;RK.nick='';RK.mine=0;rkTopUI();rkInit();shownMoney=W.money;moneyUI(0);show('lobby');lMsg('');
   lWel();
   if(gift)setTimeout(()=>{coins(60);SND.big();modal('🎉 환영해요!','가입 선물로 '+fmt(START)+'을 드렸어요. 가짜 돈이니까 마음껏 즐겨 보세요!','시작하기')},1300)
 }
@@ -2071,6 +2111,49 @@ $('gd').onclick=e=>{if(e.target.id==='gd')$('gdX').click()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gd').classList.contains('hide'))$('gdX').click()});
 Object.keys(GUIDE).forEach(id=>{const h=document.querySelector('#v-'+id+' .ghead');if(!h)return;const b=document.createElement('button');b.className='gdbtn';b.innerHTML='❓ 게임 방법';b.onclick=()=>{SND.click();gdOpen(id)};h.appendChild(b)});
 const _show=show;show=function(v){_show(v);if(GUIDE[v]&&!GD_OFF.has(v))gdOpen(v)};
+
+/* ================= 닉네임 · 자산 순위 (supabase_rank.sql) ================= */
+const RK={nick:'',mine:0,list:null,err:'',busy:false,t:0};
+const RK_BAD=/(시발|씨발|씨빨|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|존나|지랄|fuck|shit|bitch)/i;
+async function rpc(fn,body){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(SES&&!SES.guest){await sesFresh();h.Authorization='Bearer '+SES.at}
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body||{})});
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}const e=new Error(j.message||('rpc '+r.status));e.code=j.code||r.status;throw e}return r.json()}
+function rkMineTxt(){return SES&&SES.guest?'로그인 필요':!RK.nick?'닉네임 정하기':RK.mine?RK.mine+'등':'…'}
+function rkTopUI(){$('rkTopV').textContent=RK.mine?RK.mine+'등':'순위';$('rkTop').classList.toggle('ask',!!(SES&&!SES.guest&&RK.t&&!RK.nick));const b=$('rkStat');if(b)b.querySelector('b').textContent=rkMineTxt();
+  if(SES)$('who').textContent=SES.guest?'손님':'👤 '+(RK.nick||SES.id)}
+async function rkInit(){if(!SES||SES.guest){RK.t=Date.now();rkTopUI();return}
+  try{await saveCloudNow();RK.nick=(await rpc('cs_my_nick'))||'';await rkLoad()}catch(e){console.warn(e)}RK.t=Date.now();rkTopUI();
+  if(!RK.nick&&!RK.err)setTimeout(()=>{if(!RK.nick&&$('rk').classList.contains('hide'))toast('🏆 닉네임을 정하면 자산 순위에 올라가요! (위 🏆 버튼)')},2600)}
+async function saveCloudNow(){clearTimeout(saveT);if(W)await cloudSave(W)}
+async function rkLoad(){RK.err='';try{RK.list=await rpc('cs_rank');const m=RK.list.find(x=>x.me);RK.mine=m?+m.rk:0}catch(e){RK.list=null;RK.err=/PGRST202|404|Could not find/i.test(e.code+' '+e.message)?'sql':'net'}rkTopUI()}
+function rkNickUI(){const el=$('rkNick');
+  if(!SES||SES.guest){el.innerHTML='👤 지금은 <b>손님</b>이에요. 아이디로 로그인(회원가입)하면 닉네임을 정하고 순위에 올라갈 수 있어요!';return}
+  el.innerHTML=`${RK.nick?`내 닉네임 <span class="me">${esc(RK.nick)}</span> · 바꾸려면 새로 써요`:'✏️ <b>닉네임을 정하면 순위에 내 이름이 올라가요!</b>'}
+    <div class="row"><input id="rkIn" maxlength="12" placeholder="닉네임 (2~12자)" value="${esc(RK.nick)}"><button id="rkSave">${RK.nick?'바꾸기':'정하기'}</button></div><div class="msg2" id="rkMsg"></div>`;
+  $('rkSave').onclick=rkSetNick;$('rkIn').onkeydown=e=>{if(e.key==='Enter')rkSetNick()}}
+async function rkSetNick(){const t=$('rkIn').value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim();
+  const say=(x,ok)=>{const m=$('rkMsg');if(!m)return;m.textContent=x;m.className='msg2 '+(ok?'ok':'bad')};
+  if(t.length<2||t.length>12)return say('2~12자로 써 주세요.');if(/[<>&"'`\\]/.test(t))return say('<, >, & 같은 기호는 못 써요.');if(RK_BAD.test(t))return say('나쁜 말은 닉네임으로 못 써요.');
+  if(RK.busy)return;RK.busy=true;say('저장 중…',true);
+  try{await saveCloudNow();const r=await rpc('cs_set_nick',{n:t});
+    if(r==='ok'){RK.nick=t;SND.win();await rkLoad();rkNickUI();rkDraw();say('✅ 닉네임이 「'+t+'」(으)로 정해졌어요!',true)}
+    else say(r==='taken'?'다른 사람이 벌써 쓰는 닉네임이에요. 다른 걸로 해 주세요.':r==='bad'?'쓸 수 없는 글자나 말이 있어요.':r==='len'?'2~12자로 써 주세요.':'잠깐 뒤에 다시 해 주세요.')}
+  catch(e){say(/PGRST202|404|Could not find/i.test(e.code+' '+e.message)?'아직 순위 기능 SQL이 실행되지 않았어요 (supabase_rank.sql).':'저장 못 했어요. 인터넷을 확인해 주세요.')}RK.busy=false}
+function rkDraw(){const L=$('rkList');
+  if(RK.err==='sql'){L.innerHTML='<li class="info2">🛠️ 순위 기능 준비 중이에요.<br><small>관리자가 supabase_rank.sql 을 실행하면 보여요.</small></li>';return}
+  if(RK.err){L.innerHTML='<li class="info2">📡 순위를 못 불러왔어요. 인터넷을 확인하고 새로고침을 눌러 주세요.</li>';return}
+  if(!RK.list){L.innerHTML='<li class="info2">불러오는 중…</li>';return}
+  if(!RK.list.length){L.innerHTML='<li class="info2">아직 아무도 없어요. 첫 번째로 닉네임을 정해 보세요! 👑</li>';return}
+  const md=['🥇','🥈','🥉'];let h='',prev=0;
+  for(const x of RK.list){const r=+x.rk;if(prev&&r>prev+1&&r>50)h+='<li class="gap">⋮</li>';prev=r;
+    h+=`<li class="${r<=3?'t'+r:''} ${x.me?'me':''}"><span class="n">${r<=3?md[r-1]:r}</span><span class="nm">${esc(x.nick)}${x.me?' (나)':''}</span><span class="mn">${fmt(+x.money)}</span></li>`}
+  L.innerHTML=h}
+async function rkOpen(){SND.click();$('rk').classList.remove('hide');rkNickUI();rkDraw();
+  if(SES&&!SES.guest)try{await saveCloudNow()}catch(e){}await rkLoad();rkDraw()}
+$('rkTop').onclick=rkOpen;$('rkX').onclick=()=>$('rk').classList.add('hide');
+$('rk').onclick=e=>{if(e.target.id==='rk')$('rk').classList.add('hide')};
+$('rkRe').onclick=async()=>{SND.click();RK.list=null;rkDraw();if(SES&&!SES.guest)try{await saveCloudNow()}catch(e){}await rkLoad();rkDraw()};
+setInterval(()=>{if(SES&&!SES.guest&&RK.nick&&!document.hidden)rkLoad()},90000);
 </script>
 </body>
 </html>
