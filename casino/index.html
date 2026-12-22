@@ -740,6 +740,14 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
 #sbDice .f1{transform:translateZ(var(--z))}#sbDice .f6{transform:rotateY(180deg) translateZ(var(--z))}#sbDice .f3{transform:rotateY(90deg) translateZ(var(--z))}#sbDice .f4{transform:rotateY(-90deg) translateZ(var(--z))}#sbDice .f2{transform:rotateX(90deg) translateZ(var(--z))}#sbDice .f5{transform:rotateX(-90deg) translateZ(var(--z))}
 #sbDice .sbcup{width:220px;height:140px;margin-left:-110px}
 @media (max-width:640px){#sbDice .die{--z:36px;width:72px;height:72px}#sbDice .face i{width:13px;height:13px}#sbDice .sbcup{width:180px;height:112px;margin-left:-90px}}
+/* 알바 잠금 (잔고 5만원 이상) */
+.jhero .jlk{margin:6px 0 0;font-size:13px;color:#ffe9a8}
+.jhero.jlock .jlk{color:#ff8a9a}.jhero.jlock .jlk b::after{content:" 지금은 잠겨 있어요!"}
+#jlist.jlock{position:relative}
+#jlist.jlock .jcard{filter:grayscale(.9) brightness(.55);cursor:not-allowed;animation:none}
+#jlist.jlock .jcard:hover{transform:none}
+#jlist.jlock::after{content:"🔒 잔고가 5만원 이상이라 알바 금지!\A게임에서 돈을 써서 5만원 아래가 되면 다시 열려요";white-space:pre;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:16px 26px;border-radius:18px;background:#1a0a14ee;border:2px solid #ff5a6e;box-shadow:0 0 30px #ff2a4466;color:#fff;font-weight:900;font-size:16px;line-height:1.6;text-align:center;pointer-events:none}
+@media (max-width:640px){#jlist.jlock::after{font-size:13px;padding:12px 14px;white-space:normal;width:86%}}
 /* ===== 닉네임 · 자산 순위 ===== */
 #rkTop{display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:22px;border:1px solid #e8c06088;background:linear-gradient(180deg,#3a2a08,#160f03);color:#ffe066;font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 0 14px #e8c06033}
 #rkTop:hover{filter:brightness(1.2)}
@@ -920,7 +928,7 @@ body.cshake main{animation:cshake .5s}
   <div class="cats" id="cats"><h2>🎲 <span class="gt">GAMES</span></h2>
     <button data-c="all" class="on">전체</button><button data-c="table">🃏 테이블</button><button data-c="slot">🎰 슬롯</button><button data-c="fast">⚡ 스피드</button></div>
   <div class="ggrid" id="glist"></div>
-  <div class="jhero" id="jobs"><div class="jhi">💸</div><div class="jht"><h2><span class="gt">돈 벌기 존</span><em>EASY MONEY</em></h2><p>💼 돈이 모자라면 알바로 쉽고 빠르게 벌어요! <b>실패해도 돈은 절대 안 잃어요</b><br>카드를 누르면 하는 방법을 먼저 알려 줘요 👇</p></div><div class="jhs"><div><small>알바로 번 돈</small><b id="jEarn">0원</b></div><div><small>최고 등급</small><b id="jTop">-</b></div></div></div>
+  <div class="jhero" id="jobs"><div class="jhi">💸</div><div class="jht"><h2><span class="gt">돈 벌기 존</span><em>EASY MONEY</em></h2><p>💼 돈이 모자라면 알바로 쉽고 빠르게 벌어요! <b>실패해도 돈은 절대 안 잃어요</b><br>카드를 누르면 하는 방법을 먼저 알려 줘요 👇</p><p class="jlk">🔒 <b>알바는 잔고가 5만원 미만일 때만 할 수 있어요.</b> 5만원이 채워지면 하던 알바도 끝나요.</p></div><div class="jhs"><div><small>알바로 번 돈</small><b id="jEarn">0원</b></div><div><small>최고 등급</small><b id="jTop">-</b></div></div></div>
   <div class="jgrid" id="jlist"></div>
   <div class="foot"><div class="seal">🪙 FAKE MONEY ONLY · 재미로만 즐겨요</div><br>모든 돈은 가짜 게임머니예요 · 실제 돈·계좌·결제와 연결되지 않고 현금으로 바꿀 수 없어요<br>제작자 : 양희주</div>
 </section>
@@ -1063,6 +1071,9 @@ const fmt=n=>Math.floor(n).toLocaleString('ko-KR')+'원';
 const short=n=>n>=10000?(n%10000?(n/10000).toFixed(1):n/10000)+'만':n>=1000?(n/1000)+'천':n+'';
 const rnd=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const START=100000;     // 처음 가입하면 주는 돈
+const JOB_LIM=50000;   // 잔고가 이보다 적을 때만 알바 가능
+const jobOK=()=>!!W&&W.money<JOB_LIM;
+function jobDeny(){toast('🔒 잔고가 5만원 이상이면 알바를 못 해요! (5만원 아래로 떨어지면 다시 열려요)');SND.lose()}
 const LOW=10000;        // 이보다 적으면 "돈이 부족하신가요?"
 const MINBET=1000;
 $('startAmt').textContent=fmt(START);$('lowAmt').textContent=fmt(LOW);
@@ -1150,6 +1161,7 @@ let shownMoney=0,moneyAnim=0;
 function moneyUI(dir){const e=$('money');if(dir){e.classList.remove('up','down');void e.offsetWidth;e.classList.add(dir>0?'up':'down')}
   cancelAnimationFrame(moneyAnim);const from=shownMoney,to=W.money,t0=performance.now();
   const f=now=>{const k=Math.min(1,(now-t0)/450);shownMoney=from+(to-from)*(1-(1-k)**3);$('moneyV').textContent=fmt(shownMoney);if(k<1)moneyAnim=requestAnimationFrame(f);else shownMoney=to};moneyAnim=requestAnimationFrame(f);
+  const jl=!jobOK();$('jlist').classList.toggle('jlock',jl);$('jobs').classList.toggle('jlock',jl);
   const low=W.money<LOW;$('lowBan').classList.toggle('hide',!low);$('earnTop').classList.toggle('hide',!low);
   $('stat').innerHTML=`<div><small>🎮 플레이</small><b>${W.st.played.toLocaleString()}판</b></div><div><small>🏆 이긴 판</small><b>${W.st.win.toLocaleString()}판</b></div><div><small>💰 최고 수익</small><b class="gt">${fmt(W.st.best)}</b></div><div class="rkst" id="rkStat"><small>🏆 자산 순위</small><b>${rkMineTxt()}</b></div>`;$('rkStat').onclick=rkOpen}
 document.addEventListener('click',e=>{if(e.target.closest('[data-earn],#earnTop')){SND.click();if(!canLeave())return;if(CUR!=='lobby')show('lobby');setTimeout(()=>$('jobs').scrollIntoView({behavior:'smooth',block:'start'}),60)}});
@@ -1865,7 +1877,7 @@ function jobList(){const st=W?W.st:{job:{}};$('jlist').innerHTML=JOBS.map((j,i)=
 $('jlist').onclick=e=>{const c=e.target.closest('.jcard');if(c){SND.click();wkOpen(c.dataset.j)}};
 
 /* --- 공통: 열기·시작·끝 --- */
-function wkOpen(id){const j=JOBS.find(x=>x.id===id);if(!j)return;wkAbort();WK.job=j;show('work');
+function wkOpen(id){const j=JOBS.find(x=>x.id===id);if(!j)return;if(!jobOK())return jobDeny();wkAbort();WK.job=j;show('work');
   $('wkTitle').innerHTML=`${j.e} ${j.n} <span class="gold">${LVN[j.lv]}</span>`;$('wkHelp').textContent=j.help;
   $('wkTl').textContent=j.T?'남은 시간':'단계';$('wkTime').textContent=j.T?j.T+'초':'-';$('wkTbar').style.width='100%';$('wkTbar').classList.remove('low');$('wkPay').textContent='0원';$('wkQuit').classList.add('hide');
   WK.combo=0;WK.fev=0;WK.fevT=0;wkHud();wkInitStage();wkOver('start')}
@@ -1890,7 +1902,7 @@ function wkOver(kind,pay){const j=WK.job,o=$('wkOver'),best=(W.st.job||{})[j.id]
     const up=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-t0)/D),v=Math.round(pay*(1-Math.pow(1-k,3)));el.textContent='+'+fmt(v);if(now-lt>70&&k<1){lt=now;SND.tick()}if(k<1)requestAnimationFrame(up)};
     pay>0?requestAnimationFrame(up):el.textContent='+0원';if(rec)setTimeout(()=>SND.big(),500)}
   $('wkGo').onclick=()=>{SND.click();wkStart()};const l=$('wkList');if(l)l.onclick=()=>{SND.click();show('lobby');setTimeout(()=>$('jobs').scrollIntoView({behavior:'smooth'}),60)}}
-function wkStart(){const j=WK.job;wkAbort();$('wkOver').parentNode.classList.remove('ov');wkInitStage();$('wkOver').classList.add('hide');BUSY=true;WK.pay=0;WK.capped=false;WK.lvl=0;WK.combo=0;WK.maxc=0;WK.fev=0;WK.fevT=0;wkPayUI();wkHud();
+function wkStart(){const j=WK.job;if(!jobOK()){show('lobby');return jobDeny()}wkAbort();$('wkOver').parentNode.classList.remove('ov');wkInitStage();$('wkOver').classList.add('hide');BUSY=true;WK.pay=0;WK.capped=false;WK.lvl=0;WK.combo=0;WK.maxc=0;WK.fev=0;WK.fevT=0;wkPayUI();wkHud();
   $('wkTime').textContent=j.T?j.T+'초':'0단계';$('wkTbar').style.width='100%';$('wkTbar').classList.remove('low');
   const S=wkSt(),cd=document.createElement('div');cd.className='wkcd';S.appendChild(cd);WK.counting=true;
   ['3','2','1','GO!'].forEach((s,i)=>WK.cd.push(setTimeout(()=>{cd.innerHTML=`<b class="${i===3?'go':''}">${s}</b>`;i<3?tone(660,.12,'square',.06):tone(1320,.3,'square',.07)},i*620)));
@@ -1908,8 +1920,9 @@ function wkCoach(t){const S=wkSt();S.querySelectorAll('.wkcoach').forEach(e=>e.r
 function wkHud(){const c=$('wkCombo');c.textContent=WK.combo>=2?`🔥 ${WK.combo} 콤보`:'콤보 -';c.classList.toggle('on',WK.combo>=5);if(WK.fevT<=0)$('wkFev').style.width=(WK.fev*100)+'%'}
 function wkFloat(txt,x,y,cls){const d=document.createElement('div');d.className='wkf '+(cls||'');d.textContent=txt;d.style.left=(x-30)+'px';d.style.top=(y-20)+'px';wkSt().appendChild(d);setTimeout(()=>d.remove(),950)}
 const JOB_CAP=50000;   // 알바 한 번에 벌 수 있는 최대 돈
-function wkAdd(n,x,y){const fv=n>0&&WK.fevT>0;if(fv)n*=2;if(n>0)n=Math.min(n,JOB_CAP-WK.pay);WK.pay=Math.max(0,WK.pay+n);wkPayUI();
-  if(n>0&&WK.pay>=JOB_CAP&&WK.run&&!WK.capped){WK.capped=true;toast('💰 최대 5만원 달성! 알바 끝~');setTimeout(()=>{if(WK.run)wkEnd()},700)}
+function wkRoom(){return Math.max(0,Math.min(JOB_CAP,JOB_LIM-W.money))}   // 이번 알바로 더 벌 수 있는 돈 (잔고 5만원까지)
+function wkAdd(n,x,y){const fv=n>0&&WK.fevT>0;if(fv)n*=2;const room=wkRoom();if(n>0)n=Math.max(0,Math.min(n,room-WK.pay));WK.pay=Math.max(0,WK.pay+n);wkPayUI();
+  if(WK.pay>=room&&WK.run&&!WK.capped){WK.capped=true;const full=room<JOB_CAP;toast(full?'💰 잔고 5만원 달성! 알바는 여기까지예요':'💰 최대 5만원 달성! 알바 끝~');setTimeout(()=>{if(WK.run)wkEnd();if(full)setTimeout(()=>{if(CUR==='work'&&!jobOK()){show('lobby');toast('🔒 잔고가 5만원 이상이라 알바가 잠겼어요');setTimeout(()=>$('jobs').scrollIntoView({behavior:'smooth',block:'start'}),60)}},2600)},500)}
   if(x!=null)wkFloat((n<0?'':'+')+fmt(n)+(fv?' ×2':''),x,y,n<0?'bad':fv?'fv hi':n>=1000?'hi':'');
   if(n>0){SND.chip();if(x!=null){wkBurst(x,y,'coin',n>=1000?16:7);if(n>=2500){const g=document.createElement('div');g.className='wkgf';g.style.setProperty('--x',x+'px');g.style.setProperty('--y',y+'px');wkSt().appendChild(g);setTimeout(()=>g.remove(),620);tone(1568,.1,'triangle',.06);tone(2093,.18,'triangle',.06,.07)}}}else tone(180,.2,'square',.06);return n}
 function wkGood(base,x,y){WK.combo++;WK.maxc=Math.max(WK.maxc,WK.combo);
@@ -1922,7 +1935,7 @@ function wkFever(on){const S=wkSt();if(on){WK.fevT=6;WK.fev=0;S.classList.add('f
   else{WK.fevT=0;S.classList.remove('fever');$('wkbar').classList.remove('fever')}wkHud()}
 function wkBan(t,s){const S=wkSt();S.querySelectorAll('.wkban').forEach(e=>e.remove());const d=document.createElement('div');d.className='wkban';d.innerHTML=`${t}${s?`<small>${s}</small>`:''}`;S.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function wkEnd(){if(!WK.run)return;WK.run=false;WK.cd.forEach(clearTimeout);WK.cd=[];BUSY=false;cancelAnimationFrame(WK.raf);const j=WK.job;WKG[j.id].stop&&WKG[j.id].stop();wkMusic(false);wkFever(false);$('wkQuit').classList.add('hide');
-  const pay=Math.min(JOB_CAP,Math.floor(WK.pay));if(pay>0){W.money+=pay;W.st.earned=(W.st.earned||0)+pay;const old=W.st.job[j.id]||0;wkOver('end',pay);W.st.job[j.id]=Math.max(old,pay);moneyUI(1);save();coins(Math.min(60,10+pay/300|0));SND.win()}else wkOver('end',0);jobList()}
+  const pay=Math.min(wkRoom(),Math.floor(WK.pay));if(pay>0){W.money+=pay;W.st.earned=(W.st.earned||0)+pay;const old=W.st.job[j.id]||0;wkOver('end',pay);W.st.job[j.id]=Math.max(old,pay);moneyUI(1);save();coins(Math.min(60,10+pay/300|0));SND.win()}else wkOver('end',0);jobList()}
 function wkAbort(){WK.cd.forEach(clearTimeout);WK.cd=[];WK.counting=false;wkMusic(false);if(!WK.run){if(BUSY&&CUR==='work')BUSY=false;return}
   WK.run=false;BUSY=false;cancelAnimationFrame(WK.raf);WK.job&&WKG[WK.job.id].stop&&WKG[WK.job.id].stop();if(WK.job)wkFever(false)}
 $('wkBack2').onclick=()=>$('wkBack').click();
