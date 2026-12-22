@@ -648,6 +648,87 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
   .wkstage.st-store{height:auto;min-height:0}.sscene{display:none}.st-store .keys button{padding:7px 0;font-size:17px}.st-store .disp{font-size:20px;min-height:0;padding:6px 10px}.srow{min-height:150px}
   .parts{grid-template-columns:repeat(6,minmax(54px,80px));padding:6px;gap:6px}.part{padding:4px}.part b{font-size:22px}.mcar svg{max-height:120px}
 }
+/* ===== 진짜 카지노 느낌 (테이블 천·정보 바·딜러 슈·슬롯 레버·주사위 컵·AI 플레이어) ===== */
+:root{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 12px;font-size:12.5px;color:#cfc4e4}
+.gbar>span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;background:#0009;border:1px solid #ffffff18;white-space:nowrap}
+.gbar b{color:#fff}.gbar .gl{color:#ff5a6e;font-weight:900;letter-spacing:1px}
+.gbar .gl i{width:8px;height:8px;border-radius:50%;background:#ff2a44;box-shadow:0 0 8px #ff2a44;animation:glive 1.2s infinite}
+@keyframes glive{50%{opacity:.25}}
+.gbar .gsp{flex:1}
+.gled{flex-direction:column;align-items:flex-start!important;gap:0!important;padding:3px 12px!important;background:linear-gradient(180deg,#050505,#140a02)!important;border-color:#8a6620!important;box-shadow:inset 0 0 10px #000}
+.gled small{font-size:9px;letter-spacing:2px;color:#c9a24a}
+.gled b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;color:#ffb72e!important;text-shadow:0 0 8px #ff9500,0 0 2px #ffcf6a;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.gled.w b{color:#5dff8a!important;text-shadow:0 0 8px #14d860}
+.gled.flash b{animation:gledf .9s 3}
+@keyframes gledf{50%{color:#fff;text-shadow:0 0 16px #fff,0 0 30px #5dff8a}}
+/* 테이블 천 질감 */
+.felt::before,.dicebox::before,.rlboard-wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--noise),radial-gradient(ellipse at 50% 40%,transparent 40%,#0007 100%);mix-blend-mode:overlay;pointer-events:none;z-index:0;opacity:.9}
+.felt>*:not(.feltTxt):not(.bjshoe):not(.bjtray):not(.bjarc):not(.bjspot){position:relative;z-index:1}
+.dicebox,.rlboard-wrap{position:relative}.dicebox>*,.rlboard-wrap>*{position:relative;z-index:1}
+.felt{border-image:none;box-shadow:0 0 0 3px #c99a3c,0 0 0 9px #2a1606,0 0 0 11px #6b4419,inset 0 0 0 2px #e8c06044,inset 0 0 60px #000b,0 22px 50px #000c!important;border-color:#3a220a!important;background-color:#0a5a32}
+/* 블랙잭 소품 */
+.bjarc{position:absolute;left:50%;top:47%;width:min(560px,86%);transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.3}
+.bjarc text{font:900 15px sans-serif;letter-spacing:4px;fill:#e8c060}
+.bjshoe{position:absolute;right:14px;top:14px;width:74px;height:58px;z-index:2;border-radius:10px 10px 6px 6px;background:linear-gradient(160deg,#3a2a1a,#120a04);border:2px solid #8a6620;box-shadow:0 8px 14px #0009,inset 0 1px 0 #ffffff22;transform:perspective(200px) rotateX(18deg)}
+.bjshoe::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:30px;border-radius:4px;background:repeating-linear-gradient(90deg,#f4f0e8 0 2px,#d8d0c0 2px 3px);box-shadow:inset 0 0 6px #0008}
+.bjshoe::after{content:"SHOE";position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9px;letter-spacing:3px;color:#e8c060;font-weight:900}
+.bjtray{position:absolute;left:14px;top:14px;width:58px;height:58px;z-index:2;border-radius:8px;background:linear-gradient(160deg,#2a1d10,#0e0803);border:2px solid #6b4419;box-shadow:0 8px 14px #0009}
+.bjtray::before{content:"";position:absolute;inset:7px;border-radius:4px;background:repeating-linear-gradient(0deg,#3a1a6a 0 2px,#24104a 2px 4px);opacity:var(--tray,0)}
+.bjtray::after{content:"DISCARD";position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:8px;letter-spacing:2px;color:#e8c06088;font-weight:900}
+.bjspot{position:absolute;left:22px;bottom:84px;z-index:2;width:96px;height:96px;border-radius:50%;border:2px dashed #e8c06099;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;box-shadow:inset 0 0 18px #0006}
+.bjspot>small{position:absolute;top:8px;font-size:9px;letter-spacing:2px;color:#e8c060cc;font-weight:900}
+.bjspot .stk{display:flex;flex-direction:column-reverse;align-items:center}
+.bjspot b{margin-top:4px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+.bjc{--c:#777;--s:#fff;width:44px;height:9px;margin-top:-4px;border-radius:50%;background:var(--c);border:2px dashed var(--s);box-shadow:0 2px 0 #0008;animation:bjcin .25s backwards}
+@keyframes bjcin{from{transform:translateY(-20px);opacity:0}}
+/* 슬롯 레버·LED·줄 번호 */
+.slot .lever{position:absolute;right:-30px;top:120px;width:26px;height:190px;cursor:pointer;z-index:3}
+.slot .lever .rod{position:absolute;left:9px;bottom:20px;width:8px;height:150px;border-radius:4px;background:linear-gradient(90deg,#666,#eee,#777);transform-origin:50% 100%;transition:transform .25s}
+.slot .lever .ball{position:absolute;left:50%;top:-22px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#e3263f 45%,#6a0612);box-shadow:0 4px 8px #0009}
+.slot .lever .base{position:absolute;left:-2px;bottom:0;width:30px;height:34px;border-radius:8px;background:linear-gradient(90deg,#2a1d06,#c99a3c,#2a1d06);box-shadow:0 4px 8px #0009}
+.slot .lever.pull .rod{transform:scaleY(-.55)}
+.slot .lever:hover .ball{filter:brightness(1.2)}
+.slled{display:flex;gap:8px;margin-top:10px}
+.slled>div{flex:1;padding:5px 8px;border-radius:10px;background:#050505;border:2px solid #5a3a10;box-shadow:inset 0 0 12px #000;text-align:center}
+.slled small{display:block;font-size:9px;letter-spacing:2px;color:#c9a24a;font-weight:900}
+.slled b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;color:#ff3b3b;text-shadow:0 0 8px #ff1a1a;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slled .w b{color:#5dff8a;text-shadow:0 0 8px #14d860}
+.slnum{position:absolute;top:10px;bottom:10px;width:18px;display:flex;flex-direction:column;justify-content:space-around;z-index:2}
+.slnum.l{left:-15px}.slnum.r{right:-15px}
+.slnum div{display:flex;flex-direction:column;gap:2px;align-items:center}
+.slnum i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c0,#e8a020);color:#3a2000;font-style:normal;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #000a}
+.slnum i.on{background:radial-gradient(circle at 35% 30%,#fff,#7dff9a);box-shadow:0 0 10px #7dff9a}
+/* 주사위 컵 */
+.sbcup{position:absolute!important;left:50%;bottom:10px;width:300px;height:150px;margin:0 0 0 -150px;z-index:3!important;pointer-events:none;transform:translateY(-190%);opacity:0;transition:transform .32s cubic-bezier(.5,0,.4,1.3),opacity .2s}
+.sbcup::before{content:"";position:absolute;inset:0;border-radius:50% 50% 14% 14%/62% 62% 22% 22%;background:radial-gradient(ellipse at 35% 22%,#ffe9a8 0,#c99a3c 14%,#7a4a14 42%,#3a1e06 80%);box-shadow:inset 0 -14px 0 #2a1404,inset 0 -18px 0 #e8c060,0 18px 30px #000b}
+.sbcup::after{content:"♛";position:absolute;left:0;right:0;top:36px;text-align:center;font-size:40px;color:#ffe9a8;text-shadow:0 2px 0 #3a1e06,0 0 14px #ffd34d}
+.sbcup.down{transform:none;opacity:1}
+.sbcup.shake{animation:sbcs .16s infinite}
+@keyframes sbcs{25%{transform:translate(-7px,2px) rotate(-3deg)}75%{transform:translate(7px,-2px) rotate(3deg)}}
+.sbcup.up{transform:translateY(-190%) rotate(-8deg);opacity:0;transition:transform .55s cubic-bezier(.3,0,.2,1),opacity .55s .15s}
+/* 룰렛 결과 판 */
+.rlres{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#0b0b12,#16101e);border:1px solid #e8c06055;box-shadow:inset 0 0 16px #000}
+.rlres .num{width:66px;height:66px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;background:#333;border:3px solid #e8c060;box-shadow:0 0 18px #0009,inset 0 0 12px #0008;text-shadow:0 2px 0 #000}
+.rlres .num.r{background:radial-gradient(circle,#e3263f,#7a0a18)}.rlres .num.b{background:radial-gradient(circle,#333,#050505)}.rlres .num.g{background:radial-gradient(circle,#14b866,#05502a)}
+.rlres .num.pop{animation:wkpb .6s}
+.rlres .st{flex:1;min-width:0;font-size:12px;color:#cfc4e4}
+.rlres .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:5px 0 6px;background:#222}
+.rlres .bar i{display:block;height:100%}
+.rlres .hot span{display:inline-block;min-width:24px;margin-right:4px;padding:2px 5px;border-radius:6px;text-align:center;font-weight:900;color:#fff;font-size:12px}
+/* 크래시 AI 플레이어 */
+.crlive{margin-top:12px;border-radius:14px;background:#05081299;border:1px solid #2ee6ff33;overflow:hidden}
+.crlive h4{display:flex;justify-content:space-between;margin:0;padding:8px 12px;font-size:12.5px;color:#9feeff;background:#2ee6ff14;border-bottom:1px solid #2ee6ff22}
+.crlive ol{list-style:none;margin:0;padding:4px 6px 6px;max-height:250px;overflow:auto}
+.crlive li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;font-size:12.5px;font-weight:700;color:#d8e8f4}
+.crlive li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crlive li .bt{color:#9aa8b8;font-variant-numeric:tabular-nums}
+.crlive li .rs{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.crlive li.ok{background:#14b86622;color:#7dff9a}.crlive li.ok .rs{color:#7dff9a}
+.crlive li.bad{opacity:.55}.crlive li.bad .rs{color:#ff6a7a}
+.crlive li.me{outline:1px solid #ffd34d88}
+@media (max-width:640px){.gbar{gap:5px;font-size:11px}.gbar>span{padding:4px 8px}.gbar .gtb,.gbar .glim{display:none}.gbar{flex-wrap:nowrap}.gbar .gsp{display:none!important}.gled{flex:1}.gled b{font-size:13px}.bjshoe,.bjtray{transform:scale(.7);transform-origin:top right}.bjtray{transform-origin:top left}.bjspot{display:none}.slot .lever{display:none}.sbcup{width:230px;height:112px;margin-left:-115px;bottom:8px}.sbcup::after{top:24px;font-size:30px}.slled b{font-size:13px}}
+@media (orientation:landscape) and (max-height:500px){.bjspot{display:none}.gbar{margin:-4px 0 8px;font-size:11px}.gbar>span{padding:3px 8px}.gled b{font-size:13px}.slot .lever{display:none}}
 /* ===== 닉네임 · 자산 순위 ===== */
 #rkTop{display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:22px;border:1px solid #e8c06088;background:linear-gradient(180deg,#3a2a08,#160f03);color:#ffe066;font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 0 14px #e8c06033}
 #rkTop:hover{filter:brightness(1.2)}
@@ -2156,6 +2237,66 @@ $('rkTop').onclick=rkOpen;$('rkX').onclick=()=>$('rk').classList.add('hide');
 $('rk').onclick=e=>{if(e.target.id==='rk')$('rk').classList.add('hide')};
 $('rkRe').onclick=async()=>{SND.click();RK.list=null;rkDraw();if(SES&&!SES.guest)try{await saveCloudNow()}catch(e){}await rkLoad();rkDraw()};
 setInterval(()=>{if(SES&&!SES.guest&&RK.nick&&!document.hidden)rkLoad()},90000);
+/* ================= 진짜 카지노 느낌 ================= */
+const GB={win:{},tbl:{roulette:['🎡 EUROPEAN','#12'],blackjack:['🃏 6 DECK','#07'],slots:['🎰 LUCKY 777','#33'],dice:['🎲 ODD·EVEN','#21'],horse:['🏇 TRACK','#05'],crash:['🚀 ROCKET','#99']}};
+Object.keys(GB.tbl).forEach(g=>{const s=$('v-'+g),h=s&&s.querySelector('.ghead');if(!h)return;const t=GB.tbl[g],b=document.createElement('div');b.className='gbar';
+  b.innerHTML=`<span class="gl"><i></i>LIVE</span><span class="gtb">${t[0]} 테이블 <b>${t[1]}</b></span><span class="glim">MIN <b>${short(MINBET)}</b> · MAX <b>무제한</b></span><span class="gsp" style="background:none;border:0;padding:0"></span><span class="gled"><small>BALANCE</small><b class="gbal">-</b></span><span class="gled w"><small>LAST WIN</small><b class="gwin">-</b></span>`;h.after(b)});
+function gbUI(fl){document.querySelectorAll('.gbal').forEach(e=>e.textContent=W?fmt(W.money):'-');document.querySelectorAll('.view .gbar').forEach(b=>{const g=b.parentNode.id.slice(2),e=b.querySelector('.gwin');e.textContent=GB.win[g]?'+'+fmt(GB.win[g]):'-';if(fl===g){const l=e.parentNode;l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}})}
+{const _mu=moneyUI;moneyUI=function(d){_mu(d);gbUI()}}
+{const _po=payout;payout=function(bet,ret){const net=_po(bet,ret);if(net>0&&GB.tbl[CUR]){GB.win[CUR]=net;gbUI(CUR)}return net}}
+
+/* 블랙잭: 카드 슈·버린 카드·보험 글자·베팅 자리 칩 */
+(function(){const f=document.querySelector('#v-blackjack .felt');
+  f.insertAdjacentHTML('afterbegin','<svg class="bjarc" viewBox="0 0 560 170"><defs><path id="bjA1" d="M20,20 Q280,170 540,20"/><path id="bjA2" d="M70,10 Q280,135 490,10"/></defs><text><textPath href="#bjA1" startOffset="50%" text-anchor="middle">INSURANCE PAYS 2 TO 1</textPath></text><text style="font-size:11px;opacity:.8"><textPath href="#bjA2" startOffset="50%" text-anchor="middle">♠ ♥ ARNGBECHU CASINO ♦ ♣</textPath></text></svg><div class="bjshoe" title="카드 슈"></div><div class="bjtray" title="버린 카드"></div><div class="bjspot"><small>BET</small><div class="stk"></div><b></b></div>')})();
+function chipStack(v){const out=[];for(let i=CHIPS.length-1;i>=0&&out.length<9;i--){while(v>=CHIPS[i][0]&&out.length<9){out.push(CHIPS[i][1]);v-=CHIPS[i][0]}}return out}
+const BJV={v:-1,rounds:0};
+setInterval(()=>{if(CUR!=='blackjack'||!W)return;const v=BUSY?BJ.bet:bjB.v;if(v===BJV.v)return;BJV.v=v;const sp=document.querySelector('.bjspot');
+  sp.querySelector('.stk').innerHTML=chipStack(v).map(c=>`<i class="bjc ${c}"></i>`).join('');sp.querySelector('b').textContent=fmt(v)},200);
+{const _be=bjEnd;bjEnd=function(r,t){_be(r,t);BJV.rounds++;document.querySelector('.bjtray').style.setProperty('--tray',Math.min(1,.25+BJV.rounds*.12));BJV.v=-1}}
+
+/* 슬롯: 레버·LED 창·줄 번호 */
+(function(){const s=document.querySelector('#v-slots .slot'),r=$('slReels');
+  s.insertAdjacentHTML('beforeend','<div class="lever" id="slLever" title="레버를 당겨 돌려요"><div class="rod"><div class="ball"></div></div><div class="base"></div></div>');
+  r.insertAdjacentHTML('beforeend','<div class="slnum l"><div><i data-l="1">2</i><i data-l="3">4</i></div><div><i data-l="0">1</i></div><div><i data-l="2">3</i><i data-l="4">5</i></div></div><div class="slnum r"><div><i data-l="1">2</i><i data-l="4">5</i></div><div><i data-l="0">1</i></div><div><i data-l="2">3</i><i data-l="3">4</i></div></div>');
+  r.insertAdjacentHTML('afterend','<div class="slled"><div><small>CREDIT</small><b id="slCr">-</b></div><div><small>BET</small><b id="slBt">-</b></div><div class="w"><small>WIN</small><b id="slWn">0</b></div></div>');
+  $('slLever').onclick=()=>{if(BUSY)return;const l=$('slLever');l.classList.add('pull');tone(160,.15,'square',.05);noise(.12,.15,0,800);setTimeout(()=>{l.classList.remove('pull');$('slSpin').click()},260)}})();
+setInterval(()=>{if(CUR!=='slots'||!W)return;$('slCr').textContent=fmt(W.money).replace('원','');$('slBt').textContent=fmt(BUSY?SL.bet||slB.v:slB.v).replace('원','')},200);
+{const _sd=slDone;slDone=function(res,bet){SL.bet=bet;const m0=W.money;_sd(res,bet);const won=W.money-m0;$('slWn').textContent=fmt(won).replace('원','');
+  const lit=new Set();
+  LINES.forEach((ln,li)=>{const s=ln.map((row,r)=>res[r][row]);if((s[0]===s[1]&&s[1]===s[2])||(s[0]===0&&s[1]===0))lit.add(li)});
+  document.querySelectorAll('.slnum i').forEach(i=>i.classList.toggle('on',lit.has(+i.dataset.l)))}}
+{const _sp=$('slSpin').onclick;$('slSpin').onclick=()=>{const was=BUSY;_sp();if(!was&&BUSY){$('slWn').textContent='0';document.querySelectorAll('.slnum i.on').forEach(i=>i.classList.remove('on'))}}}
+
+/* 주사위 홀짝: 컵을 덮고 흔든 뒤 들어 올림 */
+$('sbDice').insertAdjacentHTML('beforeend','<div class="sbcup" id="sbCup"></div>');
+{const _r=$('sbRoll').onclick;$('sbRoll').onclick=()=>{const was=BUSY;_r();if(was||!BUSY)return;const c=$('sbCup');c.className='sbcup down';
+  setTimeout(()=>{c.classList.add('shake');for(let i=0;i<6;i++)noise(.05,.18,i*.14,900)},300);
+  setTimeout(()=>{c.className='sbcup up';tone(520,.12,'triangle',.06);tone(780,.18,'triangle',.06,.1)},1350);setTimeout(()=>{c.className='sbcup'},2000)}}
+
+/* 룰렛: 결과 판 (방금 숫자·빨강/검정 비율·많이 나온 숫자) */
+document.querySelector('#v-roulette .rlside').insertAdjacentHTML('afterbegin','<div class="rlres"><div class="num" id="rlNum">-</div><div class="st"><div>최근 <b id="rlCnt">0</b>판 · 빨강/초록/검정</div><div class="bar" id="rlBar"></div><div class="hot">🔥 많이 나온 숫자 <span id="rlHot"></span></div></div></div>');
+function rlResUI(pop){const h=RL.hist,n=h[0],e=$('rlNum');if(n==null)return;const col=n===0?'g':RED.has(n)?'r':'b';e.className='num '+col;e.textContent=n;if(pop){void e.offsetWidth;e.classList.add('pop')}
+  const r=h.filter(x=>RED.has(x)).length,g=h.filter(x=>x===0).length,b=h.length-r-g;$('rlCnt').textContent=h.length;
+  $('rlBar').innerHTML=`<i style="width:${r/h.length*100}%;background:#d7263d"></i><i style="width:${g/h.length*100}%;background:#14b866"></i><i style="width:${b/h.length*100}%;background:#111"></i>`;
+  const c={};h.forEach(x=>c[x]=(c[x]||0)+1);$('rlHot').innerHTML=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3).map(x=>`<span style="background:${+x===0?'#0d8a46':RED.has(+x)?'#b51b28':'#222'}">${x}</span>`).join('')}
+{const _rd=rlDone;rlDone=function(n,t){_rd(n,t);rlResUI(true)}}
+
+/* 크래시: 같이 타는 AI 플레이어들 */
+document.querySelector('#v-crash .panel').insertAdjacentHTML('beforeend','<div class="crlive"><h4><span>🤖 같이 탄 AI 플레이어</span><span id="crTot"></span></h4><ol id="crList"></ol></div>');
+const CRB={bots:[],names:['🤖 로켓맨','🤖 겁쟁이','🤖 욕심쟁이','🤖 2배만','🤖 달까지','🤖 아릉봇','🤖 칩도둑','🤖 존버왕','🤖 소심이','🤖 한방에']};
+function crBotsNew(){const n=6+(rnd()*3|0),nm=CRB.names.slice().sort(()=>rnd()-.5);CRB.bots=[];
+  for(let i=0;i<n;i++){const k=rnd(),tg=k<.3?1.1+rnd()*.4:k<.75?1.5+rnd()*1.5:k<.93?3+rnd()*5:8+rnd()*40;CRB.bots.push({n:nm[i],b:[1000,2000,5000,10000,20000,50000,100000][rnd()*7|0],t:+tg.toFixed(2),c:0})}crBotsUI()}
+function crBotsUI(){const L=$('crList');if(!L)return;const run=CR.state==='run',end=CR.state!=='run';const rows=CRB.bots.slice();
+  const me=CR.bet&&(run||CR.cashAt||CR.state==='crash')?[{n:'⭐ 나',b:CR.bet,c:CR.cashAt||0,me:1}]:[];
+  $('crTot').textContent=rows.length+me.length+'명 · '+fmt(rows.reduce((a,x)=>a+x.b,0)+(me[0]?me[0].b:0));
+  L.innerHTML=me.concat(rows).map(x=>{const ok=x.c>0,bad=!ok&&CR.state==='crash';return `<li class="${ok?'ok':bad?'bad':''} ${x.me?'me':''}"><span class="nm">${x.n}</span><span class="bt">${short(x.b)}</span><span class="rs">${ok?x.c.toFixed(2)+'x +'+short(Math.floor(x.b*x.c-x.b)):bad?'💥 터짐':run?'타는 중…':'대기'}</span></li>`}).join('')}
+{const _g=$('crGo').onclick;$('crGo').onclick=()=>{const st=CR.state;_g();if(st!=='run'&&CR.state==='run')crBotsNew()}}
+setInterval(()=>{if(CUR!=='crash'||CR.state!=='run')return;let ch=false;CRB.bots.forEach(x=>{if(!x.c&&CR.m>=x.t){x.c=x.t;ch=true}});if(ch)tone(1200+rnd()*300,.05,'sine',.03);crBotsUI()},120);
+{const _cb=crBoom;crBoom=function(){_cb();crBotsUI()}}
+{const _ci=INIT.crash;INIT.crash=()=>{_ci();if(!CRB.bots.length)crBotsNew();crBotsUI()}}
+{const _ri=INIT.roulette;INIT.roulette=()=>{_ri();rlResUI(false)}}
+gbUI();
+
 </script>
 </body>
 </html>
