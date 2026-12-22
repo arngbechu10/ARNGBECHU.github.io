@@ -296,6 +296,17 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
 .sbc.hit{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd34d;animation:hitp .8s infinite}
 .sbc.big2{flex-basis:110px;font-size:17px}
 .sbc.sm{flex-basis:58px}
+.sbeo{display:flex;align-items:center;gap:14px;margin-top:16px}
+.sbc.eo{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:22px;border-width:2px;transition:transform .15s}
+.sbc.eo:active{transform:scale(.97)}
+.sbc.eo b{font-size:64px;line-height:1;text-shadow:0 4px 0 #0006,0 0 24px #fff6}
+.sbc.eo span{font-size:14px;opacity:.85}.sbc.eo small{font-size:15px;color:#ffe066}
+.sbc.odd{background:linear-gradient(180deg,#e3263f,#7a0a18);border-color:#ff8a9a;box-shadow:0 0 24px #e3263f55}
+.sbc.even{background:linear-gradient(180deg,#2a6fe0,#0a2a7a);border-color:#8ab8ff;box-shadow:0 0 24px #2a6fe055}
+.sbc.eo .bchip{top:10px;right:10px}
+.sbvs{font-size:22px;font-weight:900;color:#ffd34d;text-shadow:0 0 14px #ffb02e}
+.sbhow{margin:12px 0 0;font-size:13.5px;color:#d6cde8;text-align:center;line-height:1.5}.sbhow b{color:#ffe066}
+@media (max-width:640px){.sbc.eo{min-height:110px}.sbc.eo b{font-size:48px}.sbeo{gap:8px}}
 /* 경마 */
 #hrCv{width:100%;display:block;border-radius:18px;border:4px solid #c99a3c;box-shadow:0 0 0 4px #3a2408,0 14px 30px #000b;background:#2a6b2c}
 .horses{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-top:12px}
@@ -851,12 +862,12 @@ body.cshake main{animation:cshake .5s}
   </div>
 </section>
 
-<!-- 주사위 (식보) -->
+<!-- 주사위 홀짝 -->
 <section id="v-dice" class="view hide">
-  <div class="ghead"><button class="back">← 로비</button><h2>🎲 DICE <span class="gold">주사위 (식보)</span></h2><div class="help">주사위 3개의 숫자·합계를 맞혀요<br>트리플(셋 다 같음)이면 대·소·홀·짝은 짐</div></div>
+  <div class="ghead"><button class="back">← 로비</button><h2>🎲 DICE <span class="gold">주사위 홀짝</span></h2><div class="help">주사위 3개 합이 홀일까 짝일까?<br>맞히면 ×2!</div></div>
   <div class="panel">
     <div class="dicebox" id="sbDice"></div>
-    <div class="msg" id="sbMsg">칩을 골라 베팅하세요</div>
+    <div class="msg" id="sbMsg">칩을 고르고 홀 또는 짝을 눌러요!</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center">
       <div class="chips" id="sbChips"></div>
       <div>합계 <b class="gold" id="sbTot">0원</b></div>
@@ -1280,14 +1291,10 @@ function slDone(res,bet){
   BUSY=false;slB.lock=false;$('slSpin').disabled=false;slB.draw()}
 INIT.slots=()=>slB.draw();
 
-/* ================= 4. 주사위 (식보) ================= */
+/* ================= 4. 주사위 홀짝 ================= */
 const SB={chip:1000,hist:[],turn:[[0,0],[0,0],[0,0]]};
 chipTable(SB,$('sbTot'),sbDrawBoard);chipBar($('sbChips'),SB);
-const SUM_PAY={4:50,5:18,6:14,7:12,8:8,9:6,10:6,11:6,12:6,13:8,14:12,15:14,16:18,17:50};
-function sbMul(k,d){const s=d[0]+d[1]+d[2],tri=d[0]===d[1]&&d[1]===d[2],cnt=v=>d.filter(x=>x===v).length;
-  if(k==='small')return !tri&&s<=10?2:0;if(k==='big')return !tri&&s>=11?2:0;if(k==='odd')return !tri&&s%2?2:0;if(k==='even')return !tri&&s%2===0?2:0;
-  if(k==='any3')return tri?31:0;const t=k[0],v=+k.slice(1);
-  if(t==='t')return tri&&d[0]===v?151:0;if(t==='p')return cnt(v)>=2?9:0;if(t==='s')return s===v?SUM_PAY[v]+1:0;if(t==='n'){const c=cnt(v);return c?1+c:0}return 0}
+function sbMul(k,d){const s=d[0]+d[1]+d[2];if(k==='odd')return s%2?2:0;if(k==='even')return s%2===0?2:0;return 0}
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const DF=['①','②','③','④','⑤','⑥'];
 function faceHTML(v){let h='';for(let i=1;i<=9;i++)h+=PIPS[v].includes(i)?`<i style="grid-area:${Math.ceil(i/3)}/${(i-1)%3+1}"></i>`:'';return `<div class="face f${v}">${h}</div>`}
@@ -1295,10 +1302,7 @@ $('sbDice').innerHTML=[0,1,2].map(()=>`<div class="die">${[1,2,3,4,5,6].map(face
 (function sbBuild(){
   const g=(t,cells)=>`<div class="sbgrp"><h4>${t}</h4><div class="sbcells">${cells}</div></div>`;
   const c=(k,l,o,cls)=>`<div class="sbc ${cls||''}" data-k="${k}">${l}<small>${o}</small></div>`;
-  let h=g('대·소·홀·짝 (트리플이면 짐)',c('small','소 4~10','1:1','big2')+c('odd','홀','1:1','big2')+c('any3','아무 트리플','30:1','big2')+c('even','짝','1:1','big2')+c('big','대 11~17','1:1','big2'));
-  let s='';for(let v=4;v<=17;v++)s+=c('s'+v,'합 '+v,SUM_PAY[v]+':1','sm');h+=g('합계 맞히기',s);
-  let p='',t='',n='';for(let v=1;v<=6;v++){p+=c('p'+v,DF[v-1]+DF[v-1],'8:1');t+=c('t'+v,DF[v-1]+DF[v-1]+DF[v-1],'150:1');n+=c('n'+v,DF[v-1],'1개 1:1 · 2개 2:1 · 3개 3:1')}
-  h+=g('숫자 하나 (나온 개수만큼)',n)+g('더블 (같은 숫자 2개 이상)',p)+g('트리플 (셋 다 같은 숫자)',t);
+  const h=`<div class="sbeo"><div class="sbc eo odd" data-k="odd"><b>홀</b><span>1·3·5…</span><small>맞히면 ×2</small></div><div class="sbvs">VS</div><div class="sbc eo even" data-k="even"><b>짝</b><span>2·4·6…</span><small>맞히면 ×2</small></div></div><p class="sbhow">💡 주사위 3개를 더한 숫자가 <b>홀수</b>(3, 5, 7…)인지 <b>짝수</b>(4, 6, 8…)인지 맞혀요. 칩을 더 누르면 더 많이 걸려요.</p>`;
   $('sbBoard').innerHTML=h;
   $('sbBoard').onclick=e=>{const x=e.target.closest('.sbc');if(x)SB.add(x.dataset.k)};
 })();
@@ -1314,9 +1318,9 @@ $('sbRoll').onclick=()=>{
   setTimeout(()=>sbDone(d,tot),1800)};
 function sbDone(d,tot){let ret=0;for(const k in SB.bets)ret+=SB.bets[k]*sbMul(k,d);const net=payout(tot,ret);const s=d[0]+d[1]+d[2],tri=d[0]===d[1]&&d[1]===d[2];
   document.querySelectorAll('#sbBoard .sbc').forEach(c=>{if(sbMul(c.dataset.k,d))c.classList.add('hit')});
-  const desc=`${d.join(' · ')} = ${s} ${tri?'트리플!':s<=10?'(소)':'(대)'}`;
+  const desc=`${d.join(' + ')} = ${s} → ${s%2?'홀!':'짝!'}`;
   $('sbMsg').textContent=net>0?`🎉 ${desc} +${fmt(net)}`:ret>0?`${desc} · ${fmt(ret)} 돌려받음`:`${desc} · -${fmt(tot)}`;$('sbMsg').className='msg '+(net>0?'win':'lose');net>0?SND.win():SND.lose();
-  SB.hist.unshift(s+(tri?'★':''));SB.hist=SB.hist.slice(0,14);$('sbHist').innerHTML=SB.hist.map(h=>`<span style="background:${parseInt(h)<=10?'#1f5fc4':'#b51b28'}">${h}</span>`).join('');
+  SB.hist.unshift(s);SB.hist=SB.hist.slice(0,14);$('sbHist').innerHTML=SB.hist.map(h=>`<span style="background:${h%2?'#b51b28':'#1f5fc4'}">${h%2?'홀':'짝'} ${h}</span>`).join('');
   SB.bets={};SB.undo=[];SB.draw();BUSY=false;$('sbRoll').disabled=false}
 
 /* ================= 5. 경마 ================= */
@@ -1427,7 +1431,7 @@ const GAMES=[
   {id:'roulette',en:'ROULETTE',ko:'룰렛',c:'table',b:'HOT',bc:'#e3263f',glow:'#e3263f',d:'회전하는 휠에서 공이 멈출 숫자와 색을 맞혀요. 행운의 숫자 하나면 36배!',mx:'최대 ×36',m2:'유럽식 37칸'},
   {id:'blackjack',en:'BLACKJACK',ko:'블랙잭',c:'table',b:'CLASSIC',bc:'#14b866',glow:'#14b866',d:'카드 합을 21에 가깝게! 딜러를 이기면 2배, 블랙잭이면 2.5배.',mx:'블랙잭 ×2.5',m2:'히트·스탠드·더블'},
   {id:'slots',en:'LUCKY 777',ko:'슬롯머신',c:'slot',b:'JACKPOT',bc:'#ff3ea5',glow:'#ff3ea5',d:'릴 3개, 줄 5개! 7️⃣ 세 개가 한 줄에 서면 베팅의 777배 잭팟.',mx:'최대 ×777',m2:'페이라인 5줄'},
-  {id:'dice',en:'SIC BO',ko:'주사위',c:'table',b:'LUCKY',bc:'#f08a1a',glow:'#f08a1a',d:'주사위 3개의 대·소, 합계, 트리플을 맞혀요. 트리플을 맞히면 151배!',mx:'최대 ×151',m2:'베팅 칸 39개'},
+  {id:'dice',en:'DICE ODD·EVEN',ko:'주사위 홀짝',c:'table',b:'EASY',bc:'#f08a1a',glow:'#f08a1a',d:'주사위 3개를 더한 숫자가 홀일까 짝일까? 둘 중 하나만 고르면 끝! 맞히면 2배.',mx:'맞히면 ×2',m2:'홀·짝 2칸'},
   {id:'horse',en:'HORSE RACING',ko:'경마',c:'fast',b:'LIVE',bc:'#1f6fe0',glow:'#3b8bff',d:'말 6마리의 레이스! 1등으로 들어올 말을 골라 배당만큼 받아요.',mx:'배당 ×1.3~',m2:'매 경주 배당 변경'},
   {id:'crash',en:'CRASH',ko:'크래시',c:'fast',b:'HOT',bc:'#2ee6ff',glow:'#2ee6ff',d:'점점 올라가는 배수! 터지기 전에 내리면 베팅 × 배수. 욕심은 금물!',mx:'최대 ×1000',m2:'자동 내리기'}
 ];
@@ -1502,7 +1506,7 @@ const BANNERS=[
   {g:'crash',acc:'#20b8e0',bg:'linear-gradient(110deg,#03213a,#071030 60%,#05050f)',tag:'🚀 최대 1000배',t:'CRASH',s:'터지기 전에 내리면 승리!<br>언제 터질지는 아무도 몰라요',b:'탑승하기'},
   {g:'blackjack',acc:'#14b866',bg:'linear-gradient(110deg,#063a22,#082014 60%,#050a08)',tag:'🃏 블랙잭 ×2.5',t:'BLACKJACK',s:'딜러를 이겨라!<br>21에 가장 가까운 사람이 승리',b:'테이블 앉기'},
   {g:'roulette',acc:'#e3263f',bg:'linear-gradient(110deg,#3a0a10,#1a0814 60%,#0a0508)',tag:'🎡 숫자 하나에 ×36',t:'ROULETTE',s:'빨강? 검정? 행운의 숫자에<br>칩을 올려 보세요',b:'휠 돌리기'},
-  {g:'dice',acc:'#f08a1a',bg:'linear-gradient(110deg,#3a1006,#200814 60%,#0a0508)',tag:'🎲 트리플 ×151',t:'SIC BO',s:'주사위 셋이 모두 같은 숫자?<br>대박 배당에 도전!',b:'주사위 굴리기'}
+  {g:'dice',acc:'#f08a1a',bg:'linear-gradient(110deg,#3a1006,#200814 60%,#0a0508)',tag:'🎲 홀짝 ×2',t:'ODD · EVEN',s:'주사위 3개 합이 홀일까 짝일까?<br>고르기만 하면 끝!',b:'홀짝 하러 가기'}
 ];
 const BN={i:0,t:0};
 $('slides').innerHTML=BANNERS.map(b=>`<div class="slide" style="--acc:${b.acc};background:${b.bg}"><div class="stx"><span class="stag">${b.tag}</span><h2>${b.t}</h2><p>${b.s}</p><button class="act" data-go="${b.g}">${b.b} ▶</button></div><div class="sart">${ART[b.g]()}</div></div>`).join('');
@@ -2036,10 +2040,10 @@ const GUIDE={
     st:[['🪙','베팅 금액을 정해요'],['🎰','돌리기 버튼을 눌러요'],['➖','줄 5개(가로 3 + 대각선 2) 중 같은 그림이면 당첨']],
     pay:[['7️⃣ 7️⃣ 7️⃣','×777','잭팟!!'],['💎 💎 💎','×300',''],['⭐ ⭐ ⭐','×100',''],['🔔 🔔 🔔','×50',''],['🍇 🍇 🍇','×20',''],['🍋 🍋 🍋','×15',''],['🍒 🍒 🍒','×10',''],['🍒 🍒 (왼쪽부터 2개)','×2','']],
     tip:['베팅금은 줄 5개에 똑같이 나눠 걸려요. 배수는 그 한 줄 몫에 곱해져요.','7️⃣·💎는 아주 드물게 나와요. 운에 맡기는 게임!']},
-  dice:{e:'🎲',n:'주사위 (식보)',en:'SIC BO',c:'#ff7a3c',one:'주사위 3개를 굴려서 나올 숫자·합계를 맞히는 게임이에요.',
-    st:[['🪙','칩을 골라요'],['👆','맞힐 칸을 눌러 칩을 올려요 (여러 곳 가능)'],['🎲','굴리기! 맞힌 칸마다 돈을 받아요']],
-    pay:[['소 (합 4~10) / 대 (합 11~17)','×2','트리플이면 짐'],['홀 / 짝 (합계)','×2','트리플이면 짐'],['숫자 하나 (예: 5)','×2~×4','나온 개수만큼 더 받아요'],['더블 (같은 숫자 2개+)','×9',''],['합계 맞히기','×7~×51','4·17은 ×51'],['아무 트리플','×31','셋 다 같으면'],['특정 트리플 (예: 6·6·6)','×151','엄청 드물어요']],
-    tip:['처음엔 대·소, 홀·짝으로 시작해 보세요. 거의 반반이에요.','합계 10·11은 잘 나오고, 4·17은 아주 드물어요. 그래서 배당이 달라요.']},
+  dice:{e:'🎲',n:'주사위 홀짝',en:'DICE ODD·EVEN',c:'#ff7a3c',one:'주사위 3개를 굴려서 나온 숫자를 다 더해요. 그 합이 홀수일지 짝수일지 맞히면 돼요!',
+    st:[['🪙','칩(금액)을 골라요'],['👆','홀 또는 짝을 눌러 칩을 올려요'],['🎲','굴리기! 맞히면 2배로 받아요']],
+    pay:[['맞힘 (홀 → 합이 홀수 / 짝 → 합이 짝수)','×2','예: 1만원 → 2만원'],['틀림','0','']],
+    tip:['예: 2 + 3 + 6 = 11 → 홀! / 1 + 1 + 4 = 6 → 짝!','홀과 짝이 나올 확률은 똑같이 반반이에요.','칩을 여러 번 누르면 더 많이 걸려요. ↶로 되돌리기, "이전 베팅"으로 똑같이 다시 걸기.']},
   horse:{e:'🏇',n:'경마',en:'HORSE RACING',c:'#f0a018',one:'말 6마리 중 1등 할 말을 맞히는 게임이에요.',
     st:[['🐎','1등 할 말을 하나 골라요'],['🪙','베팅 금액을 정해요'],['🏁','출발! 고른 말이 1등이면 베팅 × 배당']],
     pay:[['고른 말이 1등','× 그 말의 배당','예: 배당 3.5면 1만원 → 3만5천원'],['2등 이하','0','']],
