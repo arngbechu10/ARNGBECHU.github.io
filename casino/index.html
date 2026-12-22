@@ -926,7 +926,7 @@ body.cshake main{animation:cshake .5s}
 
 <!-- 크래시 -->
 <section id="v-crash" class="view hide">
-  <div class="ghead"><button class="back">← 로비</button><h2>🚀 CRASH <span class="gold">크래시</span></h2><div class="help">배수가 올라가요. 터지기 전에 내리면 베팅×배수!<br>언제 터질지는 아무도 몰라요</div></div>
+  <div class="ghead"><button class="back">← 로비</button><h2>🚀 CRASH <span class="gold">크래시</span></h2><div class="help">배수가 빨리 올라가요. 터지기 전에 내리면 베팅×배수!<br>⚠️ 어려움: 3판 중 1판은 바로 터져요</div></div>
   <div class="row">
     <div style="flex:2;min-width:300px;position:relative">
       <canvas id="crCv"></canvas><div class="crbig" id="crBig">1.00x</div>
@@ -1425,7 +1425,7 @@ INIT.horse=()=>{if(!BUSY){if(!HR.odds.length)hrNew();hrDraw(0)}hrB.draw()};
 const CR={state:'idle',bet:0,m:1,at:0,t0:0,cash:false,hist:[],pts:[]};
 const crB=betCtl($('crBet'));
 crB.act.innerHTML='<button class="act" id="crGo" style="width:100%;margin-top:8px;font-size:18px">🚀 시작</button>';
-const crCv=$('crCv'),crX=crCv.getContext('2d');const K=.11;
+const crCv=$('crCv'),crX=crCv.getContext('2d');const K=.17,CR_E=70;   // K: 오르는 빠르기(2배까지 약 4초), CR_E: 낮을수록 빨리 터짐
 function crSize(){const r=crCv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);crCv.width=Math.max(300,r.width*d);crCv.height=Math.max(200,r.height*d)}
 function crDraw(){const c=crX,W_=crCv.width,H_=crCv.height,d=W_/ (crCv.clientWidth||W_);c.clearRect(0,0,W_,H_);
   const t=CR.state==='idle'?0:(CR.state==='run'?(performance.now()-CR.t0)/1000:CR.tEnd);
@@ -1444,7 +1444,7 @@ function crBtn(){const b=$('crGo');if(CR.state==='run'&&!CR.cash){b.className='a
 $('crGo').onclick=()=>{
   if(CR.state==='run'){if(!CR.cash)crCash(CR.m);return}
   if(BUSY)return;crB.draw();const bet=crB.v;if(!spend(bet))return;BUSY=true;crB.lock=true;
-  const r=rnd();CR.at=Math.min(1000,Math.max(1,Math.floor(97/(1-r))/100));
+  const r=rnd();CR.at=Math.min(1000,Math.max(1,Math.floor(CR_E/(1-r))/100));   // x배까지 갈 확률 = 0.70/x (30%는 1.00x에서 바로 터짐)
   CR.bet=bet;CR.cash=false;CR.cashAt=0;CR.m=1;CR.state='run';CR.t0=performance.now();crSize();
   $('crMsg').textContent='';$('crMsg').className='msg';$('crBig').className='crbig';tone(200,1.2,'sawtooth',.05,0,900);
   const auto=parseFloat($('crAuto').value);
@@ -2093,7 +2093,7 @@ const GUIDE={
   crash:{e:'🚀',n:'크래시',en:'CRASH',c:'#2ee6ff',one:'로켓의 배수가 1.00x부터 점점 올라가요. 터지기 전에 내리면 베팅 × 배수!',
     st:[['🪙','베팅 금액을 정하고 시작'],['📈','배수가 점점 올라가요'],['💰','"지금 내리기"를 누르면 그 배수로 받아요. 그 전에 터지면 다 잃어요']],
     pay:[['터지기 전에 내림','× 내린 배수','예: 2.5x에 내리면 1만원 → 2만5천원'],['내리기 전에 터짐','0','💥'],['최대','×1000','아주아주 드물어요']],
-    tip:['언제 터질지는 아무도 몰라요. 1.00x에서 바로 터질 때도 있어요!','"자동 내리기"에 숫자(예: 2.0)를 써 두면 그 배수에서 저절로 내려요. 욕심은 금물!']}
+    tip:['⚠️ 아주 어려워요! 3판 중 1판쯤은 1.00x에서 바로 터져요.','2배까지 가는 건 3판 중 1판 정도, 10배는 100판 중 7판 정도예요.','로켓이 빨리 올라가요. 망설이면 터져요!','"자동 내리기"에 숫자(예: 2.0)를 써 두면 그 배수에서 저절로 내려요. 욕심은 금물!']}
 };
 const GD_OFF=(()=>{try{return new Set(JSON.parse(localStorage.getItem('cs-guide-off')||'[]'))}catch(e){return new Set()}})();
 function gdOpen(id){const g=GUIDE[id];if(!g)return;const d=$('gdBox');d.style.setProperty('--gc',g.c);
